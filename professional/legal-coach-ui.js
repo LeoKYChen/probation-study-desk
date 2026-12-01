@@ -33,10 +33,10 @@
     area.append(node('p',response.summary));
     const issues=node('ul');
     response.issues.forEach(issue=>issues.append(node('li',issue.observation)));
-    area.append(node('h5','值得自己回答的兩個追問'),issues);
+    area.append(node('h5','結構自查提示'),issues);
     const questions=node('ol');
     response.questions.forEach(question=>questions.append(node('li',question)));
-    area.append(questions,node('p','下一步：'+response.nextAction));
+    area.append(node('h5','值得自己回答的兩個追問'),questions,node('p','下一步：'+response.nextAction));
     area.append(node('p',response.uncertainties.join(' '),'muted tiny'));
     area.hidden=false;
   }

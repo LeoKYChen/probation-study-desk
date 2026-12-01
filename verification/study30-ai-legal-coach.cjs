@@ -80,6 +80,10 @@ assert(html.indexOf('practice-session.js')<html.indexOf('legal-coach-ui.js'));
 assert(html.includes('legal-coach.css'));
 const ui=read('professional/legal-coach-ui.js');
 assert(ui.includes("get('aiLegalCoach')==='mock'"),'prototype must be explicitly gated');
+assert(ui.includes("area.append(node('h5','結構自查提示'),issues)"),
+  'structure observations must appear under their own heading, not under the questions heading');
+assert(ui.includes("node('h5','值得自己回答的兩個追問'),questions"),
+  'the two Socratic questions must be labeled directly before their list');
 assert(!/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(ui),'no model or other network requests');
 assert(!ui.includes('localStorage.')&&!ui.includes('saveStructureCoach('),'mock must never save or rewrite a study answer');
 const session=read('professional/practice-session.js');
