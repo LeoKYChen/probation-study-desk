@@ -82,7 +82,7 @@
     }
   }
   function build(ctx){
-    const panel=node('section',undefined,'ai-legal-coach-prototype');
+    const panel=node('details',undefined,'ai-legal-coach-prototype');
     panel.id='aiLegalCoachPrototype';panel.setAttribute('aria-labelledby','aiLegalCoachHeading');
     const label=node('p','T01／T02｜僅限測試分支的純前端原型','muted tiny');
     const heading=node('h4','AI 法學三段論教練｜模擬追問');heading.id='aiLegalCoachHeading';
@@ -99,21 +99,35 @@
     const manual=node('textarea');manual.id='aiLegalCoachManualCopy';manual.readOnly=true;manual.rows=5;manual.hidden=true;
     manual.setAttribute('aria-label','手動複製的 AI 追問提示詞');
     const warning=node('p','提醒：如果自行將提示詞貼到外部服務，內容可能會傳送給該服務。切勿貼入真實少年個案、未公開卷證或個資。','muted tiny');
-    panel.append(label,heading,desc,actions,status,feedback,manual,warning);
+    const summary=node('summary','AI 法學三段論教練（選用）');
+    panel.append(summary,label,heading,desc,actions,status,feedback,manual,warning);
     return panel;
   }
   function render(){
     const host=$('structureCoachPanel'),ctx=context();
     if(!host||!previewEnabled||!Model)return;
     if(!Model.eligible(ctx)){
-      $('aiLegalCoachPrototype')?.remove();key='';return;
+      $('aiLegalCoachPrototype')?.remove();$('aiLegalCoachNext')?.remove();key='';return;
     }
     const next=sessionKey(ctx);
-    if(next===key&&host.contains($('aiLegalCoachPrototype'))){updateAvailability();return;}
+    if(next===key&&host.contains($('aiLegalCoachPrototype'))&&host.contains($('aiLegalCoachNext'))){updateAvailability();return;}
     key=next;
     const panel=build(ctx);
     host.querySelector('#aiLegalCoachPrototype')?.remove();
+    host.querySelector('#aiLegalCoachNext')?.remove();
     host.insertBefore(panel,host.querySelector('#coachSaveStatus'));
+    const nextButton=node('button','下一階段','primary');
+    nextButton.id='aiLegalCoachNext';nextButton.type='button';
+    nextButton.style.cssText='display:block;width:100%;min-height:48px;margin:12px 0';
+    nextButton.addEventListener('click',()=>{
+      const original=$('nextPhase');
+      if(!original||original.disabled)return;
+      const before=context();original.click();
+      const after=context();
+      if(after&&before&&sessionKey(after)!==sessionKey(before))host.scrollIntoView({block:'start'});
+      else if($('notice')&&!$('notice').hidden)$('notice').scrollIntoView({block:'nearest'});
+    });
+    host.append(nextButton);
     updateAvailability();
   }
   function start(){
