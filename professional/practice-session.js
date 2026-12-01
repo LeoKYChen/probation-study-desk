@@ -505,7 +505,7 @@
     if(!session||!canSave||!key||key!==expectedKey||!model?.readyForHint(ctx)||
        !model.validFeedback(feedback)||feedback.phase!==ctx.phase)return false;
     const previous=session.legalCoachFeedback,oldTime=session.updatedAt;
-    session.legalCoachFeedback={...(previous||{}),[key]:{feedback:structuredClone(feedback),savedAt:new Date().toISOString()}};
+    session.legalCoachFeedback={...(previous||{}),[key]:{feedback:structuredClone(feedback),draftSnapshot:JSON.stringify(ctx.coach),savedAt:new Date().toISOString()}};
     session.updatedAt=new Date().toISOString();
     if(!persist()){session.legalCoachFeedback=previous;session.updatedAt=oldTime;return false;}
     return true;
