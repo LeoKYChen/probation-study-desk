@@ -10,3 +10,7 @@
 .ai-legal-coach-feedback li{margin:7px 0;line-height:1.6}
 #aiLegalCoachManualCopy{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:12px;border:1px solid #a6beca;border-radius:9px;font:inherit;font-size:16px}
 @media(max-width:480px){.ai-legal-coach-prototype{padding:12px}.ai-legal-coach-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+.ai-legal-coach-prototype>summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:700;box-sizing:border-box;overflow-wrap:anywhere}
+.ai-legal-coach-prototype>summary:focus-visible,#aiLegalCoachNext:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#aiLegalCoachNext{scroll-margin:16px}
