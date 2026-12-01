@@ -1,4 +1,4 @@
-/* T02: opt-in, static legal-reasoning coach demo. No fetch, model credentials or persistence. */
+/* T02: opt-in, static legal-reasoning coach demo. No fetch or model credentials; T03 saves mock feedback locally. */
 (()=>{
   'use strict';
   const Model=window.Study30LegalCoachModel;
@@ -56,7 +56,8 @@
       const response=Model.mockFeedback(ctx);
       if(!Model.validFeedback(response))throw Error('示範回饋格式無效');
       showFeedback(response);
-      status.textContent='已顯示固定示範內容；沒有連線、沒有批改，也沒有保存 AI 回饋。';
+      const saved=window.Study30App?.saveLegalCoachFeedback(JSON.stringify([ctx.date,ctx.sessionToken,ctx.questionId,ctx.phase]),response);
+      status.textContent=saved?'固定示範回饋已保存於本次練習。':'已顯示固定示範回饋，但未能保存。';
     }).catch(()=>{
       if(status.isConnected)status.textContent='無法呈現示範回饋；原有草稿與計時不受影響。';
     }).finally(updateAvailability);
@@ -86,7 +87,7 @@
     panel.id='aiLegalCoachPrototype';panel.setAttribute('aria-labelledby','aiLegalCoachHeading');
     const label=node('p','T01／T02｜僅限測試分支的純前端原型','muted tiny');
     const heading=node('h4','AI 法學三段論教練｜模擬追問');heading.id='aiLegalCoachHeading';
-    const desc=node('p','先寫自己的答案，再看固定的結構追問。本原型沒有連接 AI、沒有查法條、沒有傳送或保存回饋。','muted');
+    const desc=node('p','先寫自己的答案，再看固定的結構追問。本原型沒有連接 AI、沒有查法條、沒有傳送資料；固定示範回饋可保存在本次練習。','muted');
     const actions=node('div',undefined,'ai-legal-coach-actions');
     const tryButton=node('button','顯示模擬追問','secondary');
     tryButton.id='aiLegalCoachTry';tryButton.type='button';tryButton.addEventListener('click',tryExample);
@@ -128,6 +129,8 @@
       else if($('notice')&&!$('notice').hidden)$('notice').scrollIntoView({block:'nearest'});
     });
     host.append(nextButton);
+    const saved=window.Study30App?.readLegalCoachFeedback();
+    if(saved){showFeedback(saved.feedback);$('aiLegalCoachStatus').textContent='已載入本階段先前保存的固定示範回饋（非目前草稿的分析）。';}
     updateAvailability();
   }
   function start(){
