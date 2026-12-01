@@ -84,7 +84,11 @@ assert(ui.includes("area.append(node('h5','結構自查提示'),issues)"),
   'structure observations must appear under their own heading, not under the questions heading');
 assert(ui.includes("node('h5','值得自己回答的兩個追問'),questions"),
   'the two Socratic questions must be labeled directly before their list');
-assert(!/\b(?:fetch|XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(ui),'no model or other network requests');
+assert.equal([...ui.matchAll(/\bfetch\s*\(/g)].length,1,'only public snapshot read allowed');
+assert(ui.includes("fetch('./legal-coach-laws.json',{credentials:'same-origin',cache:'no-cache',signal:AbortSignal.timeout(12000)})"),'fixed same-origin public snapshot URL; no draft or body');
+assert(!/\b(?:XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(ui),'no alternate network transport');
+assert(html.indexOf('legal-coach-law-index.js')<html.indexOf('legal-coach-ui.js'));
+assert(ui.includes('所有法源均待查證'),'missing snapshot must not be treated as verified');
 assert(!ui.includes('localStorage.')&&!ui.includes('saveStructureCoach('),'mock must never save or rewrite a study answer');
 const session=read('professional/practice-session.js');
 assert(session.includes('currentDailyQuestion,structureCoachContext,saveStructureCoach'),
