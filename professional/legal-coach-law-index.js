@@ -30,7 +30,20 @@
      const a=c&&lookup(c.law,c.article);
      return !!a&&typeof c.quote==='string'&&!!c.quote.trim()&&a.text.includes(c.quote);
    }
-   return Object.freeze({lookup,validateCitation,size:index.size});
+   // Explicit references only: do not infer relevance from a mere keyword hit.
+   function references(text){
+     const found=new Map(),unresolved=[];
+     const pattern=/(中華民國刑法|刑事訴訟法|少年事件處理法|保安處分執行法|刑法)\s*第\s*(\d+)\s*條(?:\s*之\s*(\d+))?/g;
+     for(const m of String(text||'').slice(0,24000).matchAll(pattern)){
+       const n=m[2]+(m[3]?'-'+m[3]:'');
+       const a=lookup(m[1],n);
+       if(a)found.set(a.id,a);
+       else if(!unresolved.some(x=>x.law===lawName(m[1])&&x.article===n))
+         unresolved.push({law:lawName(m[1]),article:n});
+     }
+     return {articles:[...found.values()].slice(0,12),unresolved:unresolved.slice(0,12)};
+   }
+   return Object.freeze({lookup,validateCitation,references,size:index.size});
  }
  const api={create,number};
  root.Study30LegalLawIndex=api;
