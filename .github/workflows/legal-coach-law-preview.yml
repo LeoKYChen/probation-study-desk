@@ -1,0 +1,32 @@
+name: Legal coach law preview
+on:
+  push:
+    branches:
+      - experiment/study30-ai-legal-coach-t01-t02-20261201
+    paths:
+      - scripts/build-legal-coach-laws.py
+      - scripts/test-legal-coach-law-index.mjs
+      - professional/legal-coach-law-index.js
+      - .github/workflows/legal-coach-law-preview.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-legal-coach-law-index.mjs
+      - run: python3 scripts/build-legal-coach-laws.py --output /tmp/legal-coach-laws.json
+      - run: |
+          node --input-type=module -e "import './professional/legal-coach-law-index.js'; import fs from 'node:fs'; const data=JSON.parse(fs.readFileSync('/tmp/legal-coach-laws.json','utf8')); const index=globalThis.Study30LegalLawIndex.create(data); console.log('Validated articles:',index.size,'Official update:',data.officialUpdateDate);"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legal-coach-laws-preview
+          path: /tmp/legal-coach-laws.json
+          retention-days: 7
