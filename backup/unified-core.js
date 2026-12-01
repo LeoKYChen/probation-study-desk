@@ -9,6 +9,8 @@
 })(typeof window!=='undefined'?window:globalThis,function(){
  'use strict';
  const FORMAT='psd-unified-learning-backup',SCHEMA=1,CONFLICT_KEY='psd-unified-backup-conflicts-v1';
+ const DAILY_KEY='probation-study30-v251:v1';
+ const ratings=new Set(['mastered','partial','review']);
  const MAX_FILE=20*1024*1024,MAX_ITEMS=5000,MAX_CONFLICTS=3500;
  const modules=[
   {key:'psd-ai-custom-rules-v1',name:'自訂AI批改提示詞',kind:'prompts'},
@@ -212,6 +214,53 @@
   assert(Object.values(changes).reduce((n,x)=>n+x.length,0)<=MAX_FILE,'匯入資料量過大，請分模組還原');
   return {changes,stats,conflicts:newConflicts,archiveCount:archive.entries.length,baseline:copy(current)};
  }
+ // Recover an explicitly selected alternate self-rating, not the entire session.
+ // Other local fields (answers, timers and lecture progress) stay untouched.
+ function ratingRecoveryCandidates(current){
+  assert(isObj(current),'本機狀態不可讀');
+  const archive=current[CONFLICT_KEY]?parseValue(CONFLICT_KEY,current[CONFLICT_KEY]):{entries:[]};
+  const daily=current[DAILY_KEY]?parseValue(DAILY_KEY,current[DAILY_KEY]):{version:1,sessions:{}};
+  const candidates=[],seen=new Set();
+  archive.entries.forEach((record,index)=>{
+   if(record.key!==DAILY_KEY||!Array.isArray(record.path)||record.path.length!==2||record.path[0]!=='sessions')return;
+   const date=record.path[1],incoming=record.incoming,local=daily.sessions[date];
+   if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||!isObj(local)||!isObj(incoming))return;
+   if(typeof incoming.questionId!=='string'||!incoming.questionId||incoming.questionId!==local.questionId)return;
+   if(!ratings.has(incoming.rating)||incoming.rating===local.rating)return;
+   const fingerprint=JSON.stringify([date,incoming]);
+   if(seen.has(fingerprint))return;seen.add(fingerprint);
+   const incomingNotes=Array.isArray(incoming.notes)?incoming.notes.filter(x=>typeof x==='string'&&x.trim()):[];
+   const localNotes=Array.isArray(local.notes)?local.notes:[];
+   candidates.push({index,date,questionId:incoming.questionId,currentRating:ratings.has(local.rating)?local.rating:null,
+    backupRating:incoming.rating,additionalNotes:incomingNotes.filter(x=>!localNotes.includes(x)).length,
+    ratedAt:typeof incoming.ratingUpdatedAt==='string'?incoming.ratingUpdatedAt:''});
+  });
+  return candidates.sort((a,b)=>b.date.localeCompare(a.date)||a.index-b.index);
+ }
+ function planRatingRecovery(current,selected){
+  assert(Array.isArray(selected)&&selected.length>0&&selected.length<=MAX_ITEMS,'請先選取要復原的自評紀錄');
+  const byIndex=new Map(ratingRecoveryCandidates(current).map(x=>[x.index,x]));
+  const archive=parseValue(CONFLICT_KEY,current[CONFLICT_KEY]||'{}');
+  const local=parseValue(DAILY_KEY,current[DAILY_KEY]||'{}');
+  const out=copy(local),used=new Set(),days=[];
+  for(const index of selected){
+   assert(Number.isInteger(index)&&byIndex.has(index),'找不到所選的自評衝突版本，請重新檢查');
+   const {date}=byIndex.get(index);
+   assert(!used.has(date),'同一天只能選擇一筆自評版本');used.add(date);
+   const source=archive.entries[index].incoming,target=out.sessions[date];
+   target.rating=source.rating;
+   if(typeof source.ratingUpdatedAt==='string')target.ratingUpdatedAt=source.ratingUpdatedAt;
+   if(typeof source.errorCause==='string')target.errorCause=source.errorCause;
+   if(Array.isArray(source.notes)){
+    const notes=Array.isArray(target.notes)?target.notes.slice():[];
+    for(const note of source.notes)if(typeof note==='string'&&note.trim()&&!notes.includes(note))notes.push(note);
+    target.notes=notes;
+   }
+   days.push(date);
+  }
+  const raw=JSON.stringify(out);parseValue(DAILY_KEY,raw);
+  return {changes:{[DAILY_KEY]:raw},baseline:copy(current),recovered:days.length,dates:days};
+ }
  function apply(storage,action){
   assert(isObj(action)&&isObj(action.changes)&&isObj(action.baseline),'無效的匯入計畫');
   // A second open tab may have edited an answer after preview.
@@ -305,5 +354,6 @@
   }
   return changed.length;
  }
- return {FORMAT,SCHEMA,CONFLICT_KEY,modules,collect,validate,storageSnapshot,parseValue,plan,apply,previewClear,applyClear};
+ return {FORMAT,SCHEMA,CONFLICT_KEY,modules,collect,validate,storageSnapshot,parseValue,plan,
+  ratingRecoveryCandidates,planRatingRecovery,apply,previewClear,applyClear};
 });

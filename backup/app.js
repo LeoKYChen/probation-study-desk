@@ -4,6 +4,7 @@
  const core=window.PSDUnifiedBackup;
  const $=id=>document.getElementById(id);
  let incoming=null,plan=null,clearPlan=null,clearBackupRequested=false;
+ let ratingBaseline=null,ratingCandidates=[],ratingBackupRequested=false;
  const stamp=()=>new Date().toISOString().replaceAll(':','-').replaceAll('.','-');
  const tell=(msg,error=false)=>{const n=$('message');n.textContent=msg;n.dataset.error=error?'1':'0';};
  function download(data,name){
@@ -115,6 +116,38 @@
   }
   updateClearReady();
  }
+ const ratingLabel=rating=>({mastered:'能自行說明',partial:'還不完整',review:'需要再複習'})[rating]||'尚未自評';
+ const selectedRatings=()=>Array.from($('ratingRecoveryList').querySelectorAll('input:checked'),x=>Number(x.value));
+ function updateRatingReady(){
+  $('recoverRatings').disabled=!ratingBaseline||!selectedRatings().length||!ratingBackupRequested||
+   !$('ratingBackupConfirmed').checked||!$('ratingTabsConfirmed').checked;
+ }
+ function refreshRatingRecovery(){
+  ratingBaseline=null;ratingCandidates=[];ratingBackupRequested=false;
+  $('ratingBackupConfirmed').checked=false;$('ratingTabsConfirmed').checked=false;
+  $('ratingRecoveryList').replaceChildren();
+  try{
+   ratingBaseline=current();ratingCandidates=core.ratingRecoveryCandidates(ratingBaseline);
+   $('ratingRecoverySummary').textContent=ratingCandidates.length
+    ?'找到 '+ratingCandidates.length+' 筆可自行選擇復原的每日自評衝突版本。'
+    :'目前沒有尚待復原的每日自評衝突版本。';
+   for(const candidate of ratingCandidates){
+    const label=document.createElement('label');label.className='recovery-option';
+    const input=document.createElement('input');input.type='checkbox';input.value=String(candidate.index);
+    input.addEventListener('change',updateRatingReady);
+    const body=document.createElement('span'),heading=document.createElement('strong'),details=document.createElement('small');
+    heading.textContent=candidate.date+'｜'+candidate.questionId;
+    details.textContent='本機：'+ratingLabel(candidate.currentRating)+' → 備份：'+ratingLabel(candidate.backupRating)+
+     (candidate.additionalNotes?'；另可補回 '+candidate.additionalNotes+' 則筆記':'');
+    body.append(heading,details);label.append(input,body);$('ratingRecoveryList').append(label);
+   }
+   $('ratingBackupBefore').disabled=!ratingCandidates.length;
+  }catch(e){
+   ratingBaseline=null;$('ratingBackupBefore').disabled=true;
+   $('ratingRecoverySummary').textContent='無法檢查衝突版本：'+e.message+'。現有紀錄未修改。';
+  }
+  updateRatingReady();
+ }
  // localStorage (~5 MB, counted in UTF-16) is shared by every page on this origin, including the dual-AI workbench.
  const STORAGE_LIMIT=5*1024*1024;
  function showUsage(){
@@ -133,6 +166,7 @@
   try{explain(current());$('export').disabled=false;}
   catch(e){tell('無法讀取現有紀錄：'+e.message,true);$('export').disabled=true;}
   refreshClear();
+  refreshRatingRecovery();
  }
  function clearPreview(){incoming=null;plan=null;$('preview').hidden=true;$('restore').disabled=true;$('confirmSafe').checked=false;$('confirmTabs').checked=false;$('importFile').value='';$('importFileName').textContent='尚未選取檔案';}
  $('export').addEventListener('click',()=>{
@@ -196,6 +230,28 @@
    download(data,'觀護人學習平台-衝突版本-'+stamp()+'.json');
    tell('已要求下載衝突版本檔。此檔包含另一份答案，請妥善保存。');
   }catch(e){tell('無法匯出衝突版本：'+e.message,true)}
+ });
+ $('ratingBackupBefore').addEventListener('click',()=>{
+  try{
+   download(core.collect(localStorage,location.origin),'觀護人學習平台-自評復原前保護備份-'+stamp()+'.json');
+   ratingBackupRequested=true;updateRatingReady();
+   tell('已要求下載復原前完整備份。請先確認下載成功，再勾選兩項確認。');
+  }catch(e){ratingBackupRequested=false;updateRatingReady();tell('無法下載保護備份：'+e.message,true);}
+ });
+ for(const id of ['ratingBackupConfirmed','ratingTabsConfirmed'])$(id).addEventListener('change',updateRatingReady);
+ $('recoverRatings').addEventListener('click',()=>{
+  if($('recoverRatings').disabled||!ratingBaseline)return;
+  const selected=selectedRatings();
+  if(!window.confirm('確定將所選 '+selected.length+' 筆每日自評採用備份版本？本機答案與函授進度將保留，請確認已下載保護備份。'))return;
+  try{
+   const now=current();
+   for(const k of new Set([...Object.keys(now),...Object.keys(ratingBaseline)]))
+    if(now[k]!==ratingBaseline[k])throw Error('資料在預覽後已有更新；請重新檢查衝突版本。');
+   const action=core.planRatingRecovery(ratingBaseline,selected);
+   core.apply(localStorage,action);
+   refresh();
+   tell('已復原 '+action.recovered+' 筆每日自評，其他學習資料保留。請重新開啟「每日30分鐘」確認到期題數。');
+  }catch(e){refreshRatingRecovery();tell('自評復原已停止：'+e.message+'。請保留原備份並重新預覽。',true);}
  });
  $('clearBackupBefore').addEventListener('click',()=>{
   if(!clearPlan||!clearPlan.items.length)return;

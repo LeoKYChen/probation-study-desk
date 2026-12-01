@@ -123,7 +123,49 @@ async function takeDownload(page,click){
   assert.equal(await phone.evaluate(k=>localStorage.getItem(k),key),null);
   assert.equal(await phone.evaluate(k=>localStorage.getItem(k),archive),null);
   assert.match(await phone.locator('#message').innerText(),/已清除/);
-  console.log('PASS browser: mobile backup/import, legacy hidden, confirmed local clearing, conflict removal and preservation');
+  // A previously imported mobile rating can be recovered without losing desktop answers.
+  const recoveryCtx=await browser.newContext({viewport:{width:390,height:844},locale:'zh-TW'});
+  const recovery=await recoveryCtx.newPage();await recovery.goto(base+'/backup/');
+  const desktopSessions={version:1,sessions:{
+   '2026-11-09':{date:'2026-11-09',questionId:'Q-psych',rating:null,essayDrafts:{Q1:{fullAnswer:'保留電腦答案'}}},
+   '2026-11-10':{date:'2026-11-10',questionId:'Q-counsel',rating:null,updatedAt:'2026-11-10T06:00:00Z'},
+   '2026-11-20':{date:'2026-11-20',questionId:'Q-law',rating:null,notes:[]}
+  }};
+  const mobileSessions={version:1,sessions:{
+   '2026-11-09':{date:'2026-11-09',questionId:'Q-psych',rating:'review',ratingUpdatedAt:'2026-11-09T15:00:00Z'},
+   '2026-11-10':{date:'2026-11-10',questionId:'Q-counsel',rating:'review',ratingUpdatedAt:'2026-11-10T05:00:00Z'},
+   '2026-11-20':{date:'2026-11-20',questionId:'Q-law',rating:'partial',notes:['手機留下的筆記']}
+  }};
+  await recovery.evaluate(args=>localStorage.setItem(args.key,JSON.stringify(args.sessions)),{key,sessions:desktopSessions});
+  await recovery.reload();
+  await recovery.locator('#importFile').setInputFiles({name:'mobile.json',mimeType:'application/json',buffer:Buffer.from(json({format:'psd-unified-learning-backup',schemaVersion:1,exportedAt:'2026-12-01T07:00:00Z',sourceOrigin:'https://mobile.test',data:{[key]:json(mobileSessions)}}))});
+  await recovery.locator('#preview').waitFor({state:'visible'});
+  await takeDownload(recovery,()=>recovery.locator('#backupBefore').click());
+  await recovery.locator('#confirmSafe').check();await recovery.locator('#confirmTabs').check();
+  recovery.on('dialog',dialog=>dialog.accept());
+  await recovery.locator('#restore').click();
+  await recovery.reload();
+  assert.match(await recovery.locator('#ratingRecoverySummary').innerText(),/3 筆/);
+  assert.equal(await recovery.locator('#recoverRatings').isDisabled(),true,'recovery needs backup and selection');
+  await recovery.locator('#ratingRecoveryList input').first().check();
+  await recovery.locator('#ratingRecoveryList input').nth(1).check();
+  await recovery.locator('#ratingRecoveryList input').nth(2).check();
+  await takeDownload(recovery,()=>recovery.locator('#ratingBackupBefore').click());
+  await recovery.locator('#ratingBackupConfirmed').check();await recovery.locator('#ratingTabsConfirmed').check();
+  await recovery.locator('#recoverRatings').click();
+  assert.match(await recovery.locator('#message').innerText(),/已復原 3 筆/);
+  const recovered=await recovery.evaluate(k=>JSON.parse(localStorage.getItem(k)).sessions,key);
+  assert.equal(recovered['2026-11-09'].rating,'review');
+  assert.equal(recovered['2026-11-10'].rating,'review');
+  assert.equal(recovered['2026-11-20'].rating,'partial');
+  assert.equal(recovered['2026-11-09'].essayDrafts.Q1.fullAnswer,'保留電腦答案');
+  assert.equal(recovered['2026-11-10'].updatedAt,'2026-11-10T06:00:00Z');
+  assert.deepEqual(recovered['2026-11-20'].notes,['手機留下的筆記']);
+  await recovery.reload();
+  assert.match(await recovery.locator('#ratingRecoverySummary').innerText(),/沒有尚待復原/);
+  assert.equal(await recovery.locator('#recoverRatings').isDisabled(),true);
+  await recoveryCtx.close();
+  console.log('PASS browser: mobile backup/import, selective rating recovery, legacy hidden, confirmed clearing and conflict preservation');
   await a.close();await b.close();
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;server.close()});

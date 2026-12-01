@@ -69,6 +69,44 @@ function mergeAcrossDevices(){
  assert.equal(repeated.changes[core.CONFLICT_KEY],undefined);
  assert.equal(before!==a.map.get(key),true);
 }
+function recoverSelectedRatingsWithoutLosingDesktopAnswers(){
+ const desktop=mock({[key]:sessions({
+  '2026-11-09':{date:'2026-11-09',questionId:'Q-psych',rating:null,updatedAt:'2026-11-09T02:00:00Z',essayDrafts:{keep:{fullAnswer:'電腦草稿'}}},
+  '2026-11-10':{date:'2026-11-10',questionId:'Q-counsel',rating:null,updatedAt:'2026-11-10T06:00:00Z'},
+  '2026-11-20':{date:'2026-11-20',questionId:'Q-law',rating:null,notes:[],essayDrafts:{keep:{fullAnswer:'電腦新答案'}}}
+ })});
+ const phone=env({[key]:sessions({
+  '2026-11-09':{date:'2026-11-09',questionId:'Q-psych',rating:'review',ratingUpdatedAt:'2026-11-09T15:00:00Z'},
+  '2026-11-10':{date:'2026-11-10',questionId:'Q-counsel',rating:'review',ratingUpdatedAt:'2026-11-10T05:00:00Z'},
+  '2026-11-20':{date:'2026-11-20',questionId:'Q-law',rating:'partial',ratingUpdatedAt:'2026-11-20T08:00:00Z',notes:['手機補充']}
+ })});
+ core.apply(desktop,core.plan(core.storageSnapshot(desktop),phone));
+ const before=core.storageSnapshot(desktop);
+ const candidates=core.ratingRecoveryCandidates(before);
+ assert.equal(candidates.length,3,'mobile ratings should remain selectable from conflict archive');
+ assert.deepEqual(candidates.map(x=>x.date),['2026-11-20','2026-11-10','2026-11-09']);
+ const duplicateArchive=JSON.parse(before[core.CONFLICT_KEY]);
+ duplicateArchive.entries.push(JSON.parse(JSON.stringify(duplicateArchive.entries[0])));
+ assert.equal(core.ratingRecoveryCandidates({...before,[core.CONFLICT_KEY]:JSON.stringify(duplicateArchive)}).length,3,'duplicate archived versions should appear once');
+ assert.equal(desktop.writes.length>0,true);
+ const action=core.planRatingRecovery(before,candidates.map(x=>x.index));
+ assert.equal(action.recovered,3);
+ assert.deepEqual(core.storageSnapshot(desktop),before,'preview must never write');
+ assert.equal(Object.keys(action.changes).length,1,'only daily sessions may change');
+ core.apply(desktop,action);
+ const after=JSON.parse(desktop.getItem(key)).sessions;
+ assert.deepEqual(['review','review','partial'],['2026-11-09','2026-11-10','2026-11-20'].map(d=>after[d].rating));
+ assert.equal(after['2026-11-09'].essayDrafts.keep.fullAnswer,'電腦草稿');
+ assert.equal(after['2026-11-10'].updatedAt,'2026-11-10T06:00:00Z','newer desktop session metadata remains');
+ assert.equal(after['2026-11-20'].essayDrafts.keep.fullAnswer,'電腦新答案');
+ assert.deepEqual(after['2026-11-20'].notes,['手機補充']);
+ assert.equal(core.ratingRecoveryCandidates(core.storageSnapshot(desktop)).length,0,'repeated recovery must not change ratings');
+ assert.deepEqual(desktop.getItem(core.CONFLICT_KEY),before[core.CONFLICT_KEY],'source conflicts retained for audit');
+ assert.throws(()=>core.apply(desktop,action),/預覽後已有更新/,'stale recoveries must fail');
+ assert.throws(()=>core.planRatingRecovery(before,[999999]),/找不到|選取/);
+ const mismatched=mock({[key]:sessions({'2026-11-09':{date:'2026-11-09',questionId:'different',rating:null}}),[core.CONFLICT_KEY]:before[core.CONFLICT_KEY]});
+ assert.equal(core.ratingRecoveryCandidates(core.storageSnapshot(mismatched)).length,0,'different questions must not be merged');
+}
 function rollback(){
  const a=mock({'jj-read':stringify(['old'])}, {failKey:'jj-read'});
  const b=env({'jj-bookmarks':stringify(['new']), 'jj-read':stringify(['changed'])});
@@ -91,7 +129,7 @@ function corruptAndPrototype(){
  assert.throws(()=>core.validate(env({[essay]:tooBig})),/異常|20MB/);
  assert.throws(()=>core.collect(mock({[key]:'{'}),'x'),/JSON/);
 }
-legalReadOnly();mergeAcrossDevices();rollback();stalePrevention();
+legalReadOnly();mergeAcrossDevices();recoverSelectedRatingsWithoutLosingDesktopAnswers();rollback();stalePrevention();
 assert.throws(()=>core.validate(env({'psd-common-subjects-v1':'{"schema":"psd-common-subjects-v1","drafts":{"__proto__":{"evil":true}},"english":{}}'})),/格式|不安全/);
 assert.throws(()=>core.validate(env({[essay]:'{' })),/JSON/);
 assert.throws(()=>core.collect(mock({[key]:'{' }),'x'),/JSON/);
