@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import '../professional/legal-coach-law-index.js';
+const api=globalThis.Study30LegalLawIndex;
+const fixture={schemaVersion:'legal-coach-laws/v1',scope:'current-consolidated-only',source:'https://law.moj.gov.tw/api/Ch/Law/JSON',officialUpdateDate:'2026-01-01',retrievedAt:'2026-01-01T00:00:00Z',laws:['中華民國刑法','刑事訴訟法','少年事件處理法','保安處分執行法'].map((name,i)=>({name,url:'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=TEST'+i,articles:[{number:'第 1 條之 1',text:'純測試文字，並非真實法條。'}]}))};
+const index=api.create(fixture);
+assert.equal(index.size,4);
+assert.equal(index.lookup('刑法','1-1').applicability,'unverified');
+assert.equal(index.lookup('刑法','999'),null);
+assert.equal(index.validateCitation({law:'刑法',article:'第1條之1',quote:'純測試文字'}),true);
+assert.equal(index.validateCitation({law:'刑法',article:'1-1',quote:'虛構引用'}),false);
+assert.equal(index.validateCitation({law:'刑法',article:'1-1',quote:' '}),false);
+const incomplete=structuredClone(fixture);incomplete.laws.pop();
+assert.throws(()=>api.create(incomplete));
+const duplicate=structuredClone(fixture);duplicate.laws[0].articles.push(duplicate.laws[0].articles[0]);
+assert.throws(()=>api.create(duplicate));
+const foreign=structuredClone(fixture);foreign.laws[0].url='https://example.com';
+assert.throws(()=>api.create(foreign));
+console.log('T04 synthetic statute index checks passed');
