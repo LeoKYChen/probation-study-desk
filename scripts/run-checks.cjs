@@ -10,6 +10,7 @@ const NODE=[
   'verification/practice-context-checks.cjs',
   'verification/study30-structure-coach.cjs',
   'verification/study30-ai-legal-coach.cjs',
+  'scripts/test-legal-coach-law-index.mjs',
   'verification/all-subject-pilots.cjs',
   'verification/study-desk-weakness.cjs',
   'verification/law-scoring.cjs',
