@@ -23,6 +23,9 @@
       if(button)button.disabled=!ready;
     }
     const status=$('aiLegalCoachStatus');
+    const saved=window.Study30App?.readLegalCoachFeedback();
+    const stale=$('aiLegalCoachStale');
+    if(stale)stale.hidden=!saved||saved.draftSnapshot===draftKey(ctx);
     if(!ready&&status)status.textContent='請先自行寫下本階段基本內容，才會開放固定示範追問。';
   }
   function showFeedback(response){
@@ -97,11 +100,13 @@
     const status=node('p','請先自行寫下本階段基本內容，才會開放固定示範追問。','muted tiny');
     status.id='aiLegalCoachStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
     const feedback=node('div',undefined,'ai-legal-coach-feedback');feedback.id='aiLegalCoachFeedback';feedback.hidden=true;
+    const stale=node('p','草稿已修改，或舊回饋缺少草稿版本資訊；請重新取得回饋。','muted tiny');
+    stale.id='aiLegalCoachStale';stale.hidden=true;stale.setAttribute('role','status');
     const manual=node('textarea');manual.id='aiLegalCoachManualCopy';manual.readOnly=true;manual.rows=5;manual.hidden=true;
     manual.setAttribute('aria-label','手動複製的 AI 追問提示詞');
     const warning=node('p','提醒：如果自行將提示詞貼到外部服務，內容可能會傳送給該服務。切勿貼入真實少年個案、未公開卷證或個資。','muted tiny');
     const summary=node('summary','AI 法學三段論教練（選用）');
-    panel.append(summary,label,heading,desc,actions,status,feedback,manual,warning);
+    panel.append(summary,label,heading,desc,actions,status,stale,feedback,manual,warning);
     return panel;
   }
   function render(){
@@ -117,7 +122,7 @@
     host.querySelector('#aiLegalCoachPrototype')?.remove();
     host.querySelector('#aiLegalCoachNext')?.remove();
     host.insertBefore(panel,host.querySelector('#coachSaveStatus'));
-    const nextButton=node('button','下一階段','primary');
+    const nextButton=node('button',ctx.phase===3?'完成今日練習':'下一階段','primary');
     nextButton.id='aiLegalCoachNext';nextButton.type='button';
     nextButton.style.cssText='display:block;width:100%;min-height:48px;margin:12px 0';
     nextButton.addEventListener('click',()=>{
