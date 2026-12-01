@@ -33,6 +33,6 @@
    return Object.freeze({lookup,validateCitation,size:index.size});
  }
  const api={create,number};
+ root.Study30LegalLawIndex=api;
  if(typeof module!=='undefined'&&module.exports)module.exports=api;
- else root.Study30LegalLawIndex=api;
 })(typeof window!=='undefined'?window:globalThis);
