@@ -2,7 +2,7 @@
 
 > 以臺灣司法特考三等觀護人為核心的開源自主學習網站：從考古題練習、申論作答、學習排程，到訂正、回想與學習紀錄，讓「讀過」逐步變成「寫得出來」。
 
-[**GitHub Pages**](https://leokychen.github.io/probation-study-desk/) · [**Cloudflare 正式站**](https://probation-study30-test.pages.dev/) · [**備考書桌**](https://leokychen.github.io/probation-study-desk/study-desk/) · [**學習管理**](https://leokychen.github.io/probation-study-desk/lectures/) · [**申論評分參考**](https://leokychen.github.io/probation-study-desk/law-scoring/) · [**律師・司法官備考**](https://probation-study30-test.pages.dev/lawyer-judge/) · [**更新紀錄**](CHANGELOG.md) · [**Releases**](https://github.com/LeoKYChen/probation-study-desk/releases) · [**問題回報**](https://github.com/LeoKYChen/probation-study-desk/issues)
+[**GitHub Pages**](https://leokychen.github.io/probation-study-desk/) · [**Cloudflare 正式站**](https://probation-study30-test.pages.dev/) · [**備考書桌**](https://leokychen.github.io/probation-study-desk/study-desk/) · [**學習管理**](https://leokychen.github.io/probation-study-desk/lectures/) · [**申論評分參考**](https://leokychen.github.io/probation-study-desk/law-scoring/) · [**今日題組**](https://leokychen.github.io/probation-study-desk/law-scoring/rounds.html) · [**讀書計畫**](https://leokychen.github.io/probation-study-desk/law-scoring/plan.html) · [**律師・司法官備考**](https://probation-study30-test.pages.dev/lawyer-judge/) · [**更新紀錄**](CHANGELOG.md) · [**Releases**](https://github.com/LeoKYChen/probation-study-desk/releases) · [**問題回報**](https://github.com/LeoKYChen/probation-study-desk/issues)
 
 **專案性質：** 個人開發、維護的學習輔助工具，**非**考選部、司法院或其他機關的官方網站。參考答案、AI 評語與自行記錄的分數都不是國家考試正式閱卷結果。
 
@@ -11,12 +11,14 @@
 | 入口 | 可以做什麼 |
 | --- | --- |
 | [**備考書桌**](study-desk/) | 保存多次作答、評語、訂正、再次回想與 Markdown 筆記；搭配函授已學主題、弱點及選題理由安排練習 |
-| [專業科目練習](professional/) | 考古題、每日 30 分鐘、四格申論草稿、答案核對、複習與練習月曆；法律科目可切換「申論結構教練」（爭點 → 標題骨架 → 規範與涵攝 → 自評） |
+| [專業科目練習](professional/) | 考古題、每日 30 分鐘、四格申論草稿、答案核對、複習與練習月曆；可從月曆接續舊日期練習，平日優先安排未練過的觀護人考古題；法律科目可切換「申論結構教練」（爭點 → 標題骨架 → 規範與涵攝 → 自評） |
 | [v2.5 考古題練習臺](v2.5/) | 553 題選題、作答與草稿、逐題作答連結、原有／補充版本試評、AI 批改交接及備份 |
 | [共同科目](common-subjects/) | 國文作文、英文與其他共同科目練習 |
 | [學習管理](lectures/) | 管理函授、閱讀、複習與申論；取消原有 90 天上限，支援跨年度排程及月曆逐項編輯、部分／全部完成 |
 | [申論評分參考](law-scoring/) | 553 題學習用評分要點；先作答或貼上答案網址，再逐列自評、查看命題者視角並複製 AI 批改文字。另有今日清單、限時練習與拆題核對、作答歷程與二刷提醒 |
 | [各科重點整理](law-scoring/summaries.html) | 六科跨類科主題歸納：出題紀錄、核心內容、答題骨架與常見混淆，題號連回申論評分參考。依自評紀錄顯示優先複習的主題（弱點地圖）、失分類型與限時表現 |
+| [今日題組](law-scoring/rounds.html) | 觀護人 190 題練 5 輪、相關類科 363 題練 3 輪（合計 2,039 題次），另每天選 1 題模擬題；各科輪流、做過可重練，每輪每天題數可調整，週日可休息且落後不累積 |
+| [116 年在職讀書計畫](law-scoring/plan.html) | 打底、穩固、衝刺三階段；本週清單彙整題組、模擬題及寫題紀錄，另可手動記錄函授與講義重讀、調整五個進度檢核點日期 |
 | [失分回想／考點回想](law-scoring/review.html) | 沒勾到的得分點與六科 178 個考點，依間隔安排複習；法律三科可先看答題骨架 |
 | [通勤模式](law-scoring/commute.html) | 手機單手操作的回想卡與要點卡（六科 843 張），中斷後回到上次位置 |
 | [律師・司法官備考](lawyer-judge/) | 第一試選擇題 107–115 年 2,700 題（通勤練習、刑法與刑訴章節篩選、錯題本）、第二試申論 107–114 年 199 題與考選部評分要點 185 題。入口在申論評分參考頂端的開關，預設關閉；紀錄與觀護人平臺分開保存 |
@@ -30,16 +32,29 @@
 
 ### 一次練習的建議流程
 
-1. 在學習管理安排函授、閱讀、複習與申論，再於備考書桌確認已學範圍並選題。
+1. 在[學習管理](lectures/)安排函授、閱讀、複習與申論，並在[讀書計畫](law-scoring/plan.html)檢視本週目標；再從備考書桌、[今日題組](law-scoring/rounds.html)或每日 30 分鐘選題。
 2. **先自行作答**，再核對法條、題目要求、學理與參考架構；可從題目入口開啟「申論評分參考」，逐列檢查遺漏。
 3. 取得人工或 AI 回饋；有需要時使用自訂 AI 批改提示詞，或依頁面支援範圍送交外部雙 AI 工作臺。
 4. **自己確認錯誤並訂正**，保留原答案與新版本，安排再次回想。
 5. 定期匯出 JSON 備份；重要筆記可另外下載 Markdown 或列印。
 
-## 近期更新（截至 2026-11-14）
+## 2026 年 11 月更新（11/01–11/30）
 
-以下皆已合併到 `main`，並於 2026-11-14 經發布流程送上 Cloudflare 正式站（`a8946e8`）。細節見 [CHANGELOG](CHANGELOG.md)。
+以下依 11 月的 GitHub 主分支提交整理主要功能與修正；詳細變更可對照 [CHANGELOG](CHANGELOG.md) 與各 PR。**已合併 `main` 不等於 Cloudflare 已部署或實體手機已驗收**。本次可核對的 Cloudflare 發布紀錄是 11/14 的 `a8946e8`；11/15 以後的更新不在該次發布範圍內，是否另有部署須查 GitHub Actions。
 
+### 11/15–11/30：今日題組與彈性讀書計畫
+
+- **今日題組**：新增[考古題輪次練習](law-scoring/rounds.html)，觀護人 190 題共 5 輪、相關類科 363 題共 3 輪（合計 2,039 題次），每天另帶 1 題待核對的 AI 模擬題；可先列骨架、翻面對照、自評、跳過與接續。[PR #176](https://github.com/LeoKYChen/probation-study-desk/pull/176)
+- **今日題組依使用回饋調整**：改成跨科輪流出題、同日題目可重練、可清除本頁紀錄；各輪每天題數可自行設定為 1–60 題，週日休息（可加開）、未練不累積欠題，以預計完成日提醒進度。[PR #178](https://github.com/LeoKYChen/probation-study-desk/pull/178)、[#180](https://github.com/LeoKYChen/probation-study-desk/pull/180)
+- **116 年在職讀書計畫**：新增[讀書計畫頁](law-scoring/plan.html)，分為打底、穩固、衝刺三階段；彙整本週題組、模擬題、完整寫題紀錄，另外手動記錄心理學函授堂數、四科講義重讀，並可自訂五個檢核點日期。[PR #179](https://github.com/LeoKYChen/probation-study-desk/pull/179)、[#180](https://github.com/LeoKYChen/probation-study-desk/pull/180)
+- **每日 30 分鐘優先新題**：週一至週六優先安排當日科目尚未實際練過的觀護人考古題；自動配題但沒有計時、草稿或自評，不算已練過。舊題仍可從複習清單手動安排。[PR #177](https://github.com/LeoKYChen/probation-study-desk/pull/177)
+- **週報與離線內容維護**：11 月持續更新每日資料、少年司法週報及離線來源；11/29 有從週報標準 JSON 同步網頁與離線閱讀資料的主分支提交。這屬資料與產物同步，並非新題目或法學內容全部通過人工驗收。[11/29 提交](https://github.com/LeoKYChen/probation-study-desk/commit/b28f02ad90d605708455757b0bdc586cec9547e3)
+
+### 11/01–11/14：申論回饋、重點整理與通勤複習
+
+- **命題者視角覆蓋 553 題**：先完成觀護人六科，再補齊相關類科；題幹要求、命題結構與命題意圖分層顯示，並修訂部分評分要點。拆解屬學習用分析，不能視為官方閱卷標準。[PR #128](https://github.com/LeoKYChen/probation-study-desk/pull/128)–[#148](https://github.com/LeoKYChen/probation-study-desk/pull/148)
+- **AI 國考教練與手機作答**：每日 30 分鐘的 AI 批改提示詞改為較精簡、掌握度導向的三輪教練；手機版批改模式改成卡片，並支援逐題保存「我的作答連結」。[PR #122](https://github.com/LeoKYChen/probation-study-desk/pull/122)、[#127](https://github.com/LeoKYChen/probation-study-desk/pull/127)
+- **月曆與歷史練習**：空白草稿不再被誤判為已有作答紀錄，且可從月曆返回指定日期接續當日練習。[PR #150](https://github.com/LeoKYChen/probation-study-desk/pull/150)、[#152](https://github.com/LeoKYChen/probation-study-desk/pull/152)
 - **律師・司法官備考併入本站**：整站放在 `lawyer-judge/`，從申論評分參考頂端的開關進入，預設關閉。律司的紀錄一律存在 `lj::` 開頭的鍵，不會覆蓋觀護人的紀錄。選擇題新增通勤練習（一次 20 或 30 題，中途離開可續做）及刑法、刑訴章節篩選；仍在錯題本的刑法、刑訴條文與章節，會顯示在本站重點整理頁的「優先複習」。[PR #171](https://github.com/LeoKYChen/probation-study-desk/pull/171)、[#172](https://github.com/LeoKYChen/probation-study-desk/pull/172)、[#173](https://github.com/LeoKYChen/probation-study-desk/pull/173)
 - **今日清單**：申論評分參考最上方，可收合；列出到期的回想卡、到二刷日的題目及一題建議新題。[PR #169](https://github.com/LeoKYChen/probation-study-desk/pull/169)
 - **作答歷程與二刷**：按「存成一次紀錄」保存分數、用時與拆題步數；低於 60 分隔 7 天、60 到 79 分隔 14 天提醒重寫。[PR #168](https://github.com/LeoKYChen/probation-study-desk/pull/168)
@@ -48,10 +63,9 @@
 - **答題骨架**：刑法、刑訴與保安處分、少事法共 72 個考點各一行骨架，考點回想可先「看骨架」。[PR #157](https://github.com/LeoKYChen/probation-study-desk/pull/157)、[#160](https://github.com/LeoKYChen/probation-study-desk/pull/160)
 - **考點回想、通勤模式與要點卡**：六科 178 個考點可間隔複習；通勤模式提供手機單手操作與中斷續讀，要點卡涵蓋六科 843 張。[PR #154](https://github.com/LeoKYChen/probation-study-desk/pull/154)、[#155](https://github.com/LeoKYChen/probation-study-desk/pull/155)、[#163](https://github.com/LeoKYChen/probation-study-desk/pull/163)
 - **申論結構教練（第一階段）**：每日 30 分鐘的法律科目可切換為四階段結構訓練，紀錄存在既有的每日紀錄內。[PR #164](https://github.com/LeoKYChen/probation-study-desk/pull/164)–[#166](https://github.com/LeoKYChen/probation-study-desk/pull/166)
-- **命題者視角與重點整理**：申論評分參考 553 題皆可查看命題者視角；[各科重點整理](law-scoring/summaries.html)依六科主題歸納歷屆考點。[PR #149](https://github.com/LeoKYChen/probation-study-desk/pull/149)
-- **每日 30 分鐘月曆**以實際活動判定是否有紀錄，系統預先配題及空白草稿顯示「無紀錄」。[PR #150](https://github.com/LeoKYChen/probation-study-desk/pull/150)
+- **六科主題整理**：[各科重點整理](law-scoring/summaries.html)跨類科歸納歷屆題目、考點、答題骨架及常見混淆。[PR #149](https://github.com/LeoKYChen/probation-study-desk/pull/149)
 
-**尚未驗證：** 上述功能以 Chromium 自動化測試為主；iPhone Safari（WebKit）、實體手機及已安裝離線版升級後的行為，尚未完整實測。律司選擇題的章節是依條號與關鍵字自動歸類，未經人工審定。
+**測試與發布界線：** 11 月多項新功能已有自動化與 Chromium 測試，部分曾依 iPhone 使用回饋調整，但 WebKit／實體手機、已安裝離線版升級與 Cloudflare 後續版本仍須逐項驗收。律司選擇題章節依條號與關鍵字自動歸類，未經人工審定。12/1 的每月題庫封存與跨裝置自評衝突復原屬 **12 月變更**，不列入本月功能成果。
 
 ### 既有功能與操作
 
@@ -69,12 +83,13 @@
 | v2.5 原有版本自動試評 | 既有 11 科 426 題 | 數字代表辨識的論述線索，尚未經專家答案集校準 |
 | v2.5 觀護人補充版本試評 | 108–115 年六科 190 題 | 保留原有版本，逐題列出參考綱要與來源限制 |
 | 申論評分參考 | 553 題 | AI 草擬要點、本人勾選自評；學科內容仍待教材核對 |
+| 今日題組（練習次數，非新題數） | 觀護人 190 題 × 5 輪＋相關類科 363 題 × 3 輪＝2,039 題次 | 每輪可調整每日題數，模擬題另計；完成 2,039 題次不等於 2,039 道不同題目 |
 
 **不同頁面的配分不完全相同**：申論評分參考的法律題採 20／25／35／20，學科題採 20／30／30／20；v2.5 完整 AI 批改提示詞的法律科目採 20／25／35／20，非法律科目維持 30／25／25／20。答題方向模式不評分，其他模組依各自頁面設定。上述均為學習工具的設計，非觀護人考試官方配分。
 
 ## 維護方向與凍結基準
 
-使用者已核定 A–N 功能路線：核心練習、備考書桌、少年司法週報、AI 批改交接及備份／離線維持既有服務；部分題庫和雲端同步暫停，知識關聯圖及舊版 UI 封存，v2.7 法律檢索與 JCIS 分離處理。當時特許擴充的題庫範圍為警察特考歷屆官方原題；後續已合併的學習管理及試評等調整見上方近期更新與主分支提交。2026-10-23 已將其 127 題整合到 `main`（[PR #71](https://github.com/LeoKYChen/probation-study-desk/pull/71) 已合併）；原有 426 題 ID 保留，v2.5、備考書桌與專業科目練習皆可載入 **553 題**。**32 份試卷仍待真人逐卷核稿**，現階段的 AI／官方 PDF 來源比對不得視為人工驗收。
+使用者已核定 A–N 功能路線：核心練習、備考書桌、少年司法週報、AI 批改交接及備份／離線維持既有服務；部分題庫和雲端同步暫停，知識關聯圖及舊版 UI 封存，v2.7 法律檢索與 JCIS 分離處理。當時特許擴充的題庫範圍為警察特考歷屆官方原題；後續已合併的學習管理、試評及練習調整見上方 11 月更新與主分支提交。2026-10-23 已將其 127 題整合到 `main`（[PR #71](https://github.com/LeoKYChen/probation-study-desk/pull/71) 已合併）；原有 426 題 ID 保留，v2.5、備考書桌與專業科目練習皆可載入 **553 題**。**32 份試卷仍待真人逐卷核稿**，現階段的 AI／官方 PDF 來源比對不得視為人工驗收。
 
 詳見 [穩定版凍結及安全整併計畫](docs/STABILITY_FREEZE_20261023.md)與 [決策 Issue #77](https://github.com/LeoKYChen/probation-study-desk/issues/77)。凍結前 `main` 的可追溯還原點是 `archive/stability-baseline-20261023`；**此分支不包含使用者瀏覽器中的私人學習紀錄**。任何程式合併、部署及 Release 仍須獨立完成 CI 與人工驗收。
 
@@ -95,7 +110,7 @@ GitHub Pages 從 `main` 根目錄發布。Cloudflare 使用獨立的發布流程
 網站不要求註冊帳號，主要在目前的瀏覽器保存作答、草稿、自評和學習進度。依模組不同，使用 `localStorage`、`sessionStorage` 或 `IndexedDB`。
 
 - **GitHub Pages 與 Cloudflare、不同瀏覽器和不同裝置，不會自動同步紀錄。** 請定期從 [備份中心](backup/) 或對應模組匯出 JSON，確認備份檔實際保存；匯入前預覽資料差異。
-- **申論評分參考的紀錄**（`lawScoring.v2`、失分回想卡、考點回想、要點卡）已納入[備份中心](backup/)的 JSON 匯出；外部作答文件仍需自行保存。同一題在兩台裝置都有紀錄時，匯入不會合併作答歷程，以本機為主，另一份保留在「衝突版本」。備考書桌的 IndexedDB 紀錄請使用書桌自己的 JSON 匯出。
+- **申論評分參考的紀錄**（`lawScoring.v2`、失分回想卡、考點回想、要點卡、今日題組、讀書計畫）已納入[備份中心](backup/)的 JSON 匯出；外部作答文件仍需自行保存。同一題在兩台裝置都有紀錄時，匯入不會合併作答歷程，以本機為主，另一份保留在「衝突版本」。備考書桌的 IndexedDB 紀錄請使用書桌自己的 JSON 匯出。
 - **律師・司法官備考的紀錄另外保存**：請在 [`lawyer-judge/backup/`](lawyer-judge/backup/) 匯出；離線資料也要在律司頁面另外下載。
 - 清除網站資料、切換裝置或使用無痕模式，可能使本機作答無法恢復；**GitHub Release 或原始碼 ZIP 不包含個人學習資料**。
 - 請勿輸入或傳送**可識別少年個案、公務秘密、機密卷證、密碼或 API 金鑰**；也不得把私人備份公開貼至 Issues、PR 或儲存庫。
@@ -149,4 +164,4 @@ npm run build   # 產物在 juvenile-news/source/docs/，確認後再複製到 j
 
 ---
 
-維護者：[LeoKYChen](https://github.com/LeoKYChen) · [儲存庫](https://github.com/LeoKYChen/probation-study-desk) · **文件更新：2026-11-14**
+維護者：[LeoKYChen](https://github.com/LeoKYChen) · [儲存庫](https://github.com/LeoKYChen/probation-study-desk) · **文件更新：2026-12-01（彙整 2026 年 11 月）**
