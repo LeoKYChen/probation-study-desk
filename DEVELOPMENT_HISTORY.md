@@ -1,6 +1,6 @@
 # 觀護人學習平臺｜開發歷程（Development History）
 
-> 歷史整理基準：2026-12-02（Asia/Taipei）。本文件是可追溯的專案史，而非新功能規格、即時部署狀態或正式 Release 公告。專案為個人開源學習工具，非政府機關官方網站。
+> 歷史整理基準：2026-12-02（Asia/Taipei）；第二次整理補入早期對話與 Git 提交證據。本文件是可追溯的專案史，而非新功能規格、即時部署狀態或正式 Release 公告。專案為個人開源學習工具，非政府機關官方網站。
 
 [目前功能與操作](README.md) · [逐項變更](CHANGELOG.md) · [PR 歷史](https://github.com/LeoKYChen/probation-study-desk/pulls?q=is%3Apr) · [main 提交](https://github.com/LeoKYChen/probation-study-desk/commits/main/) · [Releases](https://github.com/LeoKYChen/probation-study-desk/releases)
 
@@ -13,7 +13,7 @@
 ### 查證方法與狀態用語
 
 - 主要依據：GitHub 歷代 README、CHANGELOG、PR、main 提交、凍結決策及發布驗收文件；部分 Apps Script 執行結果及使用者回報另標示來源層級。
-- 日期以臺灣時間或文件明載的日期呈現；區間表示開發期，不代表同一天全部合併。早期提交搜尋不等於全 Git 歷史掃描。
+- 日期以臺灣時間或文件明載的日期呈現；區間表示開發期，不代表同一天全部合併。早期提交搜尋不等於全 Git 歷史掃描。早期聊天資料為重新檢索到的歷史對話摘錄及當時的助理回報，並非完整逐字稿；已能交叉核對者附 Git SHA。
 - **已合併**：有 main 提交或文件可追溯；**已發布**：有特定 Release／部署證據；**已測試**：僅指明載的測試範圍；**實驗／草稿**：尚未合併或驗收；**暫停／封存**：保留資產但不等於功能上線。
 - 部分舊 CHANGELOG 標題仍寫「待合併」，後來已由 main 提交或 README 確認整合；不以歷史草稿的標籤取代後續狀態。
 - 不收錄私人作答、個人備份、API 金鑰、個案卷證或其他敏感資訊。本文件也不取代逐題人工核稿及最新站點驗收。
@@ -22,7 +22,9 @@
 
 | 時期 | 主要里程碑 | 證據與界線 |
 | --- | --- | --- |
-| 2026-10-03 至 10-05 | 早期 README 提交、v2／v2.4 舊版與固定 preview 測試站 | 搜尋可見 10/03 的 `d3c2a8d42d89`，但未讀回該提交根 README；10/09 README 明載 10/05 已建立 preview。最早建站日仍待查 |
+| 2026-06-28 至 09-14 | 建站前史：備考主線、知識庫／知識地圖、讀書規劃 Skill、晚間摘要、AI 備考助理 | 歷史對話摘錄；不等同網站已建成 |
+| 09-29 至 09-30 | 已有 190 題 GitHub Pages 正式站；漸進提示、相關類科擴充及漏題修復，合成 426 題 | [提示提交](https://github.com/LeoKYChen/probation-study-desk/commit/218e4bf194577ff3bd6e98f914dc5514f4e513e1)、[擴充提交](https://github.com/LeoKYChen/probation-study-desk/commit/66a83cb5cf422e8fe6a15dd877934866a2255972)、[修復提交](https://github.com/LeoKYChen/probation-study-desk/commit/628d5ffae02d312a7ee16c2942bcd300c1782c57)；首建時間仍待查 |
+| 10-03 至 10-05 | v2.0 README、v2.4 上傳與固定 preview | [v2/README.md 建立提交](https://github.com/LeoKYChen/probation-study-desk/commit/d3c2a8d42d8921de9d9973e960d72bf7b56b77e2)、[preview 提交](https://github.com/LeoKYChen/probation-study-desk/commit/73dfe989b191af988ca66d22dabaa28ed8028f29)；10/09 README 明載 10/05 整理完成 |
 | 10-07 至 10-09 | v2.5 與每日模擬題、自動參考評分、逐點核對 | [10/09 README](https://github.com/LeoKYChen/probation-study-desk/blob/1e1259ba8266/README.md) |
 | 10-15 至 10-18 | 每日30分鐘、共同科目、四格草稿、AI 提示詞、作文與多站整合 | [PR #1–#40](https://github.com/LeoKYChen/probation-study-desk/pulls?q=is%3Apr+created%3A2026-10-15..2026-10-18)；部分為獨立預覽 |
 | 10-18 至 10-22 | 函授管理、週報修復、霧藍書房 UI、備考書桌、雙 AI 交接 | [10/22 README 快照](docs/README_ARCHIVE_2026-10-22.md)、[CHANGELOG](CHANGELOG.md) |
@@ -33,13 +35,58 @@
 | 11-15 至 11-30 | 今日題組、在職讀書計畫、彈性進度、離線與週報同步 | [#176–#180](https://github.com/LeoKYChen/probation-study-desk/pulls?q=is%3Apr+created%3A2026-11-15..2026-11-30)、[11/29 提交](https://github.com/LeoKYChen/probation-study-desk/commit/b28f02ad90d605708455757b0bdc586cec9547e3) |
 | 12-01 至 12-02 | 月份封存、跨裝置自評復原、README 更新；BYOK 法學教練隔離 QA | [#181](https://github.com/LeoKYChen/probation-study-desk/pull/181)、[#182](https://github.com/LeoKYChen/probation-study-desk/pull/182) |
 
-## 3. 第一階段：從早期練習臺到 v2.5（10 月上旬）
+## 3. 第一階段：備考工具前史、早期練習臺與 v2.5（6 月下旬至 10 月上旬）
+
+### 3.1 建站前史（尚非網站開發）
+
+以下為歷史對話摘錄所支持的學習需求與工具規劃，不能據此主張已有網站程式或正式部署：
+
+| 日期（臺灣時間） | 需求與產物 |
+| --- | --- |
+| 06/28 | 確立觀護人考試為主要學習目標，程式學習為副線；計畫須保留因應工作負荷的彈性。 |
+| 07/23 | 116 年觀護人 Master Plan 知識庫：108–114 年逐題考點、出處、高頻統計、命題趨勢、優先順序、Markdown；規劃可延伸律司與薦任升等的知識地圖、核心法條／理論與跨科連結。 |
+| 07/30 | 確立晚間 21:00 司法／少年司法摘要及每日申論題需求，涵蓋國際準則、犯罪學、心理學、諮商與治療。這是後來晚間學習室內容供應的前置需求，不證明當時已串接 GitHub。 |
+| 07/31 | 當時助理回報交付「觀護人考試讀書規劃 Skill v0.1」，包含規劃規則、科目地圖、輸出模板、學習狀態與週誌；尚非網站版本。 |
+| 08/17 | 討論函授、薄筆記、閉書回想、列答題骨架及完整寫題的學習流程，為後續學習管理與主動回憶設計提供背景。 |
+| 09/15 | 依 09/14 23:25 UTC（臺灣時間翌日）對話，規劃以觀護人備考為主、AI 為輔的十週自學路線，包括 Skill、HTML／前端複習工具及 GitHub Pages；自動化延後至流程穩定。屬規劃，非上線證據。 |
+
+### 3.2 9 月 29 日：首批可追溯的正式站與互動需求
+
+- 09/29 下午：使用者回報完成 GitHub 檔案上傳及 Pages 設定；當時助理回報正式站已有 `index.html`、`questions.js`、108–115 年六科 190 題、作答保存及初評功能。這是目前找到最早的網站部署對話證據，並非已確認的首次建站日期。
+- 隨後使用者要求提示放在「待複習」星號旁，以驚嘆號表示、點擊才展開。助理回報實作三層漸進式提示、切題收合及新版 HTML；Git 提交 [218e4bf19457](https://github.com/LeoKYChen/probation-study-desk/commit/218e4bf194577ff3bd6e98f914dc5514f4e513e1)（Implement hint panel and toolbar actions，09/29 15:31 臺灣時間）確認 `index.html` 的提示／工具列改動。逐題刷題王引導及年度試卷備援也見同日對話回報；未另查當時網站實際渲染結果。
+
+### 3.3 9 月 29 日晚至 30 日凌晨：相關類科擴充與第一次已知漏題事件
+
+使用者要求將心理測驗員、心理輔導員、家事調查官與觀護人重疊科目納入正式站。Git [66a83cb5cf42](https://github.com/LeoKYChen/probation-study-desk/commit/66a83cb5cf422e8fe6a15dd877934866a2255972)（Expand question bank with related judicial exam classes，09/29 23:29 臺灣時間）確認改動 `index.html` 與 `related-questions.js`。當時助理回報題庫從觀護人 190 題增加至 242 題（新增 52 題），並有題源類科篩選器。
+
+然而，原有 374 題版本中的 184 題相關類科題遭遺漏。當時回報已找回資料，合併後組成如下：
+
+| 題源類科 | 題數 |
+| --- | ---: |
+| 觀護人 | 190 |
+| 監獄官 | 96 |
+| 監所管理員 | 24 |
+| 薦任升等（矯正） | 64 |
+| 心理測驗員／心理輔導員／家事調查官相關科目 | 52 |
+| **合計** | **426** |
+
+[628d5ffae02d](https://github.com/LeoKYChen/probation-study-desk/commit/628d5ffae02d312a7ee16c2942bcd300c1782c57)（Restore correctional exam question banks，09/30 00:13 臺灣時間）確認修復提交及 `index.html`、`questions.js` 改動。當時對話說明修復版本仍待發布授權；不能把提交時間當作修復已部署時間。10/09 README 已記載 426 題，提供後續交叉證據。
+
+此事件說明早期題庫擴充已有覆蓋既有資料的風險。從歷史經驗看，後來穩定 ID、增量整合、題源核對及保留舊資料的設計原則有實際背景；這是回顧性分析，不是當時明示的全部因果。
+
+### 3.4 10 月 3–9 日：v2、v2.4、固定測試站與 v2.5
+
+- 10/03：Git [d3c2a8d42d89](https://github.com/LeoKYChen/probation-study-desk/commit/d3c2a8d42d8921de9d9973e960d72bf7b56b77e2) 確認建立的是 `v2/README.md`，提交訊息包含「2.0版練習臺」，不是根目錄 README。檔案正文讀回為空白，不能重建所有 v2.0 功能。
+- 10/04：歷史對話中使用者要求保留 `v2.4/reference-notes/` 完整目錄，確認共 32 檔（reference-notes 7 檔）；助理回報 v2.4 網頁已上線且原站與 `/v2/` 不變。當時每日模擬題仍連獨立測試站，另規劃固定來源同步、檢查及發布。這是當時回報，不是本次重新驗收。
+- 10/04 22:57 的 [73dfe989b191](https://github.com/LeoKYChen/probation-study-desk/commit/73dfe989b191af988ca66d22dabaa28ed8028f29) 已建立 `preview/README.md`，10/09 README 再記載 10/05 建立完整固定測試站；兩者可分別理解為初始目錄提交與完成整理的歷史紀錄。
+- 10/06 的「觀護人練習站3.0整合開發基準」在歷史檢索中被辨識為曾討論 2.2 刑事法練習站與 3.0 整合的文件線索。因尚未讀回全文、缺乏相應發布證據，保留為待查線索，不認定 2.2 或 3.0 已正式部署。
+
 
 10/09 的 README 保留了兩代說明。早期「觀護人練習臺」已有 108–115 年考古題、爭點整理、系統初評、考科重點地圖、刷題王與阿摩參考入口。根目錄曾載入 v2.4，另有舊 `v2/`、Markdown 每日題測試目錄及 `preview/`。10/05 建立固定測試站，整理重複包裝目錄並保留正式站依賴的 v2.4。
 
 v2.5 加入科目入口、一鍵選今日題、逐點核對、誤判回饋、補強清單及分科每日模擬題。當時記載 426 題（主題庫 374、相關題庫 52）、310 題自動參考評分待校準、每日模擬題 30 題（歷史快照，非現況）。考古題及模擬題各自備份；瀏覽器儲存與網域相互獨立。自動分數是線索辨識，而非內容正確性或官方閱卷。
 
-10/07 已有 v2.5 與 Apps Script 操作指南的歷史文件紀錄；此輪未重新取得指南全文公開連結，不作部署成功證據。早期 v1、v2、v2.4 各自首發日期及首次建站時間未確認，不補造日期。10/03 README 建立提交僅為搜尋命中；最早已讀回的歷史說明為 [10/09 README](https://github.com/LeoKYChen/probation-study-desk/blob/1e1259ba8266/README.md)。
+10/07–08 有 v2.5 與 Apps Script 操作指南的歷史文件線索；尚未取得全文，不作部署成功證據。10/09 README 可確認 v2.5 的具體功能及 426 題規模。此後 10/09 的 [3b4e0a84e867](https://github.com/LeoKYChen/probation-study-desk/commit/3b4e0a84e867) 提交訊息記載移除 v2.4 目錄，屬歷史變更，不代表刪除瀏覽器私人作答。仍未取得最早 v1.0 的原始開發對話及首次 repo 建立時間；不補造首發日期。
 
 ## 4. 第二階段：每日學習、多模組與行動化（10 月中旬）
 
@@ -165,7 +212,7 @@ v2.5 加入科目入口、一鍵選今日題、逐點核對、誤判回饋、補
 
 | 項目 | 狀態／後續證據 |
 | --- | --- |
-| 早期版本首發及建站日期 | 10/05 已有固定 preview 的歷史說明；10/03 搜尋命中未讀回正文；仍需完整 Git 歷史、舊 ZIP 或早期 README 核對 |
+| 早期版本首發及建站日期 | 已補 09/29 正式站對話及提示提交、擴充／漏題修復 SHA、10/03 v2 README 路徑、10/04 v2.4 回報與 preview 提交；09/29 以前的實際建站、v1.0、2.2／3.0 詳細實作與發布仍需原始對話、完整 Git 歷史或舊 ZIP 核對 |
 | 警察原題品質 | 32 份官方原卷仍待真人逐卷校稿，見 [人工核稿清單](police-exams/reviews/OFFICIAL_32_PAPER_CHECKLIST.md) |
 | 雙裝置自評復原 | #181 已合併，但部署與實際復原另驗收 |
 | Google Drive／Firebase／全站 IndexedDB | [#84](https://github.com/LeoKYChen/probation-study-desk/pull/84)、#109–#111、#114 為開發／草稿；自動同步仍暫緩 |
@@ -183,6 +230,10 @@ README 回答「現在如何使用」；CHANGELOG 回答「每次改了什麼」
 
 ## 14. 來源索引
 
+- [09/29 提示面板提交](https://github.com/LeoKYChen/probation-study-desk/commit/218e4bf194577ff3bd6e98f914dc5514f4e513e1)
+- [09/29 類科擴充](https://github.com/LeoKYChen/probation-study-desk/commit/66a83cb5cf422e8fe6a15dd877934866a2255972)／[09/30 漏題修復](https://github.com/LeoKYChen/probation-study-desk/commit/628d5ffae02d312a7ee16c2942bcd300c1782c57)
+- [10/03 v2 README 提交](https://github.com/LeoKYChen/probation-study-desk/commit/d3c2a8d42d8921de9d9973e960d72bf7b56b77e2)／[10/04 preview 提交](https://github.com/LeoKYChen/probation-study-desk/commit/73dfe989b191af988ca66d22dabaa28ed8028f29)
+- 06/28、07/23、07/30–31、08/17、09/15、09/29–30、10/04 的歷史對話摘錄：未取得完整逐字稿及可公開連結，僅保留與專案直接相關且可回溯到日期的事實；不公開私人對話原文或個人資料。
 - [10/09 歷史 README（v2.4／v2.5）](https://github.com/LeoKYChen/probation-study-desk/blob/1e1259ba8266/README.md)
 - [10/22 README 快照](docs/README_ARCHIVE_2026-10-22.md)
 - [CHANGELOG](CHANGELOG.md)
@@ -198,4 +249,4 @@ README 回答「現在如何使用」；CHANGELOG 回答「每次改了什麼」
 
 ---
 
-本次為第一版歷史總整理，並非每筆 commit／PR 的逐一稽核。早期源碼、舊 UI、個別開發分支及發布日誌尚有缺口；後續應以確實找到的證據增補，而不是推定歷史。本文不包含任何私人備份內容。
+本次為歷史總整理第二次修訂（補足 6 月至 10 月上旬前史與早期網站證據），並非每筆 commit／PR 的逐一稽核。早期源碼、舊 UI、個別開發分支及發布日誌尚有缺口；後續應以確實找到的證據增補，而不是推定歷史。本文不包含任何私人備份內容。
