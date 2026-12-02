@@ -35,6 +35,7 @@ const NODE=[
   'knowledge-graph-preview/real-data.test.cjs'
 ];
 const NODE_TEST=[
+  'verification/legal-coach-persistence.test.mjs',
   'server/legal-coach/coach-prompt.test.mjs',
   'server/legal-coach/coach-integration.test.mjs',
   'verification/news-bridge.test.cjs',
