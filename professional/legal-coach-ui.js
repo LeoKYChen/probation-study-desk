@@ -171,7 +171,7 @@
     const host=$('structureCoachPanel'),ctx=context();
     if(!host||!previewEnabled||!Model)return;
     if(!Model.eligible(ctx)){
-      $('aiLegalCoachPrototype')?.remove();$('aiLegalCoachNext')?.remove();key='';return;
+      $('aiLegalCoachPrototype')?.remove();$('aiLegalCoachNext')?.remove();key='';window.Study30LegalCoachBYOKUI?.update();return;
     }
     const next=sessionKey(ctx);
     if(next===key&&host.contains($('aiLegalCoachPrototype'))&&host.contains($('aiLegalCoachNext'))){updateAvailability();return;}
@@ -180,7 +180,7 @@
     host.querySelector('#aiLegalCoachPrototype')?.remove();
     host.querySelector('#aiLegalCoachNext')?.remove();
     host.insertBefore(panel,host.querySelector('#coachSaveStatus'));
-    window.Study30LegalCoachBYOKUI?.mount(panel,showFeedback);
+    window.Study30LegalCoachBYOKUI?.mount(panel,response=>{showFeedback(response);updateAvailability();});
     const nextButton=node('button',ctx.phase===3?'完成今日練習':'下一階段','primary');
     nextButton.id='aiLegalCoachNext';nextButton.type='button';
     nextButton.style.cssText='display:block;width:100%;min-height:48px;margin:12px 0';
