@@ -285,6 +285,7 @@
   function tickIfNeeded(){if(!running)return;const now=Date.now(),delta=Math.floor((now-lastTickMs)/1000);if(delta>0){lastTickMs+=delta*1000;const used=Math.min(delta,session.remaining);session.remaining-=used;session.elapsed+=used;if(Number.isFinite(session.phaseTimeUsed))session.phaseTimeUsed+=used;persist();}}
   function toggleTimer(){if(session.finished)return;if(running){pause();render();return;}if(session.remaining===0){say('本步驟時間已到，請按「完成此步驟」。');return;}running=true;lastTickMs=Date.now();$('notice').hidden=true;renderControls();}
   function nextPhase(){if(session.finished)return;
+    if(previewSelectionEnabled&&structureActive(session)&&!canSave){say('目前草稿無法保存，請先複製內容並備份，避免進入下一階段時遺失。');return;}
     if(structureActive(session)&&!window.Study30StructureCoachModel?.readyForPhase(session.phase,session.structureCoach)){
       say('尚未完成本階段：'+(window.Study30StructureCoachModel?.promptForPhase?.[session.phase]||'請補齊本段內容。'));return;
     }
@@ -514,7 +515,7 @@
     const Model=window.Study30StructureCoachModel;
     return {date:session.date,sessionToken:session.createdAt||null,mode:String(session.mode),
       practiceMode:session.practiceMode||'normal',phase:session.phase,active:structureActive(session),finished:!!session.finished,
-      subject:subjectFor(session.date).target,coach:Model?Model.normalize(session.structureCoach):null};
+      subject:subjectFor(session.date).target,storageAvailable:canSave,coach:Model?Model.normalize(session.structureCoach):null};
   }
   // T03: feedback belongs to the current attempt only; never search other dates.
   function legalCoachFeedbackKey(ctx){
