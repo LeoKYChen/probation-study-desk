@@ -31,7 +31,7 @@
  function begin(kind){
    if(operation)return null;
    const controller=new AbortController(),op={kind,controller,identity:identity(context()),panel:ui.panel};
-   op.timer=setTimeout(()=>controller.abort(),120000);operation=op;update();return op;
+   op.timer=setTimeout(()=>{controller.abort();if(operation===op)status('請求逾時，已要求停止；請先確認服務用量，系統不會自動重試。');},120000);operation=op;update();return op;
  }
  function finish(op){clearTimeout(op.timer);if(operation===op)operation=null;update();}
  const current=op=>operation===op&&!op.controller.signal.aborted&&op.panel.isConnected&&identity(context())===op.identity&&M.readyForHint(context());
@@ -87,8 +87,13 @@
  function mount(parent,showFeedback){
    if(ui?.panel.isConnected&&parent.contains(ui.panel)){update();return;}
    if(operation)operation.controller.abort();
+   if(ui){ui.key.value='';ui.consent.checked=false;}
    const panel=node('details',undefined,'legal-coach-byok');panel.id='legalCoachByok';
    panel.append(node('summary','自備 API｜真實 AI 教練（選用）'));
+   if(!window.isSecureContext||window.location.protocol!=='https:'){
+     panel.append(node('p','自備 API 僅在 HTTPS 安全網站提供；手動與固定示範仍可使用。','muted tiny'));
+     parent.append(panel);return;
+   }
    panel.append(node('p','測試版：瀏覽器直接連到選定服務商。金鑰不寫入學習紀錄或備份，但頁面程式及瀏覽器擴充功能仍可能存取；僅使用專用、限額金鑰。','muted tiny'));
    const service=node('select');for(const [value,label] of Object.entries(names)){const o=node('option',label);o.value=value;service.append(o);}service.value=state.service;
    const key=node('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.value=state.key;key.maxLength=4096;
