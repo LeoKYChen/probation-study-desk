@@ -145,6 +145,12 @@
       "base_sha256": "7fe28bd7b2fef4ca1b2a8a8d85d6e911dbdf5440550057871793a960af5066eb",
       "sha256": "95da30d58d9ce461f27ab146093bca8588e9fd2f1b4bc65c7800ab69a9304386",
       "reason": "[2026-10-23 553 題一致性] 延續原有申論複習功能，支援警察原題跨科映射。 原始基準雜湊已由凍結來源紀錄恢復，確保舊版與新版檔案核驗一致。"
+    },
+    {
+      "path": "professional/backup-import.js",
+      "base_sha256": "d05071d36dd4c09f5bc4367ef98c4f1d4ded9a80fdf105f5c01c446552c820cc",
+      "sha256": "14028638717e3034162f3dcec19c2aad0ff3b629aa9a1f3bfe2997725fdcb8cc",
+      "reason": "[2026-12-02 experiment only, pending user acceptance] Validate optional coach feedback using shared model contract, including repeat attempts; retain historical backup format, storage key and merge semantics. Exact SHA-256 measured by GitHub Actions run 46799556769."
     }
   ]
 }
