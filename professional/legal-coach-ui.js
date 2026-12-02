@@ -36,6 +36,7 @@
     if(sources?.dataset.draft&&(!storageOK||sources.dataset.draft!==draftKey(ctx))){sources.replaceChildren(node('p','草稿已變更，請重新查核法條。'));delete sources.dataset.draft;}
     if(!storageOK&&status)status.textContent='草稿目前無法保存；請先複製內容並備份，暫停教練與下一階段。';
     else if(!ready&&status)status.textContent='請先自行寫下本階段基本內容，才會開放固定示範追問。';
+    window.Study30LegalCoachBYOKUI?.update();
   }
   async function checkSources(){
     const ctx=context(),area=$('aiLegalCoachSources');
@@ -79,7 +80,8 @@
     const area=$('aiLegalCoachFeedback');
     if(!area)return;
     area.replaceChildren();
-    area.append(node('strong','固定示範回饋（非真正 AI 分析）'));
+    area.append(node('strong',response.status==='byok'?'AI 回饋｜'+response.provider+' · '+response.modelVersion:'固定示範回饋（非真正 AI 分析）'));
+    if(response.status==='byok')area.append(node('p','AI 法律見解未經實質查證；'+(response.sourceStatus==='snapshot_available'?'所列引用為當次快照比對結果，仍應核對現行法及適用時點。':'未取得法規快照，僅供結構引導。'),'muted tiny'));
     area.append(node('p',response.summary));
     const issues=node('ul');
     response.issues.forEach(issue=>issues.append(node('li',issue.observation)));
@@ -88,6 +90,11 @@
     response.questions.forEach(question=>questions.append(node('li',question)));
     area.append(node('h5','值得自己回答的兩個追問'),questions,node('p','下一步：'+response.nextAction));
     area.append(node('p',response.uncertainties.join(' '),'muted tiny'));
+    if(response.status==='byok'&&response.sources.length){
+      const sources=node('details');sources.append(node('summary','當次保存的法條引用'));
+      for(const source of response.sources){const a=node('a',source.law+' 第'+source.article+'條');a.href=source.url;a.target='_blank';a.rel='noopener noreferrer';sources.append(a,node('p',source.quote),node('p','快照日期：'+source.officialUpdateDate+'；適用性待查證。','muted tiny'));}
+      area.append(sources);
+    }
     area.hidden=false;
   }
   function tryExample(){
@@ -135,9 +142,9 @@
   function build(ctx){
     const panel=node('details',undefined,'ai-legal-coach-prototype');
     panel.id='aiLegalCoachPrototype';panel.setAttribute('aria-labelledby','aiLegalCoachHeading');
-    const label=node('p','T01／T02｜僅限測試分支的純前端原型','muted tiny');
+    const label=node('p','僅限測試分支｜手動、固定示範或自備 API','muted tiny');
     const heading=node('h4','AI 法學三段論教練｜模擬追問');heading.id='aiLegalCoachHeading';
-    const desc=node('p','先寫自己的答案，再看固定的結構追問。本原型沒有連接 AI；法條查核只讀取同站公開法規快照，不上傳草稿；固定示範回饋可保存在本次練習。','muted');
+    const desc=node('p','先寫自己的答案，再看固定的結構追問。固定示範不連接 AI；自備 API 功能須另行設定並同意傳送。本機法條查核不會上傳草稿。每階段只保留最近一次回饋。','muted');
     const actions=node('div',undefined,'ai-legal-coach-actions');
     const tryButton=node('button','顯示模擬追問','secondary');
     tryButton.id='aiLegalCoachTry';tryButton.type='button';tryButton.addEventListener('click',tryExample);
@@ -173,6 +180,7 @@
     host.querySelector('#aiLegalCoachPrototype')?.remove();
     host.querySelector('#aiLegalCoachNext')?.remove();
     host.insertBefore(panel,host.querySelector('#coachSaveStatus'));
+    window.Study30LegalCoachBYOKUI?.mount(panel,showFeedback);
     const nextButton=node('button',ctx.phase===3?'完成今日練習':'下一階段','primary');
     nextButton.id='aiLegalCoachNext';nextButton.type='button';
     nextButton.style.cssText='display:block;width:100%;min-height:48px;margin:12px 0';
@@ -186,7 +194,7 @@
     });
     host.append(nextButton);
     const saved=window.Study30App?.readLegalCoachFeedback();
-    if(saved){showFeedback(saved.feedback);$('aiLegalCoachStatus').textContent='已載入本階段先前保存的固定示範回饋（非目前草稿的分析）。';}
+    if(saved){showFeedback(saved.feedback);$('aiLegalCoachStatus').textContent='已載入本階段先前保存的'+(saved.feedback.status==='byok'?'AI':'固定示範')+'回饋；請核對是否仍適用於目前草稿。';}
     updateAvailability();
   }
   function start(){
