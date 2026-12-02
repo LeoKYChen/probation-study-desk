@@ -114,3 +114,64 @@ jobs:
           include-hidden-files: true
           retention-days: 7
           if-no-files-found: error
+  deploy-isolated-preview:
+    # Existing QA project only; no production alias, no other branch, no push deployment.
+    if: github.repository == 'LeoKYChen/probation-study-desk' && github.event_name == 'pull_request' && github.event.pull_request.number == 182 && github.event.pull_request.draft == true && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202'
+    needs: [package-preview]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: legal-coach-isolated-qa-deploy
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: legal-coach-verified-static-preview
+          path: qa-static
+      - name: Verify same-run artifact identity and contents before deployment
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path('qa-static')
+          m = json.loads((root / 'mirror-manifest.json').read_text('utf-8'))
+          assert m['source_commit'] == os.environ['EXPECTED_SHA']
+          assert m['deployment_role'] == 'legal-coach-isolated-qa-only'
+          files = m['file_sha256']
+          assert set(m['generated_preview_assets']) == {'professional/legal-coach-laws.json'}
+          assert set(files) | {'mirror-manifest.json'} == {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
+          for name, expected in files.items():
+              p = root / name
+              assert not p.is_symlink() and p.resolve().is_relative_to(root.resolve()), name
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == expected, name
+          for name in ('professional/index.html', 'professional/legal-coach-byok.js', 'professional/legal-coach-byok-ui.js', 'professional/legal-coach-laws.json'):
+              assert name in files, name
+          print('PASS same-run static preview artifact identity and file hashes')
+          PY
+      - name: Deploy only new legal-coach preview branch of existing test project
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy qa-static --project-name=probation-study30-test --branch=legal-coach-byok-pr182 --commit-hash=${{ github.sha }}
+      - name: Verify preview alias and exact published application bytes
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          BASE=https://legal-coach-byok-pr182.probation-study30-test.pages.dev
+          found=0
+          for n in $(seq 1 12); do
+            if curl -fsSL --max-time 15 "$BASE/mirror-manifest.json" -o /tmp/legal-coach-live-manifest.json && cmp -s qa-static/mirror-manifest.json /tmp/legal-coach-live-manifest.json; then
+              found=1; break
+            fi
+            sleep 5
+          done
+          test "$found" = 1
+          for file in professional/index.html professional/practice-session.js professional/legal-coach-model.js professional/legal-coach-byok.js professional/legal-coach-byok-flow.js professional/legal-coach-byok-ui.js professional/legal-coach-ui.js professional/legal-coach-laws.json professional/sw.js backup/unified-core.js; do
+            curl -fsSL --max-time 20 "$BASE/$file" -o /tmp/legal-coach-live-file
+            cmp "qa-static/$file" /tmp/legal-coach-live-file
+          done
+          echo "PASS isolated preview, exact tested bytes, commit $EXPECTED_SHA"
+          echo "Preview: $BASE/professional/?aiLegalCoach=mock" >> "$GITHUB_STEP_SUMMARY"
