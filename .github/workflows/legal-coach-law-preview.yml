@@ -12,6 +12,9 @@ on:
       - professional/**
       - verification/**
       - scripts/run-checks.cjs
+      - docs/LAYOUT_REVIEW_CHANGES.json
+      - backup/**
+      - offline-manifest.json
   pull_request:
     branches:
       - experiment/legal-coach-qa-base-20261202
@@ -22,7 +25,7 @@ permissions:
 jobs:
   regression:
     if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +35,7 @@ jobs:
       - run: npm test
   browser:
     if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +58,7 @@ jobs:
         run: node verification/study30-structure-coach-browser.cjs
   validate:
     if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
