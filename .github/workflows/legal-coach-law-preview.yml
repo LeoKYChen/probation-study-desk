@@ -74,3 +74,43 @@ jobs:
           name: legal-coach-laws-preview
           path: /tmp/legal-coach-laws.json
           retention-days: 7
+  package-preview:
+    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
+    needs: [regression, browser, validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: legal-coach-laws-preview
+          path: ${{ runner.temp }}/coach-laws
+      - name: Assemble verified static preview only (no deployment)
+        run: |
+          python3 scripts/build-cloudflare-main-mirror.py
+          cp "$RUNNER_TEMP/coach-laws/legal-coach-laws.json" cloudflare-main-mirror-dist/professional/legal-coach-laws.json
+          node --input-type=module -e "import './professional/legal-coach-law-index.js'; import fs from 'node:fs'; const p='cloudflare-main-mirror-dist/professional/legal-coach-laws.json'; const data=JSON.parse(fs.readFileSync(p,'utf8')); console.log('Packaged verified articles:',globalThis.Study30LegalLawIndex.create(data).size);"
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path('cloudflare-main-mirror-dist')
+          p = root / 'mirror-manifest.json'
+          data = json.loads(p.read_text(encoding='utf-8'))
+          data['deployment_role'] = 'legal-coach-isolated-qa-only'
+          rel = 'professional/legal-coach-laws.json'
+          data['generated_preview_assets'] = {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest()}
+          data['file_sha256'][rel] = data['generated_preview_assets'][rel]
+          data['preview_entry'] = 'professional/?aiLegalCoach=mock'
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legal-coach-verified-static-preview
+          path: cloudflare-main-mirror-dist/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
