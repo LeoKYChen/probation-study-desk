@@ -5,7 +5,7 @@
  if(!B||!F||!M)return;
  const names={openai:'OpenAI',gemini:'Gemini',claude:'Claude'};
  const state={service:'openai',key:'',model:'',limit:B.DEFAULT_LIMIT,models:[]};
- let ui=null,operation=null,index=null;
+ let ui=null,operation=null,index=null,lastIdentity='';
  const context=()=>M.getLegalCoachContext(window.Study30App);
  const identity=c=>JSON.stringify([c?.date,c?.sessionToken,c?.questionId,c?.phase,c?.questionBody,c?.coach]);
  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
@@ -15,9 +15,14 @@
  const status=(s)=>{if(ui?.panel.isConnected)ui.status.textContent=s;};
  function clear(){operation?.controller.abort();state.key='';state.models=[];state.model='';if(ui){ui.key.value='';ui.model.value='';ui.consent.checked=false;ui.models.replaceChildren();}status('已清除本次頁面的金鑰；已送出的請求仍可能計費。');update();}
  function update(){
-   if(!ui?.panel.isConnected)return;
-   const ctx=context(),busy=!!operation;
-   const ready=M.readyForHint(ctx),validLimit=Number.isInteger(state.limit)&&state.limit>=B.MIN_LIMIT&&state.limit<=B.MAX_LIMIT;
+   if(!ui?.panel.isConnected){operation?.controller.abort();return;}
+   const ctx=context(),id=identity(ctx),ready=M.readyForHint(ctx);
+   if(id!==lastIdentity){
+     ui.consent.checked=false;lastIdentity=id;
+     if(operation?.kind==='generate'){operation.controller.abort();status('草稿或練習已變更，已要求停止舊請求；已送出的請求仍可能計費。');}
+   }
+   if(!ready&&operation?.kind==='generate')operation.controller.abort();
+   const busy=!!operation,validLimit=Number.isInteger(state.limit)&&state.limit>=B.MIN_LIMIT&&state.limit<=B.MAX_LIMIT;
    for(const control of [ui.service,ui.key,ui.model,ui.limit,ui.consent])control.disabled=busy;
    ui.list.disabled=busy||!state.key.trim()||!validLimit;
    ui.run.disabled=busy||!ready||!state.key.trim()||!state.model.trim()||!validLimit||!ui.consent.checked;
@@ -38,6 +43,7 @@
    if(code==='incomplete_response')return '回應未完成（可能達 token 上限），未保存回饋。';
    if(code==='unverified_citation')return '模型引用未通過法源比對，未保存回饋。';
    if(code==='invalid_feedback')return '模型回應不符合教練格式，未保存回饋。';
+   if(code==='credential_in_prompt'||code==='credential_in_output')return '偵測到本次金鑰出現在提示詞或回饋中，已拒絕處理；請檢查草稿，必要時更換金鑰。';
    if(code==='invalid_limit')return '請輸入 1,024 至 16,384 的整數 token 上限。';
    return '請求未成功：可能是網路、跨來源限制、模型設定或回應格式。未自動重試。';
  }
@@ -71,9 +77,10 @@
      const feedback=F.parseFeedback(raw,{ctx,provider:conf.service,model:conf.model.replace(/^models\//,''),index,articles});
      if(!current(op))return;
      const key=JSON.stringify([ctx.date,ctx.sessionToken,ctx.questionId,ctx.phase]);
+     if(JSON.stringify(feedback).includes(conf.key.trim()))throw Error('credential_in_output');
      const saved=window.Study30App.saveLegalCoachFeedback(key,feedback,JSON.stringify(ctx.coach));
-     if(current(op))ui.showFeedback(feedback);
-     status(saved?'AI 回饋已保存；法律見解仍需自行查證。':'已取得回饋，但本機未能保存。');
+     if(current(op)&&saved)ui.showFeedback(feedback);
+     status(saved?'AI 回饋已保存；法律見解仍需自行查證。':'回饋未保存，請先備份草稿；未顯示為正式回饋。');
    }catch(e){if(operation===op&&!op.controller.signal.aborted)status(errorMessage(e));}
    finally{finish(op);}
  }
