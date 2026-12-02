@@ -3,10 +3,10 @@
    without explicit import. Conflicting records are saved as alternate versions. */
 (function(root,factory){
   'use strict';
-  const api=factory();
+  const api=factory(root);
   if(typeof module!=='undefined' && module.exports)module.exports=api;
   else root.PSDUnifiedBackup=api;
-})(typeof window!=='undefined'?window:globalThis,function(){
+})(typeof window!=='undefined'?window:globalThis,function(root){
  'use strict';
  const FORMAT='psd-unified-learning-backup',SCHEMA=1,CONFLICT_KEY='psd-unified-backup-conflicts-v1';
  const DAILY_KEY='probation-study30-v251:v1';
@@ -49,6 +49,11 @@
   return Object.entries(x).every(([k,v])=>!bad.has(k)&&k.length<260&&safe(v,depth+1,parts.concat(k)));
  }
  function assert(x,message){if(!x)throw Error(message)}
+ function checkCoach(session,date){
+  if(!isObj(session))return;
+  const has=own(session,'legalCoachFeedback')||(Array.isArray(session.repeatAttempts)&&session.repeatAttempts.some(a=>isObj(a)&&own(a,'legalCoachFeedback')));
+  if(has)assert(root.Study30LegalCoachModel?.validStoredFeedback(session,date),'日期 '+date+' 的教練回饋與練習紀錄不符；請保留原備份。');
+ }
  function parseValue(key,raw){
   const type=names[key]?.kind||'conflicts';
   let parsed;
@@ -63,7 +68,10 @@
    }
   }
   if(type==='records')assert(isObj(parsed),'題目紀錄必須為物件');
-  if(type==='sessions')assert(isObj(parsed)&&parsed.version===1&&isObj(parsed.sessions),'專業科目紀錄格式不符');
+  if(type==='sessions'){
+   assert(isObj(parsed)&&parsed.version===1&&isObj(parsed.sessions),'專業科目紀錄格式不符');
+   for(const [date,session] of Object.entries(parsed.sessions))checkCoach(session,date);
+  }
   if(type==='common')assert(isObj(parsed)&&parsed.schema===key&&isObj(parsed.drafts)&&isObj(parsed.english),'作文紀錄格式不符');
   if(type==='english')assert(isObj(parsed)&&parsed.schema===key&&['days','completed','excluded','wordDays','wordProgress','customWords'].every(k=>parsed[k]===undefined||isObj(parsed[k])),'英文 v0.6 格式不符');
   if(type==='oldenglish')assert(isObj(parsed)&&parsed.schema==='psd-staresto-v04'&&isObj(parsed.days)&&isObj(parsed.progress)&&isObj(parsed.cards),'舊英文格式不符');
@@ -76,7 +84,12 @@
    for(const course of parsed.courses){assert(isObj(course)&&typeof course.id==='string'&&typeof course.name==='string'&&typeof course.subject==='string'&&!cids.has(course.id),'函授課程內容不正確');cids.add(course.id);}
    for(const lesson of parsed.lessons){assert(isObj(lesson)&&typeof lesson.id==='string'&&typeof lesson.courseId==='string'&&cids.has(lesson.courseId)&&!lids.has(lesson.id)&&Number.isInteger(lesson.durationMinutes)&&lesson.durationMinutes>0&&lesson.durationMinutes<=1440&&Number.isInteger(lesson.watchedMinutes)&&lesson.watchedMinutes>=0&&lesson.watchedMinutes<=lesson.durationMinutes,'函授堂次內容不正確');lids.add(lesson.id);}
   }
-  if(type==='conflicts')assert(isObj(parsed)&&parsed.schema===CONFLICT_KEY&&Array.isArray(parsed.entries)&&parsed.entries.length<=MAX_CONFLICTS,'衝突版本保存格式不符');
+  if(type==='conflicts'){
+   assert(isObj(parsed)&&parsed.schema===CONFLICT_KEY&&Array.isArray(parsed.entries)&&parsed.entries.length<=MAX_CONFLICTS,'衝突版本保存格式不符');
+   for(const row of parsed.entries)if(row?.key===DAILY_KEY&&Array.isArray(row.path)&&row.path.length===2&&row.path[0]==='sessions'){
+    checkCoach(row.existing,row.path[1]);checkCoach(row.incoming,row.path[1]);
+   }
+  }
   return parsed;
  }
  function storageSnapshot(storage){
