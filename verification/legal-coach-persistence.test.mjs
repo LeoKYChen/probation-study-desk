@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const read=p=>fs.readFileSync(new URL('../../'+p,import.meta.url),'utf8');
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const code=read('professional/practice-session.js');
 const marker="  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();";
 assert.ok(code.includes(marker),'test-only state hook must match source');
