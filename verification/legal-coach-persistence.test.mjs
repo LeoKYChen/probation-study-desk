@@ -6,7 +6,7 @@ const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8');
 const code=read('professional/practice-session.js');
 const marker="  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();";
 assert.ok(code.includes(marker),'test-only state hook must match source');
-const hook="  window.__test={load,loadToday,restorePreviewSelection,rememberPreviewSelection,newSession,legalCoachFeedbackKey,persist,getState:()=>({store,session,practicingRepeat,selectedPracticeDate,canSave}),select:(record,repeat=false)=>{session=record;practicingRepeat=repeat;selectedPracticeDate=record.date;}};";
+const hook="  window.__test={nextPhase,load,loadToday,restorePreviewSelection,rememberPreviewSelection,newSession,legalCoachFeedbackKey,persist,getState:()=>({store,session,practicingRepeat,selectedPracticeDate,canSave}),select:(record,repeat=false)=>{session=record;practicingRepeat=repeat;selectedPracticeDate=record.date;}};";
 const storage=()=>{const data=new Map();return {getItem:k=>data.get(k)??null,setItem(k,v){if(this.fail)throw Error('quota');data.set(k,String(v));},removeItem:k=>data.delete(k),fail:false}};
 const date='2026-11-27',token='2026-11-27T01:00:00.000Z',qid='synthetic',KEY='probation-study30-v251:v1';
 class Clock extends Date{constructor(...args){super(...(args.length?args:['2026-12-02T02:00:00.000Z']));}static now(){return Date.parse('2026-12-02T02:00:00.000Z')}}
@@ -48,3 +48,6 @@ test('second repeat does not read first repeat feedback',()=>{const f=fixture();
 test('quota error rolls back in-memory feedback and timestamp',()=>{const f=fixture(),s=f.a.t.getState().session,old=s.updatedAt;f.local.fail=true;assert.equal(save(f.a),false);assert.equal(s.legalCoachFeedback,undefined);assert.equal(s.updatedAt,old)});
 test('normal mode does not restore preview selection',()=>{const f=fixture(),b=reload(f,'');assert.equal(b.t.restorePreviewSelection(),false)});
 test('ambiguous repeat identity fails closed',()=>{const f=fixture(),{original,first}=addRepeats(f);f.a.t.select(first,true);assert.ok(save(f.a));f.a.t.rememberPreviewSelection();original.repeatAttempts.push({...first});f.a.t.persist();const b=reload(f);assert.equal(b.t.restorePreviewSelection(),false)});
+
+test('storage failure disables coach hints and external prompt copy',()=>{const f=fixture();f.local.fail=true;assert.equal(save(f.a),false);assert.equal(context(f.a).storageAvailable,false);assert.equal(f.a.M.readyForHint(context(f.a)),false);assert.equal(f.a.M.copyPrompt(context(f.a)),'')});
+test('storage failure blocks preview phase advancement',()=>{const f=fixture(),s=f.a.t.getState().session;s.structureCoach.prerequisites='已補前提';f.local.fail=true;assert.equal(save(f.a),false);f.a.t.nextPhase();assert.equal(s.phase,0);assert.equal(s.remaining,300);assert.equal(s.finished,false)});
