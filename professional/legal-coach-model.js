@@ -86,11 +86,11 @@
   }
   function validFeedback(value){
     if(value?.status==='byok')return validByokFeedback(value);
-    return !!value&&value.schemaVersion==='legal-coach-feedback/v1'&&value.status==='mock'&&
+    return exact(value,['schemaVersion','status','phase','summary','issues','questions','sources','uncertainties','nextAction','promptVersion','modelVersion'])&&value.schemaVersion==='legal-coach-feedback/v1'&&value.status==='mock'&&
       Number.isInteger(value.phase)&&value.phase>=0&&value.phase<=3&&
       typeof value.summary==='string'&&value.summary.length<=250&&
       Array.isArray(value.issues)&&value.issues.length<=2&&value.issues.every(item=>
-        item&&FIELDS.includes(item.targetField)&&typeof item.type==='string'&&
+        exact(item,['targetField','type','observation'])&&FIELDS.includes(item.targetField)&&typeof item.type==='string'&&
         typeof item.observation==='string'&&item.observation.length<=500)&&
       Array.isArray(value.questions)&&value.questions.length>=1&&value.questions.length<=2&&
       value.questions.every(item=>typeof item==='string'&&item.length<=300)&&
@@ -99,6 +99,33 @@
       value.uncertainties.every(item=>typeof item==='string'&&item.length<=300)&&
       typeof value.nextAction==='string'&&value.nextAction.length<=300&&
       value.promptVersion==='demo-v1'&&value.modelVersion==='static-fixture';
+  }
+  // Shared import contract. Unknown learning metadata outside feedback remains untouched.
+  function validStoredFeedback(session,date){
+    const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+    if(!obj(session))return false;
+    function record(s){
+      if(!Object.hasOwn(s,'legalCoachFeedback'))return true;
+      const map=s.legalCoachFeedback;
+      if(!obj(map)||Object.keys(map).length>4||!filled(s.createdAt)||!filled(s.questionId)||s.date&&s.date!==date)return false;
+      const phases=new Set();
+      for(const [key,row] of Object.entries(map)){
+        let parts;try{parts=JSON.parse(key)}catch{return false;}
+        if(!Array.isArray(parts)||parts.length!==4||parts[0]!==date||parts[1]!==s.createdAt||parts[2]!==s.questionId||
+          !Number.isInteger(parts[3])||parts[3]<0||parts[3]>3||phases.has(parts[3])||!obj(row)||
+          !(exact(row,['feedback','savedAt'])||exact(row,['feedback','savedAt','draftSnapshot']))||
+          !validFeedback(row.feedback)||row.feedback.phase!==parts[3]||
+          typeof row.savedAt!=='string'||!Number.isFinite(Date.parse(row.savedAt))||
+          (Object.hasOwn(row,'draftSnapshot')&&(typeof row.draftSnapshot!=='string'||row.draftSnapshot.length>96000)))return false;
+        phases.add(parts[3]);
+      }
+      return true;
+    }
+    if(!record(session))return false;
+    if(Array.isArray(session.repeatAttempts))for(const attempt of session.repeatAttempts){
+      if(obj(attempt)&&!record(attempt))return false;
+    }
+    return true;
   }
   function mockFeedback(ctx){
     if(!readyForHint(ctx))return null;
@@ -129,5 +156,5 @@
       '不要代寫完整擬答、評分，也不得編造法條、裁判字號或法源。無法核對之法律主張必須標示待查證。\n\n' +
       `目前是第 ${ctx.phase+1} 階段，請根據下列考生自行撰寫的內容回饋：\n`+parts.join('\n');
   }
-  root.Study30LegalCoachModel={getLegalCoachContext,eligible,readyForHint,validRequest,mockFeedback,validFeedback,copyPrompt,LAW_SUBJECTS,INTENTS};
+  root.Study30LegalCoachModel={getLegalCoachContext,eligible,readyForHint,validRequest,mockFeedback,validFeedback,validStoredFeedback,copyPrompt,LAW_SUBJECTS,INTENTS};
 })(typeof window!=='undefined'?window:globalThis);
