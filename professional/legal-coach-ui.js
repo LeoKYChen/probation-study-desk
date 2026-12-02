@@ -17,7 +17,11 @@
   function updateAvailability(){
     const panel=$('aiLegalCoachPrototype'),ctx=context();
     if(!panel)return;
+    const storageOK=ctx?.storageAvailable!==false;
     const ready=Model.readyForHint(ctx);
+    const lawButton=$('aiLegalCoachCheckSources'),nextButton=$('aiLegalCoachNext');
+    if(lawButton)lawButton.disabled=!storageOK||lawLoading;
+    if(nextButton)nextButton.disabled=!storageOK;
     for(const id of ['aiLegalCoachTry','aiLegalCoachCopy']){
       const button=$(id);
       if(button)button.disabled=!ready;
@@ -25,14 +29,17 @@
     const status=$('aiLegalCoachStatus');
     const saved=window.Study30App?.readLegalCoachFeedback();
     const stale=$('aiLegalCoachStale');
-    if(stale)stale.hidden=!saved||saved.draftSnapshot===draftKey(ctx);
+    if(stale)stale.hidden=!saved||(storageOK&&saved.draftSnapshot===draftKey(ctx));
+    const manual=$('aiLegalCoachManualCopy');
+    if(manual&&(!storageOK||manual.dataset.draft!==draftKey(ctx))){manual.hidden=true;manual.value='';delete manual.dataset.draft;}
     const sources=$('aiLegalCoachSources');
-    if(sources?.dataset.draft&&sources.dataset.draft!==draftKey(ctx)){sources.replaceChildren(node('p','草稿已變更，請重新查核法條。'));delete sources.dataset.draft;}
-    if(!ready&&status)status.textContent='請先自行寫下本階段基本內容，才會開放固定示範追問。';
+    if(sources?.dataset.draft&&(!storageOK||sources.dataset.draft!==draftKey(ctx))){sources.replaceChildren(node('p','草稿已變更，請重新查核法條。'));delete sources.dataset.draft;}
+    if(!storageOK&&status)status.textContent='草稿目前無法保存；請先複製內容並備份，暫停教練與下一階段。';
+    else if(!ready&&status)status.textContent='請先自行寫下本階段基本內容，才會開放固定示範追問。';
   }
   async function checkSources(){
     const ctx=context(),area=$('aiLegalCoachSources');
-    if(!Model.eligible(ctx)||!area||lawLoading)return;
+    if(!Model.eligible(ctx)||ctx.storageAvailable===false||!area||lawLoading)return;
     const expectedSession=sessionKey(ctx),expectedDraft=draftKey(ctx);
     const button=$('aiLegalCoachCheckSources');
     lawLoading=true;button.disabled=true;
@@ -44,7 +51,7 @@
         lawIndex=window.Study30LegalLawIndex.create(await res.json());
       }
       const latest=context();
-      if(!area.isConnected||!Model.eligible(latest)||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
+      if(!area.isConnected||!Model.eligible(latest)||latest.storageAvailable===false||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
         if(area.isConnected)area.replaceChildren(node('p','草稿或階段已變更，請重新查核。'));
         return;
       }
@@ -65,9 +72,7 @@
       if(area.isConnected)area.replaceChildren(node('p','法規快照尚未提供或驗證失敗。所有法源均待查證；不影響草稿及計時。'));
     }finally{
       lawLoading=false;
-      if(button.isConnected)button.disabled=false;
-      const currentButton=$('aiLegalCoachCheckSources');
-      if(currentButton)currentButton.disabled=false;
+      updateAvailability();
     }
   }
   function showFeedback(response){
@@ -94,7 +99,7 @@
     status.textContent='正在整理固定示範追問（完全在本機執行）…';
     Promise.resolve().then(()=>{
       const latest=context();
-      if(!status.isConnected||!Model.eligible(latest)||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
+      if(!status.isConnected||!Model.readyForHint(latest)||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
         if(status.isConnected)status.textContent='草稿或練習已變更；請重新檢查目前內容。';
         return;
       }
@@ -114,7 +119,7 @@
     const expectedSession=sessionKey(ctx),expectedDraft=draftKey(ctx);
     const stillCurrent=()=>{
       const current=context();
-      return Model.eligible(current)&&sessionKey(current)===expectedSession&&draftKey(current)===expectedDraft;
+      return Model.readyForHint(current)&&sessionKey(current)===expectedSession&&draftKey(current)===expectedDraft;
     };
     try{
       if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
@@ -123,7 +128,7 @@
     }catch{
       if(!stillCurrent())return;
       const fallback=$('aiLegalCoachManualCopy');
-      if(fallback){fallback.value=prompt;fallback.hidden=false;fallback.focus();fallback.select();}
+      if(fallback){fallback.value=prompt;fallback.dataset.draft=expectedDraft;fallback.hidden=false;fallback.focus();fallback.select();}
       if(status.isConnected)status.textContent='瀏覽器無法自動複製；已顯示可手動複製的提示詞。';
     }
   }
@@ -173,7 +178,7 @@
     nextButton.style.cssText='display:block;width:100%;min-height:48px;margin:12px 0';
     nextButton.addEventListener('click',()=>{
       const original=$('nextPhase');
-      if(!original||original.disabled)return;
+      if(!original||original.disabled||context()?.storageAvailable===false)return;
       const before=context();original.click();
       const after=context();
       if(after&&before&&sessionKey(after)!==sessionKey(before))host.scrollIntoView({block:'start'});
