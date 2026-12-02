@@ -94,6 +94,7 @@ jobs:
         run: |
           python3 scripts/build-cloudflare-main-mirror.py
           cp "$RUNNER_TEMP/coach-laws/legal-coach-laws.json" cloudflare-main-mirror-dist/professional/legal-coach-laws.json
+          cp verification/qa/legal-coach-qa.html verification/qa/legal-coach-qa.js cloudflare-main-mirror-dist/professional/
           node --input-type=module -e "import './professional/legal-coach-law-index.js'; import fs from 'node:fs'; const p='cloudflare-main-mirror-dist/professional/legal-coach-laws.json'; const data=JSON.parse(fs.readFileSync(p,'utf8')); console.log('Packaged verified articles:',globalThis.Study30LegalLawIndex.create(data).size);"
           python3 - <<'PY'
           import hashlib, json, pathlib
@@ -104,7 +105,10 @@ jobs:
           rel = 'professional/legal-coach-laws.json'
           data['generated_preview_assets'] = {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest()}
           data['file_sha256'][rel] = data['generated_preview_assets'][rel]
-          data['preview_entry'] = 'professional/?aiLegalCoach=mock'
+          for rel in ('professional/legal-coach-qa.html', 'professional/legal-coach-qa.js'):
+              data['generated_preview_assets'][rel] = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+              data['file_sha256'][rel] = data['generated_preview_assets'][rel]
+          data['preview_entry'] = 'professional/legal-coach-qa.html'
           p.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
           PY
       - uses: actions/upload-artifact@v4
@@ -139,7 +143,7 @@ jobs:
           assert m['source_commit'] == os.environ['EXPECTED_SHA']
           assert m['deployment_role'] == 'legal-coach-isolated-qa-only'
           files = m['file_sha256']
-          assert set(m['generated_preview_assets']) == {'professional/legal-coach-laws.json'}
+          assert set(m['generated_preview_assets']) == {'professional/legal-coach-laws.json', 'professional/legal-coach-qa.html', 'professional/legal-coach-qa.js'}
           assert set(files) | {'mirror-manifest.json'} == {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
           for name, expected in files.items():
               p = root / name
@@ -169,9 +173,9 @@ jobs:
             sleep 5
           done
           test "$found" = 1
-          for file in professional/index.html professional/practice-session.js professional/legal-coach-model.js professional/legal-coach-byok.js professional/legal-coach-byok-flow.js professional/legal-coach-byok-ui.js professional/legal-coach-ui.js professional/legal-coach-laws.json professional/sw.js backup/unified-core.js; do
+          for file in professional/index.html professional/practice-session.js professional/legal-coach-model.js professional/legal-coach-byok.js professional/legal-coach-byok-flow.js professional/legal-coach-byok-ui.js professional/legal-coach-ui.js professional/legal-coach-laws.json professional/sw.js professional/legal-coach-qa.html professional/legal-coach-qa.js backup/unified-core.js; do
             curl -fsSL --max-time 20 "$BASE/$file" -o /tmp/legal-coach-live-file
             cmp "qa-static/$file" /tmp/legal-coach-live-file
           done
           echo "PASS isolated preview, exact tested bytes, commit $EXPECTED_SHA"
-          echo "Preview: $BASE/professional/?aiLegalCoach=mock" >> "$GITHUB_STEP_SUMMARY"
+          echo "Preview: $BASE/professional/legal-coach-qa.html" >> "$GITHUB_STEP_SUMMARY"
