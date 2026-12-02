@@ -4,8 +4,9 @@
  const names=['中華民國刑法','刑事訴訟法','少年事件處理法','保安處分執行法'];
  const lawName=s=>s==='刑法'?'中華民國刑法':s;
  function number(s){
-   const m=String(s).replace(/\s/g,'').match(/^(?:第)?(\d+)(?:條)?(?:(?:之|-)(\d+))?$/);
-   return m?m[1]+(m[2]?'-'+m[2]:''):null;
+   const m=String(s).replace(/\s/g,'').match(/^(?:第)?(\d+)(?:-(\d+)(?:條)?|條之(\d+)|之(\d+)|條)?$/);
+   const suffix=m&&(m[2]||m[3]||m[4]);
+   return m?m[1]+(suffix?'-'+suffix:''):null;
  }
  function create(snapshot){
    if(snapshot?.schemaVersion!=='legal-coach-laws/v1'||snapshot.scope!=='current-consolidated-only'||
@@ -33,9 +34,10 @@
    // Explicit references only: do not infer relevance from a mere keyword hit.
    function references(text){
      const found=new Map(),unresolved=[];
-     const pattern=/(中華民國刑法|刑事訴訟法|少年事件處理法|保安處分執行法|刑法)\s*第\s*(\d+)\s*條(?:\s*之\s*(\d+))?/g;
+     const pattern=/(中華民國刑法|刑事訴訟法|少年事件處理法|保安處分執行法|刑法)\s*第\s*(\d+)(?:\s*-\s*(\d+)\s*條|\s*條(?:\s*之\s*(\d+))?)/g;
      for(const m of String(text||'').slice(0,24000).matchAll(pattern)){
-       const n=m[2]+(m[3]?'-'+m[3]:'');
+       const suffix=m[3]||m[4];
+       const n=m[2]+(suffix?'-'+suffix:'');
        const a=lookup(m[1],n);
        if(a)found.set(a.id,a);
        else if(!unresolved.some(x=>x.law===lawName(m[1])&&x.article===n))
