@@ -8,20 +8,8 @@
  const keys=o=>Object.keys(o||{});
  // Validate optional T03 metadata without requiring it in older backups.
  const checkFeedback=(s,d)=>{
-  if(!('legalCoachFeedback' in s))return;
-  const map=s.legalCoachFeedback;
-  if(!obj(map)||keys(map).length>4)throw Error('日期 '+d+' 的教練回饋格式異常。');
-  for(const [key,record] of Object.entries(map)){
-   let parts;try{parts=JSON.parse(key);}catch{throw Error('教練回饋索引無效。');}
-   if(!Array.isArray(parts)||parts.length!==4||parts[0]!==d||parts[1]!==s.createdAt||
-      parts[2]!==s.questionId||!Number.isInteger(parts[3])||parts[3]<0||parts[3]>3||
-      !obj(record)||!obj(record.feedback)||record.feedback.phase!==parts[3]||
-      record.feedback.schemaVersion!=='legal-coach-feedback/v1'||
-      (root.Study30LegalCoachModel&&!root.Study30LegalCoachModel.validFeedback(record.feedback))||
-      typeof record.savedAt!=='string'||!Number.isFinite(Date.parse(record.savedAt))||
-      ('draftSnapshot' in record&&typeof record.draftSnapshot!=='string'))
-      throw Error('日期 '+d+' 的教練回饋與練習紀錄不符。');
-  }
+  const has=Object.hasOwn(s,'legalCoachFeedback')||(Array.isArray(s.repeatAttempts)&&s.repeatAttempts.some(a=>obj(a)&&Object.hasOwn(a,'legalCoachFeedback')));
+  if(has&&!root.Study30LegalCoachModel?.validStoredFeedback(s,d))throw Error('日期 '+d+' 的教練回饋與練習紀錄不符。');
  };
  const safeStore=(input)=>{
   if(!obj(input)||input.version!==1||!obj(input.sessions))throw Error('備份版本或 sessions 結構不符，沒有寫入任何資料。');
@@ -36,7 +24,6 @@
      ('essayCustomPrompts'in s&&!obj(s.essayCustomPrompts)))throw Error('日期 '+d+' 的紀錄格式異常。');
    if(s.date&&s.date!==d)throw Error('日期 '+d+' 的內容日期與索引不同。');
    checkFeedback(s,d);
-   if(Array.isArray(s.repeatAttempts))for(const attempt of s.repeatAttempts){if(obj(attempt))checkFeedback(attempt,d);}
    // Fill fields needed by older versions, keeping all original essay/review metadata.
    const mode=['10','30'].includes(String(s.mode))?String(s.mode):'30';
    const phase=Number.isInteger(s.phase)&&s.phase>=0&&s.phase<=4?s.phase:0;
