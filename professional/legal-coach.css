@@ -24,3 +24,12 @@
  #aiLegalCoachCheckSources{min-height:44px;width:100%;margin-top:10px}
  #aiLegalCoachSources{overflow-wrap:anywhere}
 }
+
+.legal-coach-byok{margin-top:16px;padding:12px;border:1px solid #b9cfd9;border-radius:10px;min-width:0}
+.legal-coach-byok>summary{font-weight:700;cursor:pointer;padding:8px 0;min-height:44px;box-sizing:border-box}
+.legal-coach-byok-field{display:grid;gap:5px;margin:10px 0;font-size:14px}
+.legal-coach-byok-field input,.legal-coach-byok-field select{box-sizing:border-box;width:100%;min-width:0;font-size:16px;min-height:44px}
+.legal-coach-byok>button{min-height:44px;margin:5px 5px 5px 0;white-space:normal}
+.legal-coach-byok-consent{display:flex;gap:10px;align-items:flex-start;margin:12px 0;line-height:1.6;font-size:14px}
+.legal-coach-byok-consent input{width:20px;height:20px;flex-shrink:0}
+@media(max-width:480px){.legal-coach-byok>button{width:100%}}
