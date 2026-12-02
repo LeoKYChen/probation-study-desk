@@ -12,12 +12,16 @@ on:
       - professional/**
       - verification/**
       - scripts/run-checks.cjs
+  pull_request:
+    branches:
+      - experiment/legal-coach-qa-base-20261202
+    types: [opened, synchronize, reopened]
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   regression:
-    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201'
+    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -26,8 +30,31 @@ jobs:
         with:
           node-version: '22'
       - run: npm test
+  browser:
+    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Generate disposable loopback HTTPS certificate
+        run: |
+          openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/coach-test.key" -out "$RUNNER_TEMP/coach-test.crt"
+      - name: Run BYOK browser acceptance without external AI
+        env:
+          LEGAL_COACH_TEST_TLS_KEY: ${{ runner.temp }}/coach-test.key
+          LEGAL_COACH_TEST_TLS_CERT: ${{ runner.temp }}/coach-test.crt
+        run: node verification/legal-coach-byok-browser.cjs
+      - name: Run existing structure-coach browser regression
+        run: node verification/study30-structure-coach-browser.cjs
   validate:
-    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201'
+    if: github.ref == 'refs/heads/experiment/study30-ai-legal-coach-t01-t02-20261201' || (github.event_name == 'pull_request' && github.head_ref == 'experiment/study30-ai-legal-coach-t01-t02-20261201' && github.base_ref == 'experiment/legal-coach-qa-base-20261202')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
