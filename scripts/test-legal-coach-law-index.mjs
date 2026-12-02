@@ -15,4 +15,8 @@ const duplicate=structuredClone(fixture);duplicate.laws[0].articles.push(duplica
 assert.throws(()=>api.create(duplicate));
 const foreign=structuredClone(fixture);foreign.laws[0].url='https://example.com';
 assert.throws(()=>api.create(foreign));
+for(const label of ['第1-1條','第1條之1','1-1','1之1'])assert.equal(api.number(label),'1-1');
+assert.equal(index.references('刑法第1-1條').articles.length,1);
+assert.equal(index.references('刑法第1條之1、刑法第1-1條').articles.length,1);
+assert.equal(index.references('刑法第9999-1條').unresolved[0].article,'9999-1');
 console.log('T04 synthetic statute index checks passed');
