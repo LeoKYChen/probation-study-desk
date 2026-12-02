@@ -37,6 +37,7 @@ const NODE=[
 const NODE_TEST=[
   'verification/legal-coach-byok.test.mjs',
   'verification/legal-coach-byok-backup.test.mjs',
+  'verification/legal-coach-qa-launcher.test.mjs',
   'server/legal-coach/runtime-adapters.test.mjs',
   'server/legal-coach/http-handler.test.mjs',
   'verification/legal-coach-persistence.test.mjs',
