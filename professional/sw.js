@@ -27,6 +27,8 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   // No cross-origin caching, no interception of external services or user exports.
   if(url.origin!==new URL(scope).origin||!url.href.startsWith(scope))return;
+  // Never intercept authenticated requests or silently serve an old legal snapshot.
+  if(request.headers.has('authorization')||request.headers.has('x-api-key')||request.headers.has('x-goog-api-key')||url.pathname===new URL('./legal-coach-laws.json',scope).pathname)return;
   if(request.mode==='navigate'){
     event.respondWith((async()=>{
       try{
