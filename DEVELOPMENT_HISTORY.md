@@ -22,7 +22,7 @@
 
 | 時期 | 主要里程碑 | 證據與界線 |
 | --- | --- | --- |
-| 2026-06-28 至 09-14 | 建站前史：備考主線、知識庫／知識地圖、讀書規劃 Skill、晚間摘要、AI 備考助理 | 歷史對話摘錄；不等同網站已建成 |
+| 2026-06-28 至 09-15 | 建站前史：備考主線、知識庫／知識地圖、讀書規劃 Skill、晚間摘要、AI 備考助理 | 歷史對話摘錄；不等同網站已建成 |
 | 09-29 至 09-30 | 已有 190 題 GitHub Pages 正式站；漸進提示、相關類科擴充及漏題修復，合成 426 題 | [提示提交](https://github.com/LeoKYChen/probation-study-desk/commit/218e4bf194577ff3bd6e98f914dc5514f4e513e1)、[擴充提交](https://github.com/LeoKYChen/probation-study-desk/commit/66a83cb5cf422e8fe6a15dd877934866a2255972)、[修復提交](https://github.com/LeoKYChen/probation-study-desk/commit/628d5ffae02d312a7ee16c2942bcd300c1782c57)；首建時間仍待查 |
 | 10-03 至 10-05 | v2.0 README、v2.4 上傳與固定 preview | [v2/README.md 建立提交](https://github.com/LeoKYChen/probation-study-desk/commit/d3c2a8d42d8921de9d9973e960d72bf7b56b77e2)、[preview 提交](https://github.com/LeoKYChen/probation-study-desk/commit/73dfe989b191af988ca66d22dabaa28ed8028f29)；10/09 README 明載 10/05 整理完成 |
 | 10-07 至 10-09 | v2.5 與每日模擬題、自動參考評分、逐點核對 | [10/09 README](https://github.com/LeoKYChen/probation-study-desk/blob/1e1259ba8266/README.md) |
