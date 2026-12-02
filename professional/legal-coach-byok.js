@@ -48,6 +48,7 @@
  async function generate(input,prompt,opts){
    const c=config(input);
    if(typeof prompt!=='string'||!prompt.trim()||new TextEncoder().encode(prompt).length>96000)fail('invalid_prompt');
+   if(prompt.includes(c.key))fail('credential_in_prompt');
    let d,text;
    if(c.service==='openai'){
      d=await request(c,'/responses',{model:c.model,input:prompt,max_output_tokens:c.limit,store:false},opts);
@@ -63,6 +64,7 @@
      text=(d.content||[]).filter(x=>x.type==='text').map(x=>x.text).join('\n');
    }
    if(!text?.trim()||new TextEncoder().encode(text).length>96000)fail('invalid_output');
+   if(text.includes(c.key))fail('credential_in_output');
    return text.trim();
  }
  root.Study30LegalCoachBYOK=Object.freeze({DEFAULT_LIMIT,MAX_LIMIT,MIN_LIMIT,listModels,generate});
