@@ -44,7 +44,7 @@
         lawIndex=window.Study30LegalLawIndex.create(await res.json());
       }
       const latest=context();
-      if(!area.isConnected||!latest||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
+      if(!area.isConnected||!Model.eligible(latest)||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
         if(area.isConnected)area.replaceChildren(node('p','草稿或階段已變更，請重新查核。'));
         return;
       }
@@ -94,14 +94,14 @@
     status.textContent='正在整理固定示範追問（完全在本機執行）…';
     Promise.resolve().then(()=>{
       const latest=context();
-      if(!latest||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
+      if(!status.isConnected||!Model.eligible(latest)||sessionKey(latest)!==expectedSession||draftKey(latest)!==expectedDraft){
         if(status.isConnected)status.textContent='草稿或練習已變更；請重新檢查目前內容。';
         return;
       }
       const response=Model.mockFeedback(ctx);
       if(!Model.validFeedback(response))throw Error('示範回饋格式無效');
       showFeedback(response);
-      const saved=window.Study30App?.saveLegalCoachFeedback(JSON.stringify([ctx.date,ctx.sessionToken,ctx.questionId,ctx.phase]),response);
+      const saved=window.Study30App?.saveLegalCoachFeedback(JSON.stringify([ctx.date,ctx.sessionToken,ctx.questionId,ctx.phase]),response,expectedDraft);
       status.textContent=saved?'固定示範回饋已保存於本次練習。':'已顯示固定示範回饋，但未能保存。';
     }).catch(()=>{
       if(status.isConnected)status.textContent='無法呈現示範回饋；原有草稿與計時不受影響。';
@@ -114,7 +114,7 @@
     const expectedSession=sessionKey(ctx),expectedDraft=draftKey(ctx);
     const stillCurrent=()=>{
       const current=context();
-      return current&&sessionKey(current)===expectedSession&&draftKey(current)===expectedDraft;
+      return Model.eligible(current)&&sessionKey(current)===expectedSession&&draftKey(current)===expectedDraft;
     };
     try{
       if(!navigator.clipboard?.writeText)throw Error('clipboard unavailable');
