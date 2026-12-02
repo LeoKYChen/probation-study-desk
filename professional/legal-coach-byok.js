@@ -8,7 +8,7 @@
  function config(c,needModel=true){
    if(!c||!Object.hasOwn(SERVICES,c.service)||typeof c.key!=='string'||!c.key.trim()||c.key.length>4096||/[\r\n]/.test(c.key))fail('invalid_key');
    const model=String(c.model||'').replace(/^models\//,'');
-   if(needModel&&!modelId(model))fail('invalid_model');
+   if(needModel&&(!modelId(model)||model.includes(c.key.trim())))fail('invalid_model');
    const limit=c.limit??DEFAULT_LIMIT;
    if(!Number.isInteger(limit)||limit<MIN_LIMIT||limit>MAX_LIMIT)fail('invalid_limit');
    return {service:c.service,key:c.key.trim(),model,limit};
@@ -39,7 +39,7 @@
      for(const m of rows){
        if(c.service==='gemini'&&!m.supportedGenerationMethods?.includes('generateContent'))continue;
        const id=String(c.service==='gemini'?m.name||'':m.id||'').replace(/^models\//,'');
-       if(modelId(id))ids.add(id);
+       if(modelId(id)&&!id.includes(c.key))ids.add(id);
      }
      page=c.service==='gemini'?data.nextPageToken||'':c.service==='claude'&&data.has_more?data.last_id||'':'';
    }while(page&&++pages<5);
