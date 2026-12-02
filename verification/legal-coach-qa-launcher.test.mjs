@@ -1,7 +1,11 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {createRequire} from 'node:module';
-const {plan}=createRequire(import.meta.url)('./qa/legal-coach-qa.js');
+import {readFileSync} from 'node:fs';
+import {runInNewContext} from 'node:vm';
+const commonjs={exports:{}};
+runInNewContext(readFileSync(new URL('./qa/legal-coach-qa.js',import.meta.url),'utf8'),{module:commonjs});
+// Normalize objects returned from the isolated realm for strict deep equality.
+const plan=(...args)=>JSON.parse(JSON.stringify(commonjs.exports.plan(...args)));
 const now=new Date('2026-12-02T00:00:00Z'),questions=[{id:'115-刑法-1',subject:'刑法',body:'虛構測試題'}];
 test('new QA record selected without touching actual date',()=>{const p=plan(null,now,questions);assert.equal(p.changed,true);assert.deepEqual(Object.keys(p.store.sessions),['2026-11-13']);assert.equal(p.selection.date,'2026-11-13');assert.equal(p.store.sessions[p.selection.date].elapsed,0);assert.equal(p.store.sessions[p.selection.date].practiceMode,'structure');assert.equal(p.store.sessions[p.selection.date].questionId,'115-刑法-1')});
 test('resume only marked unfinished QA fixture',()=>{const p=plan(null,now,questions);p.store.sessions[p.selection.date].notes=['測試草稿'];const next=plan(JSON.stringify(p.store),now,questions);assert.equal(next.changed,false);assert.deepEqual(next.store,p.store);assert.deepEqual(next.selection,p.selection)});
