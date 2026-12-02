@@ -36,6 +36,7 @@ const NODE=[
 ];
 const NODE_TEST=[
   'verification/legal-coach-persistence.test.mjs',
+  'verification/legal-coach-mobile.test.mjs',
   'server/legal-coach/coach-prompt.test.mjs',
   'server/legal-coach/coach-integration.test.mjs',
   'verification/news-bridge.test.cjs',
