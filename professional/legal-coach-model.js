@@ -23,7 +23,7 @@
       filled(ctx.sessionToken)&&filled(ctx.questionId)&&filled(ctx.questionBody);
   }
   function readyForHint(ctx){
-    if(!eligible(ctx))return false;
+    if(!eligible(ctx)||ctx.storageAvailable===false)return false;
     const draft=ownCoach(ctx);
     if(!draft)return false;
     if(ctx.phase===0)return filled(draft.facts)&&filled(draft.coreQuestion);
