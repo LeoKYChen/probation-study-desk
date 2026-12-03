@@ -101,8 +101,8 @@
     {
       "path": "professional/practice-session.js",
       "base_sha256": null,
-      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Persist question-specific safe http(s) answer links in the existing per-day study30 record and JSON backup, without changing storage key. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 QA] Finished coach sessions are read-only; corrections belong to independent repeat attempts. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-11-11 fix] Keep essay editor on today's question after advancing the daily phase; preserve other-subject drafts and independent history. [2026-11-15 觀護人題優先] 每日30分鐘平日選題改為先出還沒練過的觀護人考古題、不重複；該科觀護人題都練過後回到原本的到期複習與依日期抽題。不更動紀錄鍵與既有紀錄；輪替離線快取名稱讓已安裝版本取得新程式。 [2026-12-02 experiment only, pending user acceptance] Add phase-scoped feedback persistence, unique repeat tokens, preview reload selection and fail-closed storage checks.",
-      "sha256": "cc164038cf02f2db5bcedc460d8803ef2e848bd205142fa4d73f8604dc7e8441"
+      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Persist question-specific safe http(s) answer links in the existing per-day study30 record and JSON backup, without changing storage key. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 QA] Finished coach sessions are read-only; corrections belong to independent repeat attempts. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-11-11 fix] Keep essay editor on today's question after advancing the daily phase; preserve other-subject drafts and independent history. [2026-11-15 觀護人題優先] 每日30分鐘平日選題改為先出還沒練過的觀護人考古題、不重複；該科觀護人題都練過後回到原本的到期複習與依日期抽題。不更動紀錄鍵與既有紀錄；輪替離線快取名稱讓已安裝版本取得新程式。 [2026-12-02 experiment only, pending user acceptance] Add phase-scoped feedback persistence, unique repeat tokens, preview reload selection and fail-closed storage checks. [2026-12-03 experiment only] Save per-issue replies in the existing phase and attempt record without changing the storage key, timer, or main draft.",
+      "sha256": "fc812cf5580d1ce4d75f948671838e83e35187fd8a5bc7dd0786d7d8d4278b2e"
     },
     {
       "path": "professional/practice-review.js",
@@ -145,6 +145,12 @@
       "base_sha256": "7fe28bd7b2fef4ca1b2a8a8d85d6e911dbdf5440550057871793a960af5066eb",
       "sha256": "95da30d58d9ce461f27ab146093bca8588e9fd2f1b4bc65c7800ab69a9304386",
       "reason": "[2026-10-23 553 題一致性] 延續原有申論複習功能，支援警察原題跨科映射。 原始基準雜湊已由凍結來源紀錄恢復，確保舊版與新版檔案核驗一致。"
+    },
+    {
+      "path": "professional/backup-import.js",
+      "base_sha256": "d05071d36dd4c09f5bc4367ef98c4f1d4ded9a80fdf105f5c01c446552c820cc",
+      "sha256": "14028638717e3034162f3dcec19c2aad0ff3b629aa9a1f3bfe2997725fdcb8cc",
+      "reason": "[2026-12-02 experiment only, pending user acceptance] Validate optional coach feedback using shared model contract, including repeat attempts; retain historical backup format, storage key and merge semantics. Exact SHA-256 measured by GitHub Actions run 46799556769."
     }
   ]
 }

@@ -51,3 +51,25 @@ test('ambiguous repeat identity fails closed',()=>{const f=fixture(),{original,f
 
 test('storage failure disables coach hints and external prompt copy',()=>{const f=fixture();f.local.fail=true;assert.equal(save(f.a),false);assert.equal(context(f.a).storageAvailable,false);assert.equal(f.a.M.readyForHint(context(f.a)),false);assert.equal(f.a.M.copyPrompt(context(f.a)),'')});
 test('storage failure blocks preview phase advancement',()=>{const f=fixture(),s=f.a.t.getState().session;s.structureCoach.prerequisites='已補前提';f.local.fail=true;assert.equal(save(f.a),false);f.a.t.nextPhase();assert.equal(s.phase,0);assert.equal(s.remaining,300);assert.equal(s.finished,false)});
+
+test('per-issue replies persist only to current attempt and protect against replacement',()=>{
+ const f=fixture(),{a}=f;
+ const first={title:'甲',anchor:'甲的行為',coverage:'missing',question:'哪個事實需要寫入？',nextAction:'寫一句。'};
+ const second={...first,title:'乙',anchor:'乙的行為'};
+ const m=fb(a);
+ const mapped={...m,status:'byok',promptVersion:'byok-v3',modelVersion:'synthetic-model',provider:'gemini',
+   sourceStatus:'snapshot_unavailable',legalReview:'unverified',issues:[],questions:[first.question],
+   nextAction:first.nextAction,issueMap:[first,second]};
+ assert.ok(a.app.saveLegalCoachFeedback(key(a),mapped,draft(a)));
+ const saved=a.app.readLegalCoachFeedback().savedAt;
+ assert.equal(a.app.saveLegalCoachIssueReply(key(a),'wrong version',0,'回答'),false);
+ assert.equal(a.app.saveLegalCoachIssueReply(key(a),saved,2,'越界回答'),false);
+ assert.equal(a.app.saveLegalCoachIssueReply(key(a),saved,1,'乙的回答'),true);
+ assert.equal(save(a),false,'no mock replacement of answered map');
+ assert.equal(a.app.saveLegalCoachFeedback(key(a),mapped,draft(a)),false,'no regeneration replacing answers');
+ const b=reload(f);assert.ok(b.t.restorePreviewSelection());
+ assert.deepEqual(b.app.readLegalCoachFeedback().issueReplies,['','乙的回答']);
+ const {first:repeat}=addRepeats(f);a.t.select(repeat,true);
+ assert.equal(a.app.saveLegalCoachIssueReply(key(b),saved,1,'錯誤回寫'),false);
+ assert.equal(a.app.readLegalCoachFeedback(),null);
+});

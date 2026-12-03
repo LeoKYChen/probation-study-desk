@@ -82,8 +82,8 @@ const ui=read('professional/legal-coach-ui.js');
 assert(ui.includes("get('aiLegalCoach')==='mock'"),'prototype must be explicitly gated');
 assert(ui.includes("area.append(node('h5','結構自查提示'),issues)"),
   'structure observations must appear under their own heading, not under the questions heading');
-assert(ui.includes("node('h5','值得自己回答的兩個追問'),questions"),
-  'the two Socratic questions must be labeled directly before their list');
+assert(ui.includes("node('h5',response.questions.length===1?'本輪只追問一題':'值得自己回答的兩個追問'),questions"),
+  'the questions heading must reflect the actual number, including older feedback and mock samples');
 assert.equal([...ui.matchAll(/\bfetch\s*\(/g)].length,1,'only public snapshot read allowed');
 assert(ui.includes("fetch('./legal-coach-laws.json',{credentials:'same-origin',cache:'no-cache',signal:AbortSignal.timeout(12000)})"),'fixed same-origin public snapshot URL; no draft or body');
 assert(!/\b(?:XMLHttpRequest|sendBeacon|WebSocket)\s*\(/.test(ui),'no alternate network transport');

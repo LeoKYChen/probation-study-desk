@@ -538,9 +538,26 @@
     if(!session||!canSave||!key||key!==expectedKey||!model?.readyForHint(ctx)||
        !model.validFeedback(feedback)||feedback.phase!==ctx.phase||expectedDraft!==JSON.stringify(ctx.coach))return false;
     const previous=session.legalCoachFeedback,oldTime=session.updatedAt;
+    if(previous?.[key]?.issueReplies?.some(t=>t.trim()))return false;
     session.legalCoachFeedback={...(previous||{}),[key]:{feedback:structuredClone(feedback),draftSnapshot:JSON.stringify(ctx.coach),savedAt:new Date().toISOString()}};
     session.updatedAt=new Date().toISOString();
     if(!persist()){session.legalCoachFeedback=previous;session.updatedAt=oldTime;return false;}
+    return true;
+  }
+  function saveLegalCoachIssueReply(expectedKey,expectedSavedAt,index,reply){
+    const model=window.Study30LegalCoachModel;
+    const ctx=model?.getLegalCoachContext(window.Study30App);
+    const key=legalCoachFeedbackKey(ctx),row=key&&session?.legalCoachFeedback?.[key];
+    if(!canSave||!model?.eligible(ctx)||key!==expectedKey||!row||row.savedAt!==expectedSavedAt||
+      !model.validFeedback(row.feedback)||!Array.isArray(row.feedback.issueMap)||
+      !Number.isInteger(index)||index<0||index>=row.feedback.issueMap.length||typeof reply!=='string'||reply.length>2000)return false;
+    const oldTime=session.updatedAt;
+    const replies=row.issueReplies?.slice()??row.feedback.issueMap.map(()=>'');
+    replies[index]=reply;
+    if(!model.validIssueReplies(replies,row.feedback.issueMap))return false;
+    session.legalCoachFeedback[key]={...row,issueReplies:replies};
+    session.updatedAt=new Date().toISOString();
+    if(!persist()){session.legalCoachFeedback[key]=row;session.updatedAt=oldTime;return false;}
     return true;
   }
   function saveStructureCoach(data){
@@ -614,7 +631,7 @@ function readAnswerLink(id){
   return '';
 }
 function currentDailyQuestion(){return currentQuestion();}
-window.Study30App={hasSessionProgress,openHistoryPractice,repeatAttempts,essayContext,saveEssay,saveEssayManualQuestion,essayAssessmentContext,saveEssayAssessment,getEssayReviewData,openEssayReview,prepareBackupRestore,saveAiReview,readAiReview,saveAnswerLink,readAnswerLink,currentDailyQuestion,structureCoachContext,saveStructureCoach,readLegalCoachFeedback,saveLegalCoachFeedback};
+window.Study30App={hasSessionProgress,openHistoryPractice,repeatAttempts,essayContext,saveEssay,saveEssayManualQuestion,essayAssessmentContext,saveEssayAssessment,getEssayReviewData,openEssayReview,prepareBackupRestore,saveAiReview,readAiReview,saveAnswerLink,readAnswerLink,currentDailyQuestion,structureCoachContext,saveStructureCoach,readLegalCoachFeedback,saveLegalCoachFeedback,saveLegalCoachIssueReply};
   window.Study30Planner={isoTaipei,subjectFor,durations,normalSubject,candidateSubject,hash};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

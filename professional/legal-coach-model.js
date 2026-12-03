@@ -72,13 +72,25 @@
   const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
   const bounded=(v,n)=>filled(v)&&v.length<=n;
   const modelId=v=>typeof v==='string'&&/^[a-zA-Z0-9._:-]{1,160}$/.test(v);
+  const validFocusedQuestion=v=>bounded(v,90)&&/^[^?？\r\n]+[?？]$/.test(v.trim());
+  const validIssueMap=m=>Array.isArray(m)&&m.length>=1&&m.length<=20&&
+    m.every(i=>exact(i,['title','anchor','coverage','question','nextAction'])&&bounded(i.title,80)&&
+      bounded(i.anchor,240)&&['covered','missing','unlinked'].includes(i.coverage)&&validFocusedQuestion(i.question)&&bounded(i.nextAction,180))&&
+    new Set(m.map(i=>i.title.trim())).size===m.length;
+  const validIssueReplies=(v,m)=>Array.isArray(m)&&Array.isArray(v)&&v.length===m.length&&v.every(t=>typeof t==='string'&&t.length<=2000);
   function validByokFeedback(v){
-    return exact(v,['schemaVersion','status','phase','summary','issues','questions','sources','uncertainties','nextAction','promptVersion','modelVersion','provider','sourceStatus','legalReview'])&&
+    const mapped=v?.promptVersion==='byok-v3';
+    const keys=['schemaVersion','status','phase','summary','issues','questions','sources','uncertainties','nextAction','promptVersion','modelVersion','provider','sourceStatus','legalReview'];
+    if(mapped)keys.push('issueMap');
+    return exact(v,keys)&&
       v.schemaVersion==='legal-coach-feedback/v1'&&v.status==='byok'&&Number.isInteger(v.phase)&&v.phase>=0&&v.phase<=3&&
-      ['openai','gemini','claude'].includes(v.provider)&&modelId(v.modelVersion)&&v.promptVersion==='byok-v1'&&v.legalReview==='unverified'&&
+      ['openai','gemini','claude'].includes(v.provider)&&modelId(v.modelVersion)&&['byok-v1','byok-v2','byok-v3'].includes(v.promptVersion)&&v.legalReview==='unverified'&&
       ['snapshot_available','snapshot_unavailable'].includes(v.sourceStatus)&&bounded(v.summary,250)&&bounded(v.nextAction,300)&&
       Array.isArray(v.issues)&&v.issues.length<=2&&v.issues.every(i=>exact(i,['targetField','observation'])&&FIELDS.includes(i.targetField)&&bounded(i.observation,500))&&
-      Array.isArray(v.questions)&&v.questions.length>=1&&v.questions.length<=2&&v.questions.every(x=>bounded(x,300))&&
+      Array.isArray(v.questions)&&(v.promptVersion!=='byok-v1'
+        ?v.questions.length===1&&validFocusedQuestion(v.questions[0])
+        :v.questions.length>=1&&v.questions.length<=2&&v.questions.every(x=>bounded(x,300)))&&
+      (!mapped||(validIssueMap(v.issueMap)&&v.issues.length===0&&v.questions[0]===v.issueMap[0].question&&v.nextAction===v.issueMap[0].nextAction))&&
       Array.isArray(v.uncertainties)&&v.uncertainties.length<=3&&v.uncertainties.every(x=>bounded(x,300))&&
       Array.isArray(v.sources)&&v.sources.length<=8&&(v.sourceStatus==='snapshot_available'||v.sources.length===0)&&
       v.sources.every(s=>exact(s,['law','article','quote','url','officialUpdateDate','applicability'])&&['中華民國刑法','刑事訴訟法','少年事件處理法','保安處分執行法'].includes(s.law)&&/^\d+(?:-\d+)?$/.test(s.article)&&bounded(s.quote,3000)&&
@@ -86,11 +98,11 @@
   }
   function validFeedback(value){
     if(value?.status==='byok')return validByokFeedback(value);
-    return !!value&&value.schemaVersion==='legal-coach-feedback/v1'&&value.status==='mock'&&
+    return exact(value,['schemaVersion','status','phase','summary','issues','questions','sources','uncertainties','nextAction','promptVersion','modelVersion'])&&value.schemaVersion==='legal-coach-feedback/v1'&&value.status==='mock'&&
       Number.isInteger(value.phase)&&value.phase>=0&&value.phase<=3&&
       typeof value.summary==='string'&&value.summary.length<=250&&
       Array.isArray(value.issues)&&value.issues.length<=2&&value.issues.every(item=>
-        item&&FIELDS.includes(item.targetField)&&typeof item.type==='string'&&
+        exact(item,['targetField','type','observation'])&&FIELDS.includes(item.targetField)&&typeof item.type==='string'&&
         typeof item.observation==='string'&&item.observation.length<=500)&&
       Array.isArray(value.questions)&&value.questions.length>=1&&value.questions.length<=2&&
       value.questions.every(item=>typeof item==='string'&&item.length<=300)&&
@@ -99,6 +111,34 @@
       value.uncertainties.every(item=>typeof item==='string'&&item.length<=300)&&
       typeof value.nextAction==='string'&&value.nextAction.length<=300&&
       value.promptVersion==='demo-v1'&&value.modelVersion==='static-fixture';
+  }
+  // Shared import contract. Unknown learning metadata outside feedback remains untouched.
+  function validStoredFeedback(session,date){
+    const obj=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
+    if(!obj(session))return false;
+    function record(s){
+      if(!Object.hasOwn(s,'legalCoachFeedback'))return true;
+      const map=s.legalCoachFeedback;
+      if(!obj(map)||Object.keys(map).length>4||!filled(s.createdAt)||!filled(s.questionId)||s.date&&s.date!==date)return false;
+      const phases=new Set();
+      for(const [key,row] of Object.entries(map)){
+        let parts;try{parts=JSON.parse(key)}catch{return false;}
+        if(!Array.isArray(parts)||parts.length!==4||parts[0]!==date||parts[1]!==s.createdAt||parts[2]!==s.questionId||
+          !Number.isInteger(parts[3])||parts[3]<0||parts[3]>3||phases.has(parts[3])||!obj(row)||
+          !(exact(row,['feedback','savedAt'])||exact(row,['feedback','savedAt','draftSnapshot'])||exact(row,['feedback','savedAt','draftSnapshot','issueReplies']))||
+          (Object.hasOwn(row,'issueReplies')&&!validIssueReplies(row.issueReplies,row.feedback?.issueMap))||
+          !validFeedback(row.feedback)||row.feedback.phase!==parts[3]||
+          typeof row.savedAt!=='string'||!Number.isFinite(Date.parse(row.savedAt))||
+          (Object.hasOwn(row,'draftSnapshot')&&(typeof row.draftSnapshot!=='string'||row.draftSnapshot.length>96000)))return false;
+        phases.add(parts[3]);
+      }
+      return true;
+    }
+    if(!record(session))return false;
+    if(Array.isArray(session.repeatAttempts))for(const attempt of session.repeatAttempts){
+      if(obj(attempt)&&!record(attempt))return false;
+    }
+    return true;
   }
   function mockFeedback(ctx){
     if(!readyForHint(ctx))return null;
@@ -129,5 +169,5 @@
       '不要代寫完整擬答、評分，也不得編造法條、裁判字號或法源。無法核對之法律主張必須標示待查證。\n\n' +
       `目前是第 ${ctx.phase+1} 階段，請根據下列考生自行撰寫的內容回饋：\n`+parts.join('\n');
   }
-  root.Study30LegalCoachModel={getLegalCoachContext,eligible,readyForHint,validRequest,mockFeedback,validFeedback,copyPrompt,LAW_SUBJECTS,INTENTS};
+  root.Study30LegalCoachModel={getLegalCoachContext,eligible,readyForHint,validRequest,mockFeedback,validFeedback,validStoredFeedback,validIssueReplies,copyPrompt,LAW_SUBJECTS,INTENTS};
 })(typeof window!=='undefined'?window:globalThis);

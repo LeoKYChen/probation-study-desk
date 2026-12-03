@@ -101,6 +101,42 @@
     details.append(content);
     return details;
   }
+  function starterGuide(area,law){
+    const prompts=law?[
+      ['facts','題目要你回答誰的行為或哪一項程序？先從題幹抄一個相關事實。'],
+      ['coreQuestion','就你抄下的事實，你想先釐清什麼？先寫成一句問話，不用猜罪名。'],
+      ['prerequisites','要回答這個問題，你還要先確認哪件事？不確定時可以寫「待查」並註明要查什麼。']
+    ]:[
+      ['facts','這題要你解釋、比較，還是應用？先摘下題目點名的概念、現象或案例。'],
+      ['coreQuestion','如果先只回答題目的第一個要求，你會把它改寫成哪一句問題？'],
+      ['prerequisites','你要先弄懂哪一個詞，才能回答剛才那個問題？想不起理論名稱也可以先用自己的話。']
+    ];
+    const box=node('details',undefined,'coach-starter'),prompt=node('p');
+    prompt.setAttribute('aria-live','polite');
+    const advance=node('button','下一個提示','secondary');advance.type='button';
+    const focus=node('button','到這一格寫一句','secondary');focus.type='button';
+    const status=node('p','固定起步提示，不用金鑰，不會送出草稿。','muted tiny');
+    const ai=node('details',undefined,'legal-coach-byok');ai.append(node('summary','用 AI 問我一題（選用）'));
+    let refreshAI;
+    ai.addEventListener('toggle',()=>{if(ai.open&&!refreshAI)refreshAI=window.Study30LegalCoachBYOKUI?.mountStarter(ai,()=>step);});
+    box.append(node('summary','我卡住了'),status,prompt,focus,advance,ai);
+    area.prepend(box);
+    // Pick the initial empty field synchronously; only the button advances this guide.
+    const next=prompts.findIndex(([id])=>!area.querySelector('#coach-'+id)?.value.trim());
+    let step=next<0?prompts.length:next;
+    const field=()=>step<prompts.length?area.querySelector('#coach-'+prompts[step][0]):null;
+    const sync=()=>{advance.disabled=!field()?.value.trim();};
+    function show(){
+      const done=step===prompts.length;
+      prompt.textContent=done?(law?'已完成起步提示。可繼續本階段，或展開 AI 法學三段論教練檢視整題。':'已完成起步提示。接下來用原本的申論結構教練，把問題拆成幾段。'):
+        '第 '+(step+1)+'／'+prompts.length+' 步：'+prompts[step][1];
+      focus.hidden=advance.hidden=ai.hidden=done;sync();refreshAI?.();
+    }
+    focus.addEventListener('click',()=>field()?.focus());
+    advance.addEventListener('click',()=>{if(!field()?.value.trim())return;step++;show();});
+    area.addEventListener('input',()=>{sync();queueMicrotask(()=>refreshAI?.());});
+    show();
+  }
   function draw(ctx){
     const host=$('structureCoachPanel');
     if(!host)return;
@@ -119,6 +155,7 @@
       area.append(textarea(law?names[0]:'題目中的現象、情境或案例','facts',draft.facts,4),
         textarea(law?names[1]:'一句話寫出核心學理問題','coreQuestion',draft.coreQuestion,2),
         textarea(law?names[2]:'需要先確認的概念、理論或條件','prerequisites',draft.prerequisites,3));
+      if(!ctx.finished&&new URLSearchParams(window.location.search).get('aiLegalCoach')==='mock')starterGuide(area,law);
     }
     if(ctx.phase===1){
       const hint=node('p','標題越多不一定越好。至少完成兩個區塊，並說明各段真正要回答什麼。','muted tiny');

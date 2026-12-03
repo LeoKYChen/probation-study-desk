@@ -33,3 +33,10 @@
 .legal-coach-byok-consent{display:flex;gap:10px;align-items:flex-start;margin:12px 0;line-height:1.6;font-size:14px}
 .legal-coach-byok-consent input{width:20px;height:20px;flex-shrink:0}
 @media(max-width:480px){.legal-coach-byok>button{width:100%}}
+
+.legal-coach-map button,.legal-coach-point button{min-height:44px;max-width:100%;white-space:normal;text-align:left}
+.legal-coach-map button[aria-current="step"]{outline:2px solid currentColor;outline-offset:2px}
+.legal-coach-point{padding:12px;border:1px solid #b9cfd9;border-radius:10px;min-width:0}
+.legal-coach-point label{display:grid;gap:6px;margin:10px 0}
+.legal-coach-point textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;resize:vertical}
+.legal-coach-point button{margin:0 8px 8px 0}
