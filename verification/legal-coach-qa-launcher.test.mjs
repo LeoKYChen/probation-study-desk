@@ -11,3 +11,15 @@ test('new QA record selected without touching actual date',()=>{const p=plan(nul
 test('resume only marked unfinished QA fixture',()=>{const p=plan(null,now,questions);p.store.sessions[p.selection.date].notes=['測試草稿'];const next=plan(JSON.stringify(p.store),now,questions);assert.equal(next.changed,false);assert.deepEqual(next.store,p.store);assert.deepEqual(next.selection,p.selection)});
 test('existing dates and completed fixtures untouched',()=>{const s={version:1,sessions:{'2026-11-13':{notes:['原稿']},'2026-11-20':{qaFixture:'legal-coach-qa-v1',finished:true}},unknown:{keep:1}};const p=plan(JSON.stringify(s),now,questions);assert.equal(p.selection.date,'2026-11-27');assert.deepEqual(p.store.sessions['2026-11-13'],s.sessions['2026-11-13']);assert.deepEqual(p.store.sessions['2026-11-20'],s.sessions['2026-11-20']);assert.deepEqual(p.store.unknown,s.unknown)});
 test('all occupied dates, invalid backups or missing question rejected',()=>{assert.throws(()=>plan(JSON.stringify({version:1,sessions:{'2026-11-13':{},'2026-11-20':{},'2026-11-27':{}}}),now,questions),/預留日期/);assert.throws(()=>plan('{',now,questions),/無法讀取/);assert.throws(()=>plan(null,now,[]),/找不到驗收題目/)});
+
+test('criminology gets its own dated fixture without touching the law record',()=>{
+  const bank=[...questions,{id:'115-犯罪學-1',subject:'犯罪學',body:'虛構學理測試題'}];
+  const law=plan(null,now,bank);
+  const theory=plan(JSON.stringify(law.store),now,bank,'theory');
+  assert.equal(theory.selection.date,'2026-11-11');assert.equal(theory.selection.questionId,'115-犯罪學-1');
+  assert.equal(theory.store.sessions[theory.selection.date].practiceMode,'structure');
+  assert.deepEqual(theory.store.sessions[law.selection.date],law.store.sessions[law.selection.date]);
+  const repeat=plan(JSON.stringify(theory.store),now,bank,'theory');
+  assert.equal(repeat.changed,false);assert.deepEqual(repeat.selection,theory.selection);
+  assert.throws(()=>plan(null,now,questions,'theory'),/找不到驗收題目/);
+});

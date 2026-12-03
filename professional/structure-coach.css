@@ -31,3 +31,8 @@
 .coach-previous-group h4{margin:5px 0 9px;font-size:15px}
 .coach-previous-group strong{display:block;font-size:14px;margin-top:9px}
 .coach-previous-text{white-space:pre-wrap;overflow-wrap:anywhere;margin:3px 0 5px;line-height:1.6}
+
+.coach-starter{padding:10px 12px;border:1px solid #a6beca;border-radius:10px;min-width:0}
+.coach-starter summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:8px 0;font-weight:700}
+.coach-starter button{min-height:44px;margin:0 8px 8px 0;max-width:100%;white-space:normal}
+.coach-starter button[hidden]{display:none}
