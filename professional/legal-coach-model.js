@@ -72,13 +72,16 @@
   const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
   const bounded=(v,n)=>filled(v)&&v.length<=n;
   const modelId=v=>typeof v==='string'&&/^[a-zA-Z0-9._:-]{1,160}$/.test(v);
+  const validFocusedQuestion=v=>bounded(v,90)&&/^[^?？\r\n]+[?？]$/.test(v.trim());
   function validByokFeedback(v){
     return exact(v,['schemaVersion','status','phase','summary','issues','questions','sources','uncertainties','nextAction','promptVersion','modelVersion','provider','sourceStatus','legalReview'])&&
       v.schemaVersion==='legal-coach-feedback/v1'&&v.status==='byok'&&Number.isInteger(v.phase)&&v.phase>=0&&v.phase<=3&&
-      ['openai','gemini','claude'].includes(v.provider)&&modelId(v.modelVersion)&&v.promptVersion==='byok-v1'&&v.legalReview==='unverified'&&
+      ['openai','gemini','claude'].includes(v.provider)&&modelId(v.modelVersion)&&['byok-v1','byok-v2'].includes(v.promptVersion)&&v.legalReview==='unverified'&&
       ['snapshot_available','snapshot_unavailable'].includes(v.sourceStatus)&&bounded(v.summary,250)&&bounded(v.nextAction,300)&&
       Array.isArray(v.issues)&&v.issues.length<=2&&v.issues.every(i=>exact(i,['targetField','observation'])&&FIELDS.includes(i.targetField)&&bounded(i.observation,500))&&
-      Array.isArray(v.questions)&&v.questions.length>=1&&v.questions.length<=2&&v.questions.every(x=>bounded(x,300))&&
+      Array.isArray(v.questions)&&(v.promptVersion==='byok-v2'
+        ?v.questions.length===1&&validFocusedQuestion(v.questions[0])
+        :v.questions.length>=1&&v.questions.length<=2&&v.questions.every(x=>bounded(x,300)))&&
       Array.isArray(v.uncertainties)&&v.uncertainties.length<=3&&v.uncertainties.every(x=>bounded(x,300))&&
       Array.isArray(v.sources)&&v.sources.length<=8&&(v.sourceStatus==='snapshot_available'||v.sources.length===0)&&
       v.sources.every(s=>exact(s,['law','article','quote','url','officialUpdateDate','applicability'])&&['中華民國刑法','刑事訴訟法','少年事件處理法','保安處分執行法'].includes(s.law)&&/^\d+(?:-\d+)?$/.test(s.article)&&bounded(s.quote,3000)&&

@@ -82,13 +82,14 @@
     area.replaceChildren();
     area.append(node('strong',response.status==='byok'?'AI 回饋｜'+response.provider+' · '+response.modelVersion:'固定示範回饋（非真正 AI 分析）'));
     if(response.status==='byok')area.append(node('p','AI 法律見解未經實質查證；'+(response.sourceStatus==='snapshot_available'?'所列引用為當次快照比對結果，仍應核對現行法及適用時點。':'未取得法規快照，僅供結構引導。'),'muted tiny'));
+    if(response.promptVersion==='byok-v2')area.append(node('h5','全題爭點盤點'));
     area.append(node('p',response.summary));
     const issues=node('ul');
     response.issues.forEach(issue=>issues.append(node('li',issue.observation)));
     area.append(node('h5','結構自查提示'),issues);
     const questions=node('ol');
     response.questions.forEach(question=>questions.append(node('li',question)));
-    area.append(node('h5','值得自己回答的兩個追問'),questions,node('p','下一步：'+response.nextAction));
+    area.append(node('h5',response.questions.length===1?'本輪只追問一題':'值得自己回答的兩個追問'),questions,node('p','下一步：'+response.nextAction));
     area.append(node('p',response.uncertainties.join(' '),'muted tiny'));
     if(response.status==='byok'&&response.sources.length){
       const sources=node('details');sources.append(node('summary','當次保存的法條引用'));
