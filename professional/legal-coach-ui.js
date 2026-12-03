@@ -28,6 +28,8 @@
     }
     const status=$('aiLegalCoachStatus');
     const saved=window.Study30App?.readLegalCoachFeedback();
+    const mockButton=$('aiLegalCoachTry');
+    if(mockButton&&saved?.issueReplies?.some(t=>t.trim()))mockButton.disabled=true;
     const stale=$('aiLegalCoachStale');
     if(stale)stale.hidden=!saved||(storageOK&&saved.draftSnapshot===draftKey(ctx));
     const manual=$('aiLegalCoachManualCopy');
@@ -76,12 +78,62 @@
       updateAvailability();
     }
   }
+  function renderIssueMap(area,response){
+    const map=response.issueMap, app=window.Study30App, ctx=context(),saved=app.readLegalCoachFeedback();
+    const mapKey=JSON.stringify([ctx.date,ctx.sessionToken,ctx.questionId,ctx.phase]);
+    const replies=saved?.issueReplies?.slice()??map.map(()=>'');
+    let active=replies.findIndex(t=>!t.trim());if(active<0)active=0;
+    const coverage={covered:'原稿已處理',missing:'原稿待補',unlinked:'原稿未連到問題'};
+    const list=node('ol',undefined,'legal-coach-map'),detail=node('section',undefined,'legal-coach-point');
+    const progress=node('p'),notice=node('p','');
+    notice.setAttribute('role','status');
+    const button=(text,fn)=>{const b=node('button',text,'secondary');b.type='button';b.addEventListener('click',fn);return b;};
+    let box;
+    function save(show=true){
+      if(box.value!==replies[active]){
+        if(!app.saveLegalCoachIssueReply(mapKey,saved?.savedAt,active,box.value)){notice.textContent='未能保存。請先複製這段作答，避免遺失。';return false;}
+        replies[active]=box.value;
+      }
+      if(show)notice.textContent='已保存至本機練習紀錄。';
+      update();updateAvailability();return true;
+    }
+    function select(index,focus=true){
+      if(box&&!save(false))return;
+      active=index;notice.textContent='';
+      const point=map[index];
+      detail.replaceChildren(node('h5','第 '+(index+1)+' 點｜'+point.title),node('p',point.question),node('p','下一步：'+point.nextAction));
+      box=node('textarea');box.rows=4;box.maxLength=2000;box.value=replies[index];
+      const label=node('label','我的回答');label.append(box);
+      box.addEventListener('change',()=>save(false));
+      const keep=button('保存這一點',()=>save());
+      detail.append(label,keep);
+      if(index+1<map.length)detail.append(button('保存並到下一點',()=>select(index+1)));
+      detail.append(notice);update();
+      if(focus)box.focus();
+    }
+    const controls=map.map((point,index)=>{
+      const item=node('li'),pick=button('',()=>select(index));
+      item.append(pick,node('p',point.anchor));list.append(item);return pick;
+    });
+    function update(){
+      progress.textContent='已回答 '+replies.filter(t=>t.trim()).length+'／'+map.length+' 點';
+      controls.forEach((pick,index)=>{
+        pick.textContent=map[index].title+'｜'+coverage[map[index].coverage]+'｜'+(replies[index].trim()?'已回答':'未回答');
+        if(index===active)pick.setAttribute('aria-current','step');else pick.removeAttribute('aria-current');
+      });
+    }
+    area.append(node('h5','全題爭點地圖'),node('p',response.summary),progress,list,
+      node('p','點任一爭點逐點回答。回答留在本機，不會自動交給 AI。為避免覆蓋，已有回答時不重新生成本階段地圖；可清空並保存各點回答後再生成。','muted tiny'),detail);
+    select(active,false);
+  }
   function showFeedback(response){
     const area=$('aiLegalCoachFeedback');
     if(!area)return;
     area.replaceChildren();
     area.append(node('strong',response.status==='byok'?'AI 回饋｜'+response.provider+' · '+response.modelVersion:'固定示範回饋（非真正 AI 分析）'));
     if(response.status==='byok')area.append(node('p','AI 法律見解未經實質查證；'+(response.sourceStatus==='snapshot_available'?'所列引用為當次快照比對結果，仍應核對現行法及適用時點。':'未取得法規快照，僅供結構引導。'),'muted tiny'));
+    if(response.promptVersion==='byok-v3')renderIssueMap(area,response);
+    else {
     if(response.promptVersion==='byok-v2')area.append(node('h5','全題爭點盤點'));
     area.append(node('p',response.summary));
     const issues=node('ul');
@@ -90,6 +142,7 @@
     const questions=node('ol');
     response.questions.forEach(question=>questions.append(node('li',question)));
     area.append(node('h5',response.questions.length===1?'本輪只追問一題':'值得自己回答的兩個追問'),questions,node('p','下一步：'+response.nextAction));
+    }
     area.append(node('p',response.uncertainties.join(' '),'muted tiny'));
     if(response.status==='byok'&&response.sources.length){
       const sources=node('details');sources.append(node('summary','當次保存的法條引用'));

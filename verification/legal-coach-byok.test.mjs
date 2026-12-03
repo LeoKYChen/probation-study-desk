@@ -8,7 +8,7 @@ function setup(){
  for(const name of ['structure-coach-model','legal-coach-model','legal-coach-law-index','legal-coach-byok','legal-coach-byok-flow'])vm.runInNewContext(read('professional/'+name+'.js'),env);
  const S=window.Study30StructureCoachModel,M=window.Study30LegalCoachModel,B=window.Study30LegalCoachBYOK,F=window.Study30LegalCoachBYOKFlow,L=window.Study30LegalLawIndex;
  const ctx={date:'2026-11-27',sessionToken:'synthetic',questionId:'q1',questionBody:'虛構題目：刑法第1條',subject:'刑法',phase:0,active:true,finished:false,mode:'30',practiceMode:'structure',coach:{...S.empty(),facts:'虛構事實',coreQuestion:'構成要件是否具備？'}};
- const feedback={summary:'請檢查事實與要件',issues:[{targetField:'coreQuestion',observation:'請檢查問題範圍'}],questions:['哪個事實支持你的推論？'],nextAction:'核對事實',uncertainties:[],sources:[]};
+ const feedback={summary:'請檢查事實與要件',issueMap:[{title:'事實基礎',anchor:'虛構事實',coverage:'covered',question:'哪個事實支持你的推論？',nextAction:'核對事實'}],uncertainties:[],sources:[]};
  const snapshot={schemaVersion:'legal-coach-laws/v1',source:'https://law.moj.gov.tw/api/Ch/Law/JSON',scope:'current-consolidated-only',officialUpdateDate:'2026-12-02',retrievedAt:'2026-12-02T00:00:00Z',laws:['中華民國刑法','刑事訴訟法','少年事件處理法','保安處分執行法'].map((name,i)=>({name,url:'https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=TEST'+i,articles:[{number:'第1條',text:'完全虛構測試條文。'},{number:'第2條',text:'另一虛構條文。'}]}))};
  const index=L.create(snapshot);
  return {S,M,B,F,ctx,feedback,index};
@@ -31,32 +31,34 @@ test('stage prompt excludes credentials and marks sources missing',()=>{const {F
 test('live feedback contract retains model and uncertainty, no credential',()=>{const {F,M,ctx,feedback}=setup();const f=F.parseFeedback(JSON.stringify(feedback),{ctx,provider:'openai',model:'test-model'});assert.equal(f.status,'byok');assert.equal(f.legalReview,'unverified');assert.equal(f.sourceStatus,'snapshot_unavailable');assert.equal(M.validFeedback(f),true);assert.ok(!JSON.stringify(f).includes(cfg.key));assert.equal(M.validFeedback({...f,apiKey:cfg.key}),false)});
 test('no snapshot cannot accept citations',()=>{const {F,ctx,feedback}=setup();assert.throws(()=>F.parseFeedback(JSON.stringify({...feedback,sources:[{law:'刑法',article:'1',quote:'虛構'}]}),{ctx,provider:'openai',model:'test-model'}),/unverified_citation/)});
 test('exact quote in allowed article accepted, unrelated or invented quote rejected',()=>{const {F,ctx,feedback,index}=setup();const options={ctx,provider:'gemini',model:'test-model',index,articles:[index.lookup('刑法','1')]};const parse=s=>F.parseFeedback(JSON.stringify({...feedback,sources:[s]}),options);const f=parse({law:'刑法',article:'1',quote:'虛構測試條文'});assert.equal(f.sources[0].applicability,'unverified');assert.throws(()=>parse({law:'刑法',article:'2',quote:'另一虛構條文'}),/unverified_citation/);assert.throws(()=>parse({law:'刑法',article:'1',quote:'不存在的原文'}),/unverified_citation/)});
-test('flower-vase regression: scan the full draft before asking one focused question',()=>{
+test('flower-vase map covers all separate branches and allows one question per item',()=>{
  const {F,M,ctx,feedback}=setup();
  ctx.questionBody='甲用科技工具生成 A 委託他維護花瓶的資料；乙承攬清潔，半信半疑仍交付花瓶。A 藏起真品，交付的是膺品。後車追撞，花瓶碎裂。試問甲、乙的行為如何論處？';
  ctx.coach.facts='甲製作資料；甲取得花瓶；後車追撞後花瓶碎裂。';
- ctx.coach.coreQuestion='甲製作資料與取得花瓶應如何評價？';
  const prompt=F.buildPrompt(ctx);
- assert.match(prompt,/對照整份題幹、題目要求與草稿/);
- assert.match(prompt,/已處理.*待補.*已寫但尚未連到法律問題/);
- assert.match(prompt,/不同人物、行為或事件階段/);
- assert.match(prompt,/不新增罪名、要件、法條/);
- assert.match(prompt,/只要求一個回答/);
- assert.match(prompt,/半信半疑仍交付花瓶/);
- const data={...feedback,summary:'已處理：甲製作資料與取得花瓶。待補：乙半信半疑仍交付。已寫但尚未連到問題：後車追撞後花瓶碎裂。',questions:['如果不先寫罪名，你會怎麼提出乙交付仿品本身要回答的問題？'],nextAction:'把乙交付仿品的問題改寫成一個問句。'};
+ for(const expected of [/所有有辨識依據的主要問題/,/人物、獨立行為或事件階段/,/未寫到但題幹支持/,/半信半疑仍交付花瓶/,/不得新增草稿未主張/])assert.match(prompt,expected);
+ const fixture=[
+   ['甲製作資料','甲用科技工具生成資料','covered','你要先交代這份資料的哪項特徵？','補寫資料的特徵。'],
+   ['甲取得花瓶','乙依甲指示交付','covered','你怎麼說明甲取得花瓶的方式？','寫下甲取得花瓶的過程。'],
+   ['乙交付','乙半信半疑仍交付','missing','就乙自己的行為，你要回答什麼問題？','寫一句只針對乙的爭點。'],
+   ['花瓶真偽','屋內的是膺品','missing','這項落差會影響你前文哪段論證？','標出受影響的段落。'],
+   ['花瓶碎裂','後車追撞後花瓶碎裂','unlinked','你會把碎裂改寫成什麼問題？','寫下待判斷的問題。']
+ ];
+ const issueMap=fixture.map(([title,anchor,coverage,question,nextAction])=>({title,anchor,coverage,question,nextAction}));
+ const data={...feedback,issueMap};
  const options={ctx,provider:'gemini',model:'gemini-4-hydrogen'};
  const parse=x=>F.parseFeedback(JSON.stringify(x),options);
  const answer=parse(data);
- assert.equal(answer.promptVersion,'byok-v2');
- assert.equal(answer.questions.length,1);
- assert.match(answer.summary,/甲.*乙.*花瓶碎裂/);
- for(const questions of [[],['甲怎麼寫？','乙怎麼寫？'],['甲怎麼寫？乙又怎麼寫？'],[('事'.repeat(90))+'？']]){
-   assert.throws(()=>parse({...data,questions}),/invalid_feedback/);
- }
+ assert.equal(answer.promptVersion,'byok-v3');
+ assert.equal(answer.issueMap.length,5);
+ assert.equal(M.validIssueReplies(['甲一','甲二','乙','','碎裂'],issueMap),true);
+ assert.equal(M.validIssueReplies(['錯誤的資料長度'],issueMap),false);
+ for(const invalid of [[],[issueMap[0],issueMap[0]],[{...issueMap[0],coverage:'other'}],[{...issueMap[0],question:'甲怎麼寫？乙又怎麼寫？'}]])assert.throws(()=>parse({...data,issueMap:invalid}),/invalid_feedback/);
  assert.throws(()=>parse({...data,score:100}),/invalid_feedback/);
- assert.equal(M.validFeedback({...answer,promptVersion:'byok-v1',questions:['甲怎麼寫？','乙怎麼寫？']}),true);
+ const {issueMap:_,...old}=answer;
+ assert.equal(M.validFeedback({...old,promptVersion:'byok-v2'}),true);
+ assert.equal(M.validFeedback({...old,promptVersion:'byok-v1',questions:['甲怎麼寫？','乙怎麼寫？']}),true);
 });
-
 test('mock mode remains valid and real mode rejects malformed provenance',()=>{const {F,M,ctx,feedback}=setup();assert.equal(M.validFeedback(M.mockFeedback(ctx)),true);const f=F.parseFeedback(JSON.stringify(feedback),{ctx,provider:'claude',model:'test-model'});assert.equal(M.validFeedback({...f,provider:'unknown'}),false)});
 
 test('current API key in prompt is blocked before network',async()=>{const {B}=setup();await assert.rejects(B.generate(cfg,'題目 '+cfg.key,{fetchImpl:()=>assert.fail()}),/credential_in_prompt/)});

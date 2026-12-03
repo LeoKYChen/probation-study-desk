@@ -11,6 +11,7 @@
  const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
  const button=(text,action)=>{const b=node('button',text,'secondary');b.type='button';b.addEventListener('click',action);return b;};
  const field=(label,el)=>{const wrap=node('label',undefined,'legal-coach-byok-field');wrap.append(node('span',label),el);return wrap;};
+ const hasIssueReplies=()=>window.Study30App?.readLegalCoachFeedback()?.issueReplies?.some(t=>t.trim());
  const config=()=>({service:state.service,key:state.key,model:state.model,limit:state.limit});
  const status=(s)=>{if(ui?.panel.isConnected)ui.status.textContent=s;};
  function clear(){operation?.controller.abort();state.key='';state.models=[];state.model='';if(ui){ui.key.value='';ui.model.value='';ui.consent.checked=false;ui.models.replaceChildren();}status('已清除本次頁面的金鑰；已送出的請求仍可能計費。');update();}
@@ -25,7 +26,7 @@
    const busy=!!operation,validLimit=Number.isInteger(state.limit)&&state.limit>=B.MIN_LIMIT&&state.limit<=B.MAX_LIMIT;
    for(const control of [ui.service,ui.key,ui.model,ui.limit,ui.consent])control.disabled=busy;
    ui.list.disabled=busy||!state.key.trim()||!validLimit;
-   ui.run.disabled=busy||!ready||!state.key.trim()||!state.model.trim()||!validLimit||!ui.consent.checked;
+   ui.run.disabled=busy||hasIssueReplies()||!ready||!state.key.trim()||!state.model.trim()||!validLimit||!ui.consent.checked;
    ui.stop.disabled=!busy;
  }
  function begin(kind){
@@ -61,7 +62,7 @@
  }
  async function run(){
    const ctx=context();
-   if(!ui?.consent.checked||!M.readyForHint(ctx)||operation)return;
+   if(!ui?.consent.checked||!M.readyForHint(ctx)||operation||hasIssueReplies())return;
    const conf=config(),op=begin('generate');if(!op)return;
    ui.consent.checked=false;
    status('準備查核本機法源，並依同意內容送出一次 AI 請求…');
