@@ -1,0 +1,174 @@
+name: Study30 AI coach release candidate
+
+on:
+  push:
+    branches:
+      - candidate/study30-ai-coach-20261203
+
+permissions:
+  contents: read
+jobs:
+  regression:
+    if: github.repository == 'LeoKYChen/probation-study-desk' && github.event_name == 'push' && github.ref == 'refs/heads/candidate/study30-ai-coach-20261203'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+  browser:
+    if: github.repository == 'LeoKYChen/probation-study-desk' && github.event_name == 'push' && github.ref == 'refs/heads/candidate/study30-ai-coach-20261203'
+    runs-on: ubuntu-24.04
+    # Pin the same previously validated browser version and its OS dependencies.
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+      options: --ipc=host
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright@1.56.1
+      - name: Verify preinstalled browser binaries
+        run: |
+          node -e "const fs=require('node:fs'); const {chromium,webkit}=require('playwright'); for(const engine of [chromium,webkit]){const p=engine.executablePath(); if(!fs.existsSync(p))throw Error('Missing preinstalled '+engine.name()); console.log(engine.name()+' ready');}"
+      - name: Generate disposable loopback HTTPS certificate
+        run: |
+          openssl req -x509 -newkey rsa:2048 -sha256 -nodes -days 1 -subj '/CN=localhost' -keyout "$RUNNER_TEMP/coach-test.key" -out "$RUNNER_TEMP/coach-test.crt"
+      - name: Run BYOK browser acceptance without external AI
+        env:
+          LEGAL_COACH_TEST_TLS_KEY: ${{ runner.temp }}/coach-test.key
+          LEGAL_COACH_TEST_TLS_CERT: ${{ runner.temp }}/coach-test.crt
+        run: node verification/legal-coach-byok-browser.cjs
+      - name: Run existing structure-coach browser regression
+        run: node verification/study30-structure-coach-browser.cjs
+  validate:
+    if: github.repository == 'LeoKYChen/probation-study-desk' && github.event_name == 'push' && github.ref == 'refs/heads/candidate/study30-ai-coach-20261203'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node scripts/test-legal-coach-law-index.mjs
+      - run: python3 scripts/build-legal-coach-laws.py --output /tmp/legal-coach-laws.json
+      - run: |
+          node --input-type=module -e "import './professional/legal-coach-law-index.js'; import fs from 'node:fs'; const data=JSON.parse(fs.readFileSync('/tmp/legal-coach-laws.json','utf8')); const index=globalThis.Study30LegalLawIndex.create(data); console.log('Validated articles:',index.size,'Official update:',data.officialUpdateDate);"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legal-coach-laws-preview
+          path: /tmp/legal-coach-laws.json
+          retention-days: 7
+  package-preview:
+    if: github.repository == 'LeoKYChen/probation-study-desk' && github.event_name == 'push' && github.ref == 'refs/heads/candidate/study30-ai-coach-20261203'
+    needs: [regression, browser, validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: legal-coach-laws-preview
+          path: ${{ runner.temp }}/coach-laws
+      - name: Assemble verified static preview only (no deployment)
+        run: |
+          python3 scripts/build-cloudflare-main-mirror.py
+          cp "$RUNNER_TEMP/coach-laws/legal-coach-laws.json" cloudflare-main-mirror-dist/professional/legal-coach-laws.json
+          node --input-type=module -e "import './professional/legal-coach-law-index.js'; import fs from 'node:fs'; const p='cloudflare-main-mirror-dist/professional/legal-coach-laws.json'; const data=JSON.parse(fs.readFileSync(p,'utf8')); console.log('Packaged verified articles:',globalThis.Study30LegalLawIndex.create(data).size);"
+          python3 - <<'PY'
+          import hashlib, json, pathlib
+          root = pathlib.Path('cloudflare-main-mirror-dist')
+          p = root / 'mirror-manifest.json'
+          data = json.loads(p.read_text(encoding='utf-8'))
+          data['deployment_role'] = 'study30-ai-coach-candidate-only'
+          rel = 'professional/legal-coach-laws.json'
+          data['generated_preview_assets'] = {rel: hashlib.sha256((root / rel).read_bytes()).hexdigest()}
+          data['file_sha256'][rel] = data['generated_preview_assets'][rel]
+          assert not (root/'professional/legal-coach-qa.html').exists()
+          assert not (root/'professional/legal-coach-qa.js').exists()
+          assert not (root/'api/legal-coach.mjs').exists()
+          data['preview_entry'] = 'professional/?aiLegalCoach=on'
+          p.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: legal-coach-verified-static-preview
+          path: cloudflare-main-mirror-dist/
+          include-hidden-files: true
+          retention-days: 7
+          if-no-files-found: error
+  deploy-isolated-preview:
+    # Never publish production or QA-182; only this exact branch and candidate alias.
+    if: github.repository == 'LeoKYChen/probation-study-desk' && github.event_name == 'push' && github.ref == 'refs/heads/candidate/study30-ai-coach-20261203'
+    needs: [package-preview]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    concurrency:
+      group: study30-ai-coach-candidate-deploy
+      cancel-in-progress: true
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: legal-coach-verified-static-preview
+          path: qa-static
+      - name: Verify same-run artifact identity and contents before deployment
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          root = pathlib.Path('qa-static')
+          m = json.loads((root / 'mirror-manifest.json').read_text('utf-8'))
+          assert m['source_commit'] == os.environ['EXPECTED_SHA']
+          assert m['deployment_role'] == 'study30-ai-coach-candidate-only'
+          files = m['file_sha256']
+          assert set(m['generated_preview_assets']) == {'professional/legal-coach-laws.json'}
+          assert set(files) | {'mirror-manifest.json'} == {str(p.relative_to(root)) for p in root.rglob('*') if p.is_file()}
+          for name, expected in files.items():
+              p = root / name
+              assert not p.is_symlink() and p.resolve().is_relative_to(root.resolve()), name
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == expected, name
+          for name in ('professional/index.html', 'professional/legal-coach-byok.js', 'professional/legal-coach-byok-ui.js', 'professional/legal-coach-laws.json'):
+              assert name in files, name
+          print('PASS same-run static preview artifact identity and file hashes')
+          PY
+      - name: Deploy only new legal-coach preview branch of existing test project
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy qa-static --project-name=probation-study30-test --branch=study30-ai-coach-candidate-20261203 --commit-hash=${{ github.sha }}
+      - name: Verify preview alias and exact published application bytes
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          BASE=https://study30-ai-coach-candidate-20261203.probation-study30-test.pages.dev
+          found=0
+          for n in $(seq 1 16); do
+            if curl -fsSL --max-time 15 "$BASE/mirror-manifest.json" -o /tmp/candidate-live-manifest.json && cmp -s qa-static/mirror-manifest.json /tmp/candidate-live-manifest.json; then
+              found=1
+              for file in professional/index.html professional/structure-coach.js professional/structure-coach.css professional/practice-session.js professional/legal-coach-model.js professional/legal-coach-byok.js professional/legal-coach-byok-flow.js professional/legal-coach-byok-ui.js professional/legal-coach-ui.js professional/legal-coach-laws.json professional/sw.js backup/unified-core.js; do
+                if ! curl -fsSL --max-time 15 "$BASE/$file" -o /tmp/candidate-live-file || ! cmp -s "qa-static/$file" /tmp/candidate-live-file; then
+                  found=0
+                  break
+                fi
+              done
+              if [ "$found" = 1 ]; then break; fi
+            fi
+            sleep 6
+          done
+          test "$found" = 1
+          echo "PASS isolated preview, exact tested bytes, commit $EXPECTED_SHA"
+          echo "Preview: $BASE/professional/?aiLegalCoach=on" >> "$GITHUB_STEP_SUMMARY"
