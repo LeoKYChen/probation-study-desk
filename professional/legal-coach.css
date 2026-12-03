@@ -1,0 +1,42 @@
+/* Test-branch-only mock coach. Styled as a subordinate panel, not a competing editor. */
+.ai-legal-coach-prototype{margin:18px 0;padding:16px;border:1px solid #9ebdc9;border-radius:12px;background:#f3f8fa;min-width:0}
+.ai-legal-coach-prototype h4{margin:5px 0 8px;font-size:18px}
+.ai-legal-coach-prototype h5{font-size:15px;margin:12px 0 5px}
+.ai-legal-coach-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
+.ai-legal-coach-actions button{min-height:44px;white-space:normal;text-align:center}
+.ai-legal-coach-actions button:disabled{opacity:.55;cursor:not-allowed}
+.ai-legal-coach-feedback{border-top:1px solid #b9cfd9;margin:14px 0 0;padding:14px 0 0;overflow-wrap:anywhere}
+.ai-legal-coach-feedback[hidden],#aiLegalCoachManualCopy[hidden]{display:none!important}
+.ai-legal-coach-feedback li{margin:7px 0;line-height:1.6}
+#aiLegalCoachManualCopy{box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:12px;border:1px solid #a6beca;border-radius:9px;font:inherit;font-size:16px}
+@media(max-width:480px){.ai-legal-coach-prototype{padding:12px}.ai-legal-coach-actions{display:grid;grid-template-columns:minmax(0,1fr)}}
+
+.ai-legal-coach-prototype>summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 0;font-weight:700;box-sizing:border-box;overflow-wrap:anywhere}
+.ai-legal-coach-prototype>summary:focus-visible,#aiLegalCoachNext:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#aiLegalCoachNext{scroll-margin:16px}
+
+.legal-coach-mini-timer,.legal-coach-question-toggle{display:none}
+@media(max-width:900px){
+ .legal-coach-mini-timer{display:flex;position:sticky;top:0;z-index:5;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;margin:0 0 12px;border:1px solid #9ebdc9;border-radius:10px;background:#f3f8fa;color:#243b49;font-variant-numeric:tabular-nums}
+ .legal-coach-mini-timer button,.legal-coach-question-toggle{min-height:44px}
+ .legal-coach-question-toggle{display:block;width:100%;margin:8px 0}
+ #questionText.legal-coach-question-collapsed{display:none!important}
+ #aiLegalCoachCheckSources{min-height:44px;width:100%;margin-top:10px}
+ #aiLegalCoachSources{overflow-wrap:anywhere}
+}
+
+.legal-coach-byok{margin-top:16px;padding:12px;border:1px solid #b9cfd9;border-radius:10px;min-width:0}
+.legal-coach-byok>summary{font-weight:700;cursor:pointer;padding:8px 0;min-height:44px;box-sizing:border-box}
+.legal-coach-byok-field{display:grid;gap:5px;margin:10px 0;font-size:14px}
+.legal-coach-byok-field input,.legal-coach-byok-field select{box-sizing:border-box;width:100%;min-width:0;font-size:16px;min-height:44px}
+.legal-coach-byok>button{min-height:44px;margin:5px 5px 5px 0;white-space:normal}
+.legal-coach-byok-consent{display:flex;gap:10px;align-items:flex-start;margin:12px 0;line-height:1.6;font-size:14px}
+.legal-coach-byok-consent input{width:20px;height:20px;flex-shrink:0}
+@media(max-width:480px){.legal-coach-byok>button{width:100%}}
+
+.legal-coach-map button,.legal-coach-point button{min-height:44px;max-width:100%;white-space:normal;text-align:left}
+.legal-coach-map button[aria-current="step"]{outline:2px solid currentColor;outline-offset:2px}
+.legal-coach-point{padding:12px;border:1px solid #b9cfd9;border-radius:10px;min-width:0}
+.legal-coach-point label{display:grid;gap:6px;margin:10px 0}
+.legal-coach-point textarea{box-sizing:border-box;width:100%;min-width:0;max-width:100%;font:inherit;font-size:16px;resize:vertical}
+.legal-coach-point button{margin:0 8px 8px 0}

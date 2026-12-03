@@ -9,6 +9,8 @@ const NODE=[
   'verification/offline-stage4-check.cjs',
   'verification/practice-context-checks.cjs',
   'verification/study30-structure-coach.cjs',
+  'verification/study30-ai-legal-coach.cjs',
+  'scripts/test-legal-coach-law-index.mjs',
   'verification/all-subject-pilots.cjs',
   'verification/study-desk-weakness.cjs',
   'verification/law-scoring.cjs',
@@ -33,6 +35,10 @@ const NODE=[
   'knowledge-graph-preview/real-data.test.cjs'
 ];
 const NODE_TEST=[
+  'verification/legal-coach-byok.test.mjs',
+  'verification/legal-coach-byok-backup.test.mjs',
+  'verification/legal-coach-persistence.test.mjs',
+  'verification/legal-coach-mobile.test.mjs',
   'verification/news-bridge.test.cjs',
   'verification/news-apps-script.test.cjs',
   'verification/news-storage.test.cjs',

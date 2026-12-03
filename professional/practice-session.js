@@ -68,6 +68,14 @@
     const used=new Set(Object.entries(store.sessions).filter(([date,s])=>date!==iso&&s?.questionId&&hasSessionProgress(s)).map(([,s])=>s.questionId));
     return pick(pool(target).filter(q=>examIsProbation(q)&&!used.has(q.id)),iso+':probation:'+target);
   }
+  // Distinct attempt timestamps, including when two attempts are created in the same millisecond.
+  function nextAttemptTimestamp(iso){
+    const original=store.sessions[iso];
+    const used=new Set([original?.createdAt,...(Array.isArray(original?.repeatAttempts)?original.repeatAttempts.map(a=>a?.createdAt):[])]);
+    let ms=Date.now(),stamp=new Date(ms).toISOString();
+    while(used.has(stamp))stamp=new Date(++ms).toISOString();
+    return stamp;
+  }
   function newSession(iso,mode='30',original=null){
     const questionId=original?original.questionId:chooseQuestion(iso)?.id;
     const commonQuestionId=original?original.commonQuestionId:pick(commonPool(),iso+':common')?.id;
@@ -76,9 +84,31 @@
       (iso>='2026-11-11'&&String(mode)==='30'&&[5,6].includes(subjectFor(iso).day)&&isLawDate(iso)?'structure':'normal');
     return {date:iso,mode,practiceMode,questionId:questionId||null,commonQuestionId:commonQuestionId||null,
       phase:0,remaining:durations(iso,mode,practiceMode)[0]*60,elapsed:0,notes:[],rating:null,finished:false,
-      createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+      createdAt:nextAttemptTimestamp(iso),updatedAt:new Date().toISOString()};
   }
   function loadToday(){const today=isoTaipei();session=store.sessions[today];if(!session){session=newSession(today);store.sessions[today]=session;persist();}return today;}
+  // Opt-in preview: restore the selected attempt after a reload, not just the date.
+  // Tab-scoped selection only; learning records stay in the existing localStorage store.
+  const previewSelectionEnabled=/(?:^|[?&])aiLegalCoach=on(?:&|$)/.test(window.location?.search||'');
+  const previewSelectionKey='probation-study30:legal-coach-preview-selection:v1';
+  function rememberPreviewSelection(){
+    if(!previewSelectionEnabled||!session)return;
+    try{sessionStorage.setItem(previewSelectionKey,JSON.stringify({date:session.date,createdAt:session.createdAt,questionId:session.questionId,repeat:practicingRepeat}));}catch{}
+  }
+  function restorePreviewSelection(){
+    if(!previewSelectionEnabled)return false;
+    try{
+      const p=JSON.parse(sessionStorage.getItem(previewSelectionKey)||'null');
+      if(!p||typeof p.repeat!=='boolean'||typeof p.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.date)||p.date>isoTaipei()||typeof p.createdAt!=='string'||!p.createdAt)return false;
+      const original=store.sessions[p.date];
+      if(original?.date!==p.date)return false;
+      const matches=(p.repeat?repeatAttempts(original):[original]).filter(a=>a.createdAt===p.createdAt&&a.questionId===p.questionId);
+      if(matches.length!==1)return false;
+      session=matches[0];practicingRepeat=p.repeat;
+      selectedPracticeDate=p.date===isoTaipei()&&!p.repeat?null:p.date;
+      return true;
+    }catch{return false;}
+  }
   function selectWeekPractice(iso){
     const today=isoTaipei(),start=dayIndex(today)-((dayNumber(today)+6)%7),index=dayIndex(iso);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(index)||index<start||index>dayIndex(today)){say('只能補練本週已過日期。');return;}
@@ -255,6 +285,7 @@
   function tickIfNeeded(){if(!running)return;const now=Date.now(),delta=Math.floor((now-lastTickMs)/1000);if(delta>0){lastTickMs+=delta*1000;const used=Math.min(delta,session.remaining);session.remaining-=used;session.elapsed+=used;if(Number.isFinite(session.phaseTimeUsed))session.phaseTimeUsed+=used;persist();}}
   function toggleTimer(){if(session.finished)return;if(running){pause();render();return;}if(session.remaining===0){say('本步驟時間已到，請按「完成此步驟」。');return;}running=true;lastTickMs=Date.now();$('notice').hidden=true;renderControls();}
   function nextPhase(){if(session.finished)return;
+    if(previewSelectionEnabled&&structureActive(session)&&!canSave){say('目前草稿無法保存，請先複製內容並備份，避免進入下一階段時遺失。');return;}
     if(structureActive(session)&&!window.Study30StructureCoachModel?.readyForPhase(session.phase,session.structureCoach)){
       say('尚未完成本階段：'+(window.Study30StructureCoachModel?.promptForPhase?.[session.phase]||'請補齊本段內容。'));return;
     }
@@ -326,7 +357,7 @@
     $('weeklyCount').textContent=`${done} / 7`;$('minuteCount').textContent=`${Math.floor(elapsed/60)} 分`;$('reviewCount').textContent=`${Review?Review.model(store.sessions,BANK,today).due.length:[...byId.values()].filter(x=>x.rating==='review').length} 題`;
     const weekStart=dayIndex(today)-((dayNumber(today)+6)%7);$('historyContent').replaceChildren();for(let i=0;i<7;i++){const d=new Date((weekStart+i)*86400000).toISOString().slice(0,10),s=store.sessions[d],cell=document.createElement('button');cell.type='button';cell.className='day-cell'+(d===today?' today':'')+(s?.finished?' finished':'')+(session?.date===d?' selected':'');cell.disabled=d>today;cell.setAttribute('aria-pressed',String(session?.date===d));cell.setAttribute('aria-label',d+' '+(s?.finished?'已完成':d>today?'尚未到來':'可進入練習'));cell.addEventListener('click',()=>selectWeekPractice(d));const strong=document.createElement('strong');strong.textContent='週'+'一二三四五六日'[i];const rest=document.createElement('span');rest.textContent=s?.finished?'完成':s?.elapsed?`${Math.floor(s.elapsed/60)}分`:'—';cell.append(strong,rest);$('historyContent').append(cell);} $('returnToday').hidden=session?.date===today&&!practicingRepeat; $('weekPracticeHint').textContent=session?.date===today?'點選本週已過日期，可補做或接續該日練習；未到日期不可提前作答。':'目前補練 '+session.date+'：進度、草稿及自評均按當天保存。';
   }
-  function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}const sub=subjectFor(session.date);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
+  function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}rememberPreviewSelection();const sub=subjectFor(session.date);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
     $('phases').replaceChildren();const lengths=sessionDurations(session),names=phaseTitles(session.date,session.mode,session.practiceMode);for(let i=0;i<names.length;i++){const li=document.createElement('li');li.className=i<session.phase?'done':i===session.phase?'active':'';li.setAttribute('aria-current',i===session.phase?'step':'false');const label=document.createElement('strong');label.textContent=names[i];const minutes=document.createElement('span');minutes.textContent=`${lengths[i]}分鐘`;li.append(label,minutes);$('phases').append(li);}
     renderControls();renderQuestion();renderRatings();renderStats();renderReviewPanel();renderEssaySelection();window.dispatchEvent(new CustomEvent('study30:render'));}
   function renderReviewPanel(){
@@ -421,7 +452,7 @@
     $('clearRecordsDialog').close();
     say(scope==='all'?'已清除每日30分鐘模組的全部紀錄；今日任務重新開始。':'今天的學習紀錄已清除，可以重新開始。');
   }
-  function start(){load();loadToday();
+  function start(){load();loadToday();restorePreviewSelection();
     document.querySelectorAll('[data-practice-rating]').forEach(button=>button.addEventListener('click',()=>savePracticeRating(button.dataset.practiceRating)));
     $('practiceErrorCause').addEventListener('change',event=>{
       const ctx=essayContext(),saved=session.practiceRatings?.[practiceKey(ctx)];
@@ -484,7 +515,50 @@
     const Model=window.Study30StructureCoachModel;
     return {date:session.date,sessionToken:session.createdAt||null,mode:String(session.mode),
       practiceMode:session.practiceMode||'normal',phase:session.phase,active:structureActive(session),finished:!!session.finished,
-      subject:subjectFor(session.date).target,coach:Model?Model.normalize(session.structureCoach):null};
+      subject:subjectFor(session.date).target,storageAvailable:canSave,coach:Model?Model.normalize(session.structureCoach):null};
+  }
+  // T03: feedback belongs to the current attempt only; never search other dates.
+  function legalCoachFeedbackKey(ctx){
+    if(!ctx||!ctx.sessionToken||!ctx.questionId)return null;
+    return JSON.stringify([ctx.date,ctx.sessionToken,ctx.questionId,ctx.phase]);
+  }
+  function readLegalCoachFeedback(){
+    const model=window.Study30LegalCoachModel;
+    const ctx=model?.getLegalCoachContext(window.Study30App);
+    if(!model?.eligible(ctx))return null;
+    const key=legalCoachFeedbackKey(ctx);
+    const record=key&&session?.legalCoachFeedback?.[key];
+    if(!record||!window.Study30LegalCoachModel?.validFeedback(record.feedback))return null;
+    return structuredClone(record);
+  }
+  function saveLegalCoachFeedback(expectedKey,feedback,expectedDraft){
+    const model=window.Study30LegalCoachModel;
+    const ctx=model?.getLegalCoachContext(window.Study30App);
+    const key=legalCoachFeedbackKey(ctx);
+    if(!session||!canSave||!key||key!==expectedKey||!model?.readyForHint(ctx)||
+       !model.validFeedback(feedback)||feedback.phase!==ctx.phase||expectedDraft!==JSON.stringify(ctx.coach))return false;
+    const previous=session.legalCoachFeedback,oldTime=session.updatedAt;
+    if(previous?.[key]?.issueReplies?.some(t=>t.trim()))return false;
+    session.legalCoachFeedback={...(previous||{}),[key]:{feedback:structuredClone(feedback),draftSnapshot:JSON.stringify(ctx.coach),savedAt:new Date().toISOString()}};
+    session.updatedAt=new Date().toISOString();
+    if(!persist()){session.legalCoachFeedback=previous;session.updatedAt=oldTime;return false;}
+    return true;
+  }
+  function saveLegalCoachIssueReply(expectedKey,expectedSavedAt,index,reply){
+    const model=window.Study30LegalCoachModel;
+    const ctx=model?.getLegalCoachContext(window.Study30App);
+    const key=legalCoachFeedbackKey(ctx),row=key&&session?.legalCoachFeedback?.[key];
+    if(!canSave||!model?.eligible(ctx)||key!==expectedKey||!row||row.savedAt!==expectedSavedAt||
+      !model.validFeedback(row.feedback)||!Array.isArray(row.feedback.issueMap)||
+      !Number.isInteger(index)||index<0||index>=row.feedback.issueMap.length||typeof reply!=='string'||reply.length>2000)return false;
+    const oldTime=session.updatedAt;
+    const replies=row.issueReplies?.slice()??row.feedback.issueMap.map(()=>'');
+    replies[index]=reply;
+    if(!model.validIssueReplies(replies,row.feedback.issueMap))return false;
+    session.legalCoachFeedback[key]={...row,issueReplies:replies};
+    session.updatedAt=new Date().toISOString();
+    if(!persist()){session.legalCoachFeedback[key]=row;session.updatedAt=oldTime;return false;}
+    return true;
   }
   function saveStructureCoach(data){
     const Model=window.Study30StructureCoachModel;
@@ -557,7 +631,7 @@ function readAnswerLink(id){
   return '';
 }
 function currentDailyQuestion(){return currentQuestion();}
-window.Study30App={hasSessionProgress,openHistoryPractice,repeatAttempts,essayContext,saveEssay,saveEssayManualQuestion,essayAssessmentContext,saveEssayAssessment,getEssayReviewData,openEssayReview,prepareBackupRestore,saveAiReview,readAiReview,saveAnswerLink,readAnswerLink,currentDailyQuestion,structureCoachContext,saveStructureCoach};
+window.Study30App={hasSessionProgress,openHistoryPractice,repeatAttempts,essayContext,saveEssay,saveEssayManualQuestion,essayAssessmentContext,saveEssayAssessment,getEssayReviewData,openEssayReview,prepareBackupRestore,saveAiReview,readAiReview,saveAnswerLink,readAnswerLink,currentDailyQuestion,structureCoachContext,saveStructureCoach,readLegalCoachFeedback,saveLegalCoachFeedback,saveLegalCoachIssueReply};
   window.Study30Planner={isoTaipei,subjectFor,durations,normalSubject,candidateSubject,hash};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

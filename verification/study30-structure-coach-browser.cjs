@@ -44,6 +44,21 @@ async function exercise(engine,base){
       errors
     }));
     assert.equal(coachVisible,true);
+    assert.equal(await page.locator('.coach-starter').count(),0,'normal URL has no experimental starter');
+    await page.goto(base+'professional/?aiLegalCoach=on',{waitUntil:'domcontentloaded'});
+    const guide=page.locator('.coach-starter');
+    await guide.getByText('我卡住了',{exact:true}).click();
+    await guide.getByText(/題目要你回答誰的行為/).waitFor();
+    assert.equal(await guide.getByRole('button',{name:'下一個提示'}).isDisabled(),true);
+    await guide.getByRole('button',{name:'到這一格寫一句'}).click();
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'coach-facts');
+    await page.locator('#coach-facts').fill('甲乙與第三人之間的事實。');
+    await guide.getByRole('button',{name:'下一個提示'}).click();
+    await guide.getByText(/不用猜罪名/).waitFor();
+    assert.equal(await guide.getByRole('button',{name:'下一個提示'}).isDisabled(),true);
+    await page.locator('#coach-facts').fill('');
+    await guide.getByText('我卡住了',{exact:true}).click();
+
     assert.equal(await page.evaluate(()=>Study30App.hasSessionProgress(Study30App.getEssayReviewData().sessions['2026-11-13'])),false,'default empty cards must not count as practice');
     await page.locator('#nextPhase').click();
     assert.equal((await read()).phase,0,'cannot advance without core reasoning');
@@ -215,7 +230,15 @@ async function exercise(engine,base){
     assert.equal(wednesday.repeatAttempts[0].practiceMode,'structure');
     assert.equal(await page.locator('#structureCoachPanel').isVisible(),true);
     assert.match(await page.locator('label[for="coach-facts"]').innerText(),/現象|案例/,'theory mode needs theory-specific labels');
+    await guide.getByText('我卡住了',{exact:true}).click();
+    await guide.getByText(/這題要你解釋、比較，還是應用/).waitFor();
+    assert.equal(await page.locator('#legalCoachByok').count(),0,'theory starter does not enable legal BYOK');
+    assert.equal(await guide.getByRole('button',{name:'下一個提示'}).isDisabled(),true);
+
     await page.locator('#coach-facts').fill('團體接觸與少年行為的案例');
+    await guide.getByRole('button',{name:'下一個提示'}).click();
+    await guide.getByText(/題目的第一個要求/).waitFor();
+
     await page.reload();
     await page.waitForFunction(()=>window.Study30App?.openHistoryPractice);
     await page.evaluate(()=>Study30App.openHistoryPractice('2026-11-11'));

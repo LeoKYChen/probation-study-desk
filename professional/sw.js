@@ -1,7 +1,7 @@
 /* v2.5.4 preview-only PWA service worker. This template is compiled by install-offline.cjs. */
 'use strict';
-const CACHE_PREFIX='study30-v254-offline-'+new URL(self.registration.scope).pathname+'-',CACHE=CACHE_PREFIX+'mist-blue-round-20261115-v17-553q-probation-first';
-const ASSETS=["../assets/study-theme.css","../assets/study-round.woff","../ai-prompt-customizer.js","./practice-session.js","./practice-review.js","./practice-diagnostics.js","./layout-panels-v2.js","./practice-context.css","./layout-followup.css","./review-preview.js","./layout-panels.js","./learning-charts.js","./layout-review.css","./progress-calendar.js","./","./ai-review-links.js","./ai-review-links-direction.js","./app.js","./backup-import.js","./content-cleanup.css","./content-ui.js","./daily-essay-workbench.js","./data-health.js","./essay-analytics.js","./essay-review.js","./essay-rubric-core.js","./essay-selfcheck.js","./essay.js","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./offline-control.js","./offline.css","./question-sources.js","./review-core.js","./review-simulator.js","./source-main-questions.js","./source-related-questions.js","../police-exams/questions.approved.js","../police-exams/approved-loader.js","./study30-shuati-links.js","./study30-yamol-links.js","./style.css","./v254-diagnostics.js","./weakness-priority.js","./structure-coach-model.js","./structure-coach.js","./structure-coach.css"];
+const CACHE_PREFIX='study30-v254-offline-'+new URL(self.registration.scope).pathname+'-',CACHE=CACHE_PREFIX+'mist-blue-round-20261203-553q-study30-coach-candidate-v1';
+const ASSETS=["../assets/study-theme.css","../assets/study-round.woff","../ai-prompt-customizer.js","./practice-session.js","./practice-review.js","./practice-diagnostics.js","./layout-panels-v2.js","./practice-context.css","./layout-followup.css","./review-preview.js","./layout-panels.js","./learning-charts.js","./layout-review.css","./progress-calendar.js","./","./ai-review-links.js","./ai-review-links-direction.js","./app.js","./backup-import.js","./content-cleanup.css","./content-ui.js","./daily-essay-workbench.js","./data-health.js","./essay-analytics.js","./essay-review.js","./essay-rubric-core.js","./essay-selfcheck.js","./essay.js","./icon-180.png","./icon-192.png","./icon-512.png","./index.html","./manifest.webmanifest","./offline-control.js","./offline.css","./question-sources.js","./review-core.js","./review-simulator.js","./source-main-questions.js","./source-related-questions.js","../police-exams/questions.approved.js","../police-exams/approved-loader.js","./study30-shuati-links.js","./study30-yamol-links.js","./style.css","./v254-diagnostics.js","./weakness-priority.js","./structure-coach-model.js","./structure-coach.js","./structure-coach.css","./legal-coach-model.js","./legal-coach-ui.js","./legal-coach.css","./legal-coach-law-index.js","./legal-coach-mobile.js","./legal-coach-byok.js","./legal-coach-byok-flow.js","./legal-coach-byok-ui.js"];
 const scope=self.registration.scope;
 const urls=ASSETS.map(a=>new URL(a,scope).href);
 const home=new URL('./index.html',scope).href;
@@ -27,6 +27,8 @@ self.addEventListener('fetch',event=>{
   const url=new URL(request.url);
   // No cross-origin caching, no interception of external services or user exports.
   if(url.origin!==new URL(scope).origin||!url.href.startsWith(scope))return;
+  // Never intercept authenticated requests or silently serve an old legal snapshot.
+  if(request.headers.has('authorization')||request.headers.has('x-api-key')||request.headers.has('x-goog-api-key')||url.pathname===new URL('./legal-coach-laws.json',scope).pathname)return;
   if(request.mode==='navigate'){
     event.respondWith((async()=>{
       try{
