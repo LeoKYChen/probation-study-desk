@@ -115,6 +115,83 @@
    panel.append(field('服務商',service),field('API Key（僅本頁記憶體）',key),list,field('模型 ID',model),models,field('每次輸出 token 上限（預設 8,192，最高 16,384）',limit),node('p','上限不是費用上限；模型可能另有限制，推理 token 也可能計費。','muted tiny'),consentLabel,runButton,stop,clearButton,message);
    parent.append(panel);update();
  }
+ function mountStarter(panel,readStep){
+   if(!panel||panel.dataset.ready||!F.buildStarterPrompt)return;
+   panel.dataset.ready='1';
+   if(location.protocol!=='https:'||!window.isSecureContext){
+     panel.append(node('p','AI 起步追問只在 HTTPS 提供，仍可使用固定提示。'));return;
+   }
+   const service=node('select');
+   for(const [value,label] of Object.entries(names)){const o=node('option',label);o.value=value;service.append(o);}
+   const key=node('input');key.type='password';key.autocomplete='off';key.spellcheck=false;key.maxLength=4096;
+   const model=node('input');model.maxLength=160;model.autocomplete='off';model.placeholder='例如 gemini-4-hydrogen';
+   const modelList=node('datalist');modelList.id='legalCoachStarterModels';model.setAttribute('list',modelList.id);
+   const consent=node('input');consent.type='checkbox';
+   const label=node('label',undefined,'legal-coach-byok-consent');
+   label.append(consent,node('span','同意送出本題題幹與起步提示所需的前一步回答。可能產生 API 用量；勿輸入真實個案或個資。'));
+   const output=node('p',undefined,'legal-coach-starter-answer');output.hidden=true;output.setAttribute('aria-live','polite');
+   const message=node('p','固定提示仍可在上方使用。','muted tiny');message.setAttribute('role','status');
+   let operation=null,identity='',adopted=false;
+   function current(){
+     const step=readStep(),c=context();
+     if(!panel.isConnected||![0,1,2].includes(step)||!c?.active||c.finished||c.phase!==0||c.storageAvailable===false)return null;
+     return {step,c,id:JSON.stringify([c.date,c.sessionToken,c.questionId,c.subject,c.questionBody,step,step>0?c.coach?.facts:null,step>1?c.coach?.coreQuestion:null])};
+   }
+   function updateStarter(){
+     const snap=current(),id=snap?.id||'';
+     if(id!==identity){
+       identity=id;consent.checked=false;output.hidden=true;output.textContent='';
+       if(operation?.kind==='question'){operation.controller.abort();message.textContent='練習內容已變更，舊請求不會顯示。';}
+     }
+     const busy=!!operation;
+     [service,key,model,consent].forEach(c=>{c.disabled=busy;});
+     lookup.disabled=busy||!key.value.trim();runButton.disabled=busy||!snap||!key.value.trim()||!model.value.trim()||!consent.checked;
+   }
+   async function perform(kind){
+     const snap=current(),secret=key.value.trim(),modelId=model.value.trim();
+     if(!snap||!secret||operation||(kind==='question'&&(!consent.checked||!modelId)))return;
+     const op={kind,controller:new AbortController()};operation=op;
+     let expired=false;
+     const timer=setTimeout(()=>{expired=true;op.controller.abort();},120000);
+     const config={service:service.value,key:secret,model:modelId,limit:B.DEFAULT_LIMIT};
+     if(kind==='question'){consent.checked=false;output.hidden=true;output.textContent='';}
+     message.textContent=kind==='question'?'正在送出一次 AI 起步追問…':'正在取得模型清單…';
+     updateStarter();
+     try{
+       if(kind==='models'){
+         const ids=await B.listModels(config,{signal:op.controller.signal});
+         if(!panel.isConnected||op.controller.signal.aborted)return;
+         modelList.replaceChildren(...ids.map(id=>{const o=node('option');o.value=id;return o;}));
+         message.textContent=ids.length?'已取得模型清單，請選擇文字生成模型。':'沒有可用模型清單；可手動輸入已確認的模型 ID。';
+       }else{
+         const raw=await B.generate(config,F.buildStarterPrompt(snap.c,snap.step),{signal:op.controller.signal});
+         if(op.controller.signal.aborted||current()?.id!==snap.id)return;
+         output.textContent=F.parseStarterQuestion(raw);output.hidden=false;message.textContent='可在上方對應欄位回答，不會自動送出。';
+       }
+     }catch(e){
+       if(panel.isConnected&&(expired||!op.controller.signal.aborted))message.textContent=expired?'請求逾時，未自動重試。':errorMessage(e);
+     }finally{clearTimeout(timer);if(operation===op)operation=null;updateStarter();}
+   }
+   const lookup=button('測試連線／取得模型',()=>perform('models'));
+   const runButton=button('請 AI 問我一題',()=>perform('question'));runButton.className='primary';
+   const clearStarter=()=>{operation?.controller.abort();key.value='';consent.checked=false;model.value='';modelList.replaceChildren();output.hidden=true;output.textContent='';message.textContent='已清除起步區金鑰；已送出的請求仍可能計費。';updateStarter();};
+   const clearKey=button('清除起步區金鑰',clearStarter);
+   service.addEventListener('change',()=>{key.value='';model.value='';modelList.replaceChildren();consent.checked=false;updateStarter();});
+   for(const input of [key,model])input.addEventListener('input',()=>{if(input===key)modelList.replaceChildren();consent.checked=false;updateStarter();});
+   consent.addEventListener('change',updateStarter);
+   const life=new AbortController();
+   function onRender(){if(!panel.isConnected){operation?.controller.abort();life.abort();}else updateStarter();}
+   window.addEventListener('study30:render',onRender,{signal:life.signal});
+   window.addEventListener('pagehide',clearStarter,{once:true,signal:life.signal});
+   panel.addEventListener('toggle',()=>{
+     // Prefill only from the current page's existing BYOK settings; never persist or send on open.
+     if(panel.open&&!adopted){adopted=true;service.value=state.service;model.value=state.model;key.value=state.key;updateStarter();}
+   });
+   panel.append(node('p','選用。只問當前這一步，不代寫答案；金鑰只留在本頁。','muted tiny'),field('起步 AI 服務商',service),field('起步 API Key',key),lookup,field('起步模型 ID',model),modelList,label,runButton,clearKey,message,output);
+   if(panel.open){adopted=true;service.value=state.service;model.value=state.model;key.value=state.key;}
+   updateStarter();
+   return updateStarter;
+ }
  window.addEventListener('pagehide',clear);
- window.Study30LegalCoachBYOKUI={mount,update,clear};
+ window.Study30LegalCoachBYOKUI={mount,mountStarter,update,clear};
 })();

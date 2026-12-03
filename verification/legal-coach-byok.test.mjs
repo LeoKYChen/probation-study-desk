@@ -63,3 +63,20 @@ test('mock mode remains valid and real mode rejects malformed provenance',()=>{c
 
 test('current API key in prompt is blocked before network',async()=>{const {B}=setup();await assert.rejects(B.generate(cfg,'題目 '+cfg.key,{fetchImpl:()=>assert.fail()}),/credential_in_prompt/)});
 test('current API key echoed by provider is blocked before feedback',async()=>{const {B}=setup();await assert.rejects(B.generate(cfg,'虛構題',{fetchImpl:async()=>json({status:'completed',output:[{type:'message',content:[{type:'output_text',text:cfg.key}]}]})}),/credential_in_output/)});
+
+test('AI starter accepts empty law and theory drafts and limits sent responses to prior steps',()=>{
+ const {F,S,ctx}=setup();
+ ctx.coach=S.empty();
+ const law=F.buildStarterPrompt(ctx,0);assert.match(law,/不知道|完全沒有草稿/);assert.match(law,/不要揭露罪名/);
+ for(const subject of ['犯罪學','心理學','諮商與輔導']){
+  const t={...ctx,subject,coach:{...ctx.coach,facts:'前一步回覆',coreQuestion:'目前這一步',prerequisites:'不應送出的筆記'}};
+  assert.match(F.buildStarterPrompt(t,0),/不要套用法條/);
+  assert.ok(!F.buildStarterPrompt(t,0).includes('前一步回覆'));
+  const second=F.buildStarterPrompt(t,1);assert.match(second,/前一步回覆/);assert.ok(!second.includes('目前這一步')&&!second.includes('不應送出的筆記'));
+  const third=F.buildStarterPrompt(t,2);assert.match(third,/目前這一步/);assert.ok(!third.includes('不應送出的筆記'));
+ }
+ assert.throws(()=>F.buildStarterPrompt({...ctx,phase:1},0),/request_not_ready/);
+ assert.throws(()=>F.buildStarterPrompt({...ctx,subject:'國文'},0),/request_not_ready/);
+ assert.equal(F.parseStarterQuestion('{"question":"題目要你先回答什麼？"}'),'題目要你先回答什麼？');
+ for(const v of [{question:'這是答案。'},{question:'問甲？又問乙？'},{question:'問甲？',answer:'答案'},{question:'字'.repeat(100)+'？'}])assert.throws(()=>F.parseStarterQuestion(JSON.stringify(v)),/invalid_feedback/);
+});

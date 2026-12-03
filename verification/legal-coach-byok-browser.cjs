@@ -18,7 +18,7 @@ async function exercise(engine,origin){
  const browser=await engine.launch({headless:true});
  try{
   const ctx=await browser.newContext({ignoreHTTPSErrors:true,serviceWorkers:'block',viewport:{width:390,height:844},locale:'zh-TW',timezoneId:'Asia/Taipei',acceptDownloads:true});
-  let calls=0,lists=0,external=0;
+  let calls=0,starterCalls=0,lists=0,external=0;
   const cors={'access-control-allow-origin':'*','access-control-allow-headers':'authorization,content-type','access-control-allow-methods':'GET,POST,OPTIONS'};
   await ctx.route('**/*',async route=>{
    const req=route.request(),u=new URL(req.url());
@@ -27,8 +27,15 @@ async function exercise(engine,origin){
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers:cors});
    assert.equal(req.headers().authorization,'Bearer '+TOKEN);
    if(u.pathname==='/v1/models'&&req.method()==='GET'){lists++;return route.fulfill({json:{data:[{id:'synthetic-model'}]},headers:cors});}
-   assert.equal(u.pathname,'/v1/responses');assert.equal(req.method(),'POST');calls++;
-   const data=req.postDataJSON();assert.equal(data.model,'synthetic-model');assert.equal(data.max_output_tokens,16384);assert.equal(data.store,false);assert.ok(data.input.includes('虛構'));assert.ok(data.input.includes('先呈現整張爭點地圖'));assert.ok(data.input.includes('每個相互獨立的問題應單列'));assert.ok(!JSON.stringify(data).includes(TOKEN));
+   assert.equal(u.pathname,'/v1/responses');assert.equal(req.method(),'POST');
+   const data=req.postDataJSON();assert.equal(data.model,'synthetic-model');assert.ok(!JSON.stringify(data).includes(TOKEN));
+   if(data.input.includes('起步追問 v1')){
+    starterCalls++;assert.equal(data.max_output_tokens,8192);assert.ok(data.input.includes('"previous":{}'));
+    const question=data.input.includes('"subject":"犯罪學"')?'題目要你先比較什麼？':'題目先要你回答誰？';
+    return route.fulfill({headers:cors,json:{status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify({question})}]}]}});
+   }
+   calls++;
+   assert.equal(data.max_output_tokens,16384);assert.equal(data.store,false);assert.ok(data.input.includes('虛構'));assert.ok(data.input.includes('先呈現整張爭點地圖'));assert.ok(data.input.includes('每個相互獨立的問題應單列'));assert.ok(!JSON.stringify(data).includes(TOKEN));
    return route.fulfill({headers:cors,json:{status:'completed',output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(answer)}]}]}});
   });
   const page=await ctx.newPage(),errors=[];
@@ -36,6 +43,27 @@ async function exercise(engine,origin){
   await page.clock.setFixedTime(new Date('2026-11-13T08:00:00+08:00'));
   await page.goto(origin+'/professional/?aiLegalCoach=mock',{waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>window.Study30App?.saveLegalCoachFeedback&&window.Study30LegalCoachBYOKUI);
+  async function starter(p,expected){
+   const g=p.locator('.coach-starter');
+   await g.getByText('我卡住了',{exact:true}).click();
+   await g.getByText('用 AI 問我一題（選用）',{exact:true}).click();
+   const ap=g.locator('.legal-coach-byok');
+   await ap.getByLabel('起步 API Key',{exact:true}).fill(TOKEN);
+   await ap.getByLabel('起步模型 ID',{exact:true}).fill('synthetic-model');
+   const ask=ap.getByRole('button',{name:'請 AI 問我一題',exact:true}),opt=ap.getByRole('checkbox');
+   assert.equal(await p.locator('#coach-facts').inputValue(),'','no draft required');
+   assert.equal(await ask.isDisabled(),true);
+   const previous=starterCalls;
+   await opt.check();
+   assert.equal(starterCalls,previous,'consent alone never calls API');
+   await ask.click();
+   await ap.getByText(expected,{exact:true}).waitFor();
+   assert.equal(starterCalls,previous+1);
+   assert.equal(await opt.isChecked(),false);
+   assert.equal(await p.locator('#coach-facts').inputValue(),'','AI did not insert answer');
+  }
+  await starter(page,'題目先要你回答誰？');
+
   await page.locator('#aiLegalCoachPrototype > summary').click();
   await page.locator('#legalCoachByok > summary').click();
   const panel=page.locator('#legalCoachByok'),key=panel.locator('input[type=password]'),model=panel.locator('input[list]'),limit=panel.locator('input[type=number]'),consent=panel.locator('input[type=checkbox]');
@@ -86,6 +114,14 @@ async function exercise(engine,origin){
   assert.equal(await page.evaluate(()=>Study30App.readLegalCoachFeedback()?.feedback.status),'byok');
   assert.deepEqual(await page.evaluate(()=>Study30App.readLegalCoachFeedback()?.issueReplies),['第一點回答','第二點回答','']);
   assert.equal(calls,1,'reload cannot generate');
+  const theory=await ctx.newPage();theory.on('pageerror',e=>errors.push(String(e)));
+  await theory.clock.setFixedTime(new Date('2026-11-11T08:00:00+08:00'));
+  await theory.goto(origin+'/professional/?aiLegalCoach=mock',{waitUntil:'domcontentloaded'});
+  await theory.waitForFunction(()=>window.Study30App?.structureCoachContext);
+  await theory.locator('#practiceStructure').click();
+  assert.equal(await theory.locator('#legalCoachByok').count(),0,'theory cannot use the law map');
+  await starter(theory,'題目要你先比較什麼？');
+  assert.equal(starterCalls,2);assert.equal(calls,1);
   assert.deepEqual(errors,[],'browser errors');console.log('PASS '+engine.name()+' HTTPS BYOK consent, model lookup, token limit, persistence, reload, mobile widths (external AI mocked)');
   await ctx.close();
  }finally{await browser.close();}

@@ -116,7 +116,10 @@
     const advance=node('button','下一個提示','secondary');advance.type='button';
     const focus=node('button','到這一格寫一句','secondary');focus.type='button';
     const status=node('p','固定起步提示，不用金鑰，不會送出草稿。','muted tiny');
-    box.append(node('summary','我卡住了'),status,prompt,focus,advance);
+    const ai=node('details',undefined,'legal-coach-byok');ai.append(node('summary','用 AI 問我一題（選用）'));
+    let refreshAI;
+    ai.addEventListener('toggle',()=>{if(ai.open&&!refreshAI)refreshAI=window.Study30LegalCoachBYOKUI?.mountStarter(ai,()=>step);});
+    box.append(node('summary','我卡住了'),status,prompt,focus,advance,ai);
     area.prepend(box);
     // Pick the initial empty field synchronously; only the button advances this guide.
     const next=prompts.findIndex(([id])=>!area.querySelector('#coach-'+id)?.value.trim());
@@ -127,11 +130,11 @@
       const done=step===prompts.length;
       prompt.textContent=done?(law?'已完成起步提示。可繼續本階段，或展開 AI 法學三段論教練檢視整題。':'已完成起步提示。接下來用原本的申論結構教練，把問題拆成幾段。'):
         '第 '+(step+1)+'／'+prompts.length+' 步：'+prompts[step][1];
-      focus.hidden=advance.hidden=done;sync();
+      focus.hidden=advance.hidden=ai.hidden=done;sync();refreshAI?.();
     }
     focus.addEventListener('click',()=>field()?.focus());
     advance.addEventListener('click',()=>{if(!field()?.value.trim())return;step++;show();});
-    area.addEventListener('input',sync);
+    area.addEventListener('input',()=>{sync();queueMicrotask(()=>refreshAI?.());});
     show();
   }
   function draw(ctx){
