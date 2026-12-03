@@ -118,7 +118,9 @@
     const status=node('p','固定起步提示，不用金鑰，不會送出草稿。','muted tiny');
     box.append(node('summary','我卡住了'),status,prompt,focus,advance);
     area.prepend(box);
-    let step=0;
+    // Pick the initial empty field synchronously; only the button advances this guide.
+    const next=prompts.findIndex(([id])=>!area.querySelector('#coach-'+id)?.value.trim());
+    let step=next<0?prompts.length:next;
     const field=()=>step<prompts.length?area.querySelector('#coach-'+prompts[step][0]):null;
     const sync=()=>{advance.disabled=!field()?.value.trim();};
     function show(){
@@ -127,7 +129,6 @@
         '第 '+(step+1)+'／'+prompts.length+' 步：'+prompts[step][1];
       focus.hidden=advance.hidden=done;sync();
     }
-    box.addEventListener('toggle',()=>{if(box.open){const next=prompts.findIndex(([id])=>!area.querySelector('#coach-'+id)?.value.trim());step=next<0?prompts.length:next;show();}});
     focus.addEventListener('click',()=>field()?.focus());
     advance.addEventListener('click',()=>{if(!field()?.value.trim())return;step++;show();});
     area.addEventListener('input',sync);
