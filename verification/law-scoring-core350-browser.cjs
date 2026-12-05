@@ -53,6 +53,9 @@ const WIDTHS=[320,360,375,390,414,430,600,768,1024,1280,1440];
   // CL 重複子題合併
   await page.locator('#c350-unseen').uncheck(); await page.locator('#c350-tabs button').nth(2).click(); await page.locator('#c350-list>li').first().waitFor();
   const cl46=page.locator('#c350-CL-046'); await cl46.locator('summary').click(); assert((await cl46.innerText()).includes('內容邊界待確認')); assert((await cl46.innerText()).includes('CL-046A、CL-046B'),'merged ids');
+  // 科目與等級按鈕大小一致（同一列等寬、整體高度相同）
+  { const ws=await page.locator('#c350-tabs button').evaluateAll(b=>b.map(x=>Math.round(x.getBoundingClientRect().width))); assert.equal(new Set(ws).size,1,'tab widths '+ws);
+    const ls=await page.locator('#c350-levels button').evaluateAll(b=>b.map(x=>Math.round(x.getBoundingClientRect().width))); assert.equal(new Set(ls).size,1,'level widths '+ls); }
   // 入口
   await page.goto(base,{waitUntil:'load'}); assert.equal(await page.locator('.rounds-entry a[href="core350.html"]').count(),1);
   await page.goto(base+'rounds.html',{waitUntil:'load'}); assert.equal(await page.locator('.cm-links a[href="core350.html"]').count(),1);
