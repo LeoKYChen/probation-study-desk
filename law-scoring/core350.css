@@ -4,11 +4,11 @@
 .c350-note p{margin:0 0 6px}
 .c350-note ul{margin:6px 0;padding-left:1.2em}
 .c350-note summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
-.c350-tabs{display:flex;flex-wrap:wrap;gap:6px}
-.c350-tabs button,.c350-levels button{min-height:44px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
+.c350-tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.5em,1fr));gap:6px}
+.c350-tabs button,.c350-levels button{min-height:44px;padding:4px 8px;text-align:center;line-height:1.3;overflow-wrap:anywhere;border:1px solid var(--rule);border-radius:999px;background:var(--paper);color:var(--ink);font:inherit;cursor:pointer}
 .c350-tabs button[aria-selected="true"],.c350-levels button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
 .c350-tools{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
-.c350-levels{display:flex;flex-wrap:wrap;gap:6px}
+.c350-levels{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1 1 20em;min-width:0}
 .c350-check{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .c350-check input{width:22px;height:22px;accent-color:var(--accent)}
 .c350-count{margin:0;color:var(--ink-soft)}
