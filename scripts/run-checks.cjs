@@ -18,6 +18,7 @@ const NODE=[
   'verification/law-scoring-commute.cjs',
   'verification/law-scoring-rounds.cjs',
   'verification/law-scoring-plan.cjs',
+  'verification/law-scoring-core350.cjs',
   'verification/theory-sources.cjs',
   'verification/lawyer-judge-isolation.cjs',
   'lectures/test.cjs',
