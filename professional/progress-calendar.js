@@ -29,7 +29,8 @@
   appendRecord(host,s,bank);
   attempts.forEach((attempt,index)=>{
    const details=make('details');
-   details.append(make('summary','第 '+(index+1)+' 次重練'));
+   details.append(make('summary',attempt.additionalCore?'追加題 '+(index+1):'第 '+(index+1)+' 次重練'));
+   const open=make('button','查看／接續此題','secondary');open.type='button';open.addEventListener('click',()=>window.Study30App.openStoredAttempt(date,index));details.append(open);
    appendRecord(details,attempt,bank);
    host.append(details);
   });

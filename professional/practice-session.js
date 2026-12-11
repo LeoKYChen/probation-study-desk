@@ -8,6 +8,7 @@
   const ESSAY_SUBJECTS = ['心理學','諮商與輔導','犯罪學','少年事件處理法','刑法','刑事訴訟法','保安處分執行法'];
   const BANK = Array.isArray(window.Study30QuestionSources?.all) ? window.Study30QuestionSources.all : [];
   const Review = window.Study30Review;
+  const Core = window.Study30Core190;
   const two = n => String(n).padStart(2,'0');
   const isoTaipei = (date = new Date()) => {
     const p = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
@@ -34,21 +35,22 @@
   const pool = target => BANK.filter(q=>candidateSubject(q,target));
   const commonPool = () => BANK.filter(q=>/法學知識|英文|國文/.test(String(q.subject||'')));
   const pick = (list,seed) => list.length ? list[hash(seed)%list.length] : null;
-  const isLawDate=iso=>['少年事件處理法','刑法','刑事訴訟法','保安處分執行法'].includes(subjectFor(iso).target);
+  const recordSubject=(iso,record)=>record?.coreSubject?{day:dayNumber(iso),label:record.coreSubject,target:record.coreSubject,sunday:false}:subjectFor(iso);
+  const isLawDate=(iso,record)=>['少年事件處理法','刑法','刑事訴訟法','保安處分執行法','刑事訴訟法與保安處分執行法'].includes(recordSubject(iso,record).target);
   // Monday–Saturday: both legal and theory subjects need essay-structure practice.
   // Sunday is a distinct two-part review task and retains its existing flow.
-  const structureEligible=iso=>subjectFor(iso).day!==0;
-  const structureActive=s=>s?.practiceMode==='structure'&&String(s.mode)==='30'&&structureEligible(s.date);
-  const durations=(iso,mode,practiceMode='normal')=>
-    practiceMode==='structure'&&String(mode)==='30'&&structureEligible(iso)?[5,7,13,5]:
-    subjectFor(iso).sunday?(String(mode)==='10'?[6,4]:[20,10]):
-    (String(mode)==='10'?[2,5,2,1]:[5,15,8,2]);
-  const phaseTitles=(iso,mode='30',practiceMode='normal')=>
-    practiceMode==='structure'&&String(mode)==='30'&&structureEligible(iso)?
-    ['問題與素材辨識','申論骨架建構',isLawDate(iso)?'法律論證練習':'學理與案例論述','結構自評與訂正']:
-    subjectFor(iso).sunday?['錯題重答與複習','共同科目']:
+  const structureEligible=(iso,record)=>!recordSubject(iso,record).sunday;
+  const structureActive=s=>s?.practiceMode==='structure'&&String(s.mode)==='30'&&structureEligible(s.date,s);
+  const durations=(iso,mode,practiceMode='normal',record=null)=>
+    practiceMode==='structure'&&String(mode)==='30'&&structureEligible(iso,record)?[5,7,13,5]:
+    recordSubject(iso,record).sunday?(String(mode)==='5'?[3,2]:String(mode)==='10'?[6,4]:String(mode)==='15'?[10,5]:[20,10]):
+    (String(mode)==='5'?[1,2,1,1]:String(mode)==='10'?[2,5,2,1]:String(mode)==='15'?[3,7,4,1]:[5,15,8,2]);
+  const phaseTitles=(iso,mode='30',practiceMode='normal',record=null)=>
+    practiceMode==='structure'&&String(mode)==='30'&&structureEligible(iso,record)?
+    ['問題與素材辨識','申論骨架建構',isLawDate(iso,record)?'法律論證練習':'學理與案例論述','結構自評與訂正']:
+    recordSubject(iso,record).sunday?['錯題重答與複習','共同科目']:
     ['主動回想','理解與解題','申論架構','錯誤整理'];
-  const sessionDurations=s=>durations(s.date,s.mode,s.practiceMode);
+  const sessionDurations=s=>durations(s.date,s.mode,s.practiceMode,s);
   const blank = () => ({version:1,sessions:{}});
   let store=blank(),session=null,running=false,lastTickMs=0,canSave=true,selectedPracticeDate=null,practicingRepeat=false;
   const say = message=>{$('notice').textContent=message;$('notice').hidden=false;};
@@ -68,17 +70,25 @@
     const used=new Set(Object.entries(store.sessions).filter(([date,s])=>date!==iso&&s?.questionId&&hasSessionProgress(s)).map(([,s])=>s.questionId));
     return pick(pool(target).filter(q=>examIsProbation(q)&&!used.has(q.id)),iso+':probation:'+target);
   }
+  function coreModel(iso){return Core?.model(BANK,store.sessions,iso,Review?.model(store.sessions,BANK,iso),examDate(),x=>window.Study30StructureCoachModel?.hasActivity(x)===true);}
+  function examDate(){try{const v=JSON.parse(localStorage.getItem('psd-home-exam-countdown-v1')||'null');const candidate=typeof v==='string'?v:v?.date||v?.examDate;if(/^\d{4}-\d{2}-\d{2}$/.test(candidate||'')&&Number.isFinite(Date.parse(candidate+'T00:00:00Z')))return candidate;}catch{}return '2027-08-14';}
   function newSession(iso,mode='30',original=null){
-    const questionId=original?original.questionId:chooseQuestion(iso)?.id;
+    const chosen=!original&&Core?Core.select(coreModel(iso),iso,hash):null;
+    const metadata=original?.coreSubject?{coreSubject:original.coreSubject,coreReason:original.coreReason,selectionKind:original.selectionKind}:original?{}:Core?{coreSubject:chosen?.subject||'核心題庫尚無可選題目',coreReason:chosen?.reason||'須完整載入190題核心題庫；不改抽相關類科。',selectionKind:chosen?.kind||'unavailable'}:{};
+    const questionId=original?original.questionId:Core?chosen?.q.id:chooseQuestion(iso)?.id;
     const commonQuestionId=original?original.commonQuestionId:pick(commonPool(),iso+':common')?.id;
     // Existing date records without practiceMode stay in the original workflow.
-    const practiceMode=original?(original.practiceMode==='structure'?'structure':'normal'):
-      (iso>='2026-11-11'&&String(mode)==='30'&&[5,6].includes(subjectFor(iso).day)&&isLawDate(iso)?'structure':'normal');
-    return {date:iso,mode,practiceMode,questionId:questionId||null,commonQuestionId:commonQuestionId||null,
-      phase:0,remaining:durations(iso,mode,practiceMode)[0]*60,elapsed:0,notes:[],rating:null,finished:false,
+    const practiceMode=original?(original.practiceMode==='structure'&&String(mode)==='30'?'structure':'normal'):
+      (!Core&&iso>='2026-11-11'&&String(mode)==='30'&&[5,6].includes(subjectFor(iso).day)&&isLawDate(iso)?'structure':'normal');
+    return {date:iso,mode,practiceMode,...metadata,questionId:questionId||null,commonQuestionId:commonQuestionId||null,
+      phase:0,remaining:durations(iso,mode,practiceMode,metadata)[0]*60,elapsed:0,notes:[],rating:null,finished:false,
       createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   }
-  function loadToday(){const today=isoTaipei();session=store.sessions[today];if(!session){session=newSession(today);store.sessions[today]=session;persist();}return today;}
+  function loadToday(){const today=isoTaipei();session=store.sessions[today];
+    if(!session){session=newSession(today);store.sessions[today]=session;persist();}
+    else if(Core&&!hasSessionProgress(session)&&Object.keys(session).every(k=>['date','mode','practiceMode','questionId','commonQuestionId','phase','remaining','elapsed','notes','rating','finished','createdAt','updatedAt','coreSubject','coreReason','selectionKind'].includes(k))&&(!session.coreSubject||session.selectionKind==='unavailable')){const next=newSession(today,session.mode);if(next.questionId){store.sessions[today]=session=next;persist();}}
+    const active=repeatAttempts(session).filter(a=>a.additionalCore).at(-1);if(active){session=active;practicingRepeat=true;}else practicingRepeat=false;
+    selectedPracticeDate=null;return today;}
   function selectWeekPractice(iso){
     const today=isoTaipei(),start=dayIndex(today)-((dayNumber(today)+6)%7),index=dayIndex(iso);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(index)||index<start||index>dayIndex(today)){say('只能補練本週已過日期。');return;}
@@ -87,7 +97,7 @@
       const created=newSession(iso),subject=subjectFor(iso);
       // Use a date-seeded past-paper question rather than future rating data.
       const target=subject.sunday?'心理學':subject.target;
-      const fallback=(subject.sunday?null:freshProbation(target,iso))||pick(pool(target),iso+':'+(subject.sunday?'sunday':target));
+      const fallback=Core?null:(subject.sunday?null:freshProbation(target,iso))||pick(pool(target),iso+':'+(subject.sunday?'sunday':target));
       created.questionId=fallback?.id||created.questionId;
       store.sessions[iso]=created;persist();
     }
@@ -95,7 +105,7 @@
   }
   function showPractice(record,repeat=false){
     const iso=record.date,today=isoTaipei();
-    selectedPracticeDate=iso===today&&!repeat?null:iso;
+    selectedPracticeDate=iso===today&&(!repeat||record.additionalCore)?null:iso;
     practicingRepeat=repeat;
     session=record;
     render();
@@ -107,8 +117,8 @@
   function repeatAttempts(record){
     if(!Array.isArray(record?.repeatAttempts))return [];
     return record.repeatAttempts.filter(attempt=>attempt?.date===record.date&&
-      ['10','30'].includes(attempt.mode)&&Array.isArray(attempt.notes)&&
-      Number.isInteger(attempt.phase)&&attempt.phase>=0&&attempt.phase<durations(record.date,attempt.mode).length&&
+      ['5','10','15','30'].includes(attempt.mode)&&Array.isArray(attempt.notes)&&
+      Number.isInteger(attempt.phase)&&attempt.phase>=0&&attempt.phase<sessionDurations(attempt).length&&
       Number.isFinite(attempt.elapsed)&&attempt.elapsed>=0&&Number.isFinite(attempt.remaining)&&attempt.remaining>=0);
   }
   function openHistoryPractice(iso){
@@ -122,7 +132,7 @@
     // dated session itself was left unfinished.
     if(latest&&!latest.finished){showPractice(latest,true);return;}
     if(!original.finished){showPractice(original);return;}
-    const attempt=newSession(iso,String(original.mode)==='10'?'10':'30',original);
+    const attempt=newSession(iso,['5','10','15','30'].includes(String(original.mode))?String(original.mode):'30',original);
     const previous=original.repeatAttempts;
     original.repeatAttempts=[...(Array.isArray(previous)?previous:[]),attempt];
     if(!persist()){
@@ -133,7 +143,17 @@
     }
     showPractice(attempt,true);
   }
-  const currentQuestion=()=>BANK.find(q=>q.id===(subjectFor(session.date).sunday&&session.phase===1?session.commonQuestionId:session.questionId));
+  function openStoredAttempt(iso,index){const record=repeatAttempts(store.sessions[iso])[index];if(record){pause();showPractice(record,true);}}
+  function nextCoreQuestion(){
+    if(!Core||session.date!==isoTaipei()||(!session.finished&&!session.rating)||!hasProgress()||!canSave)return;
+    pause();const original=store.sessions[session.date];const pending=repeatAttempts(original).filter(a=>a.additionalCore&&!a.finished&&!a.rating).at(-1);
+    if(pending&&pending!==session){showPractice(pending,true);return;}
+    const next=newSession(session.date,session.mode);if(!next.questionId){say('目前沒有可安排的新核心題；原有紀錄不變。');return;}
+    next.additionalCore=true;const before=original.repeatAttempts;original.repeatAttempts=[...(Array.isArray(before)?before:[]),next];
+    if(!persist()){if(before===undefined)delete original.repeatAttempts;else original.repeatAttempts=before;say('無法保存下一題，原紀錄不變。');return;}
+    showPractice(next,true);say('已安排另一道核心題；前一題的作答、計時和自評均保留。');
+  }
+  const currentQuestion=()=>BANK.find(q=>q.id===(recordSubject(session.date,session).sunday&&session.phase===1?session.commonQuestionId:session.questionId));
   // Essay practice is separate from the day's timed task, ratings and review queue.
   const essaySelectedSubject=()=>ESSAY_SUBJECTS.includes(session?.essayPracticeSubject)?session.essayPracticeSubject:'today';
   function essayQuestion(){
@@ -205,8 +225,8 @@
   function updateAnswer(){session.notes[session.phase]=$('answer').value;session.updatedAt=new Date().toISOString();persist();$('answerStatus').textContent='已保存於目前瀏覽器';renderControls();}
   function setPracticeMode(value){
     if(!['normal','structure'].includes(value)||(session.practiceMode||'normal')===value)return;
-    if(value==='structure'&&!structureEligible(session.date)){
-      say('週日是錯題複習與共同科目綜合日，請選擇週一至週六使用申論結構教練。');return;
+    if(value==='structure'&&!structureEligible(session.date,session)){
+      say('本筆舊紀錄是錯題複習與共同科目綜合日，請選擇週一至週六使用申論結構教練。');return;
     }
     pause();
     if(hasProgress()){
@@ -214,7 +234,7 @@
       // elapsed time, answers, rating, or its structure-coach drafts.
       const original=store.sessions[session.date];
       if(!original){say('找不到原日期紀錄，為保護作答資料，已取消切換。');return;}
-      const attempt=newSession(session.date,value==='structure'?'30':session.mode,original);
+      const attempt=newSession(session.date,value==='structure'?'30':session.mode,session);if(session.additionalCore)attempt.additionalCore=true;
       attempt.practiceMode=value;
       attempt.remaining=sessionDurations(attempt)[0]*60;
       const before=original.repeatAttempts;
@@ -235,16 +255,16 @@
     say(value==='structure'?'已切換申論結構教練，請先辨識題目問題及相關素材。':'已切換原有一般考古題流程。');
   }
   function setMode(mode){
-    if(!['30','10'].includes(mode)||session.mode===mode)return;
-    if(mode==='10'&&structureActive(session)&&hasProgress()){
+    if(!['30','15','10','5'].includes(mode)||session.mode===mode)return;
+    if(mode!=='30'&&structureActive(session)&&hasProgress()){
       say('結構教練為30分鐘模式。已有練習紀錄時請勿改用10分鐘，避免階段混用；可從月曆重練。');return;
     }
-    if(mode==='10'&&session.practiceMode==='structure')session.practiceMode='normal';
+    if(mode!=='30'&&session.practiceMode==='structure')session.practiceMode='normal';
     pause();
     const spent=Number.isFinite(session.phaseTimeUsed)?session.phaseTimeUsed:
       Math.max(0,sessionDurations(session)[session.phase]*60-session.remaining);
     session.mode=mode;session.phaseTimeUsed=spent;
-    session.remaining=session.finished?0:Math.max(0,durations(session.date,mode,session.practiceMode)[session.phase]*60-spent);
+    session.remaining=session.finished?0:Math.max(0,durations(session.date,mode,session.practiceMode,session)[session.phase]*60-spent);
     session.updatedAt=new Date().toISOString();persist();render();
     say(session.finished?'已切換訓練時間；本日完成紀錄保留。':session.remaining===0?
       '已切換並暫停計時；這一步已達所選時間，請按「完成此步驟」。':'已切換並暫停計時；已用時間、草稿與自評均已保留。');
@@ -253,8 +273,8 @@
   function tick(){if(!running)return;const now=Date.now();const delta=Math.floor((now-lastTickMs)/1000);if(delta<=0)return;lastTickMs+=delta*1000;const spent=Math.min(delta,session.remaining);session.remaining-=spent;session.elapsed+=spent;if(Number.isFinite(session.phaseTimeUsed))session.phaseTimeUsed+=spent;session.updatedAt=new Date().toISOString();persist();$('timer').textContent=`${two(Math.floor(session.remaining/60))}:${two(session.remaining%60)}`;if(session.remaining===0){pause();say('這一段時間到了。先完成當前作答，再按「完成此步驟」前進。');}renderStats();}
   function pause(){tickIfNeeded();running=false;renderControls();}
   function tickIfNeeded(){if(!running)return;const now=Date.now(),delta=Math.floor((now-lastTickMs)/1000);if(delta>0){lastTickMs+=delta*1000;const used=Math.min(delta,session.remaining);session.remaining-=used;session.elapsed+=used;if(Number.isFinite(session.phaseTimeUsed))session.phaseTimeUsed+=used;persist();}}
-  function toggleTimer(){if(session.finished)return;if(running){pause();render();return;}if(session.remaining===0){say('本步驟時間已到，請按「完成此步驟」。');return;}running=true;lastTickMs=Date.now();$('notice').hidden=true;renderControls();}
-  function nextPhase(){if(session.finished)return;
+  function toggleTimer(){if(session.finished||(!session.questionId&&session.coreSubject))return;if(running){pause();render();return;}if(session.remaining===0){say('本步驟時間已到，請按「完成此步驟」。');return;}running=true;lastTickMs=Date.now();$('notice').hidden=true;renderControls();}
+  function nextPhase(){if(session.finished||(!session.questionId&&session.coreSubject))return;
     if(structureActive(session)&&!window.Study30StructureCoachModel?.readyForPhase(session.phase,session.structureCoach)){
       say('尚未完成本階段：'+(window.Study30StructureCoachModel?.promptForPhase?.[session.phase]||'請補齊本段內容。'));return;
     }
@@ -276,21 +296,21 @@
     if(isFinal)say('今日已自行標記完成，實際計時請看累計專注時間。記得選擇本題自評。');
     else if(returnedToToday)say('已自動切回「跟隨今日練習題」。其他科目的申論草稿仍保留，可隨時切回自由練習查看。');
   }
-  function setRating(value){if(['mastered','partial','review'].includes(value)){session.rating=value;session.ratingUpdatedAt=new Date().toISOString();session.updatedAt=new Date().toISOString();persist();renderStats();renderRatings();renderReviewPanel();renderControls();}}
+  function setRating(value){if(session.coreSubject&&!session.questionId)return;if(['mastered','partial','review'].includes(value)){session.rating=value;session.ratingUpdatedAt=new Date().toISOString();session.updatedAt=new Date().toISOString();persist();renderStats();renderRatings();renderReviewPanel();renderControls();}}
   function setErrorCause(value){if(!session||!['','概念不熟','爭點辨識','案例涵攝','申論架構','法條或資料待查證','其他'].includes(value))return;session.errorCause=value;session.ratingUpdatedAt=new Date().toISOString();session.updatedAt=new Date().toISOString();persist();renderReviewPanel();}
   function renderErrorPanel(){const show=!!session&&['partial','review'].includes(session.rating);$('errorBox').hidden=!show;$('errorCause').value=session?.errorCause||'';}
   function questionHeading(q){return q?`${q.year||'歷年'}年｜${q.subject||''}｜第${q.questionNo||'?'}題`:'';}
-  function renderQuestion(){const sub=subjectFor(session.date),q=currentQuestion(),isCommon=sub.sunday&&session.phase===1;
+  function renderQuestion(){const sub=recordSubject(session.date,session),q=currentQuestion(),isCommon=sub.sunday&&session.phase===1;
     $('subjectLabel').textContent=isCommon?'普通科目':q?(q.examTypes?.join('／')||q.examType||'歷屆試題'):sub.sunday?'週日錯題複習':'原站考古題';
     $('workTitle').textContent=q?questionHeading(q):(isCommon?'共同科目自主練習':'這一科暫無可對應的題目');
     $('questionText').textContent=q?.body|| (isCommon?'請前往考選部官方歷屆試題，選擇「法學知識與英文」一題練習，並自行記錄不熟悉的概念。':'原題庫沒有找到可直接對應的題目。請使用下方完整考古題入口選題。');
     const official=(q?.sourceUrl||'');$('originalSource').href=official&&/^https:\/\//.test(official)?official:'https://leokychen.github.io/probation-study-desk/v2.5/';$('originalSource').textContent=official?'考選部題源 ↗':'開啟原題庫 ↗';
-    const titles=phaseTitles(session.date,session.mode,session.practiceMode),phase=session.phase;
+    const titles=phaseTitles(session.date,session.mode,session.practiceMode,session),phase=session.phase;
     $('promptTitle').textContent=titles[phase];
     let prompt='';
     if(sub.sunday){prompt=phase===0?'不看答案，重寫近期最不熟悉題目的核心爭點與分析，再檢查錯誤。':'完成一題共同科目練習，記下不熟悉的英文單字或法學概念；不另設每日英語提醒。';}
     else if(structureActive(session)){
-      prompt=(isLawDate(session.date)?[
+      prompt=(isLawDate(session.date,session)?[
         '先分開記錄題目已知事實、核心法律問題及必要前提，不急著援引法條。',
         '自行安排至少兩個論證區塊，確認先後及主從關係。',
         '針對一個爭點，寫出規範、要件、具體涵攝與小結。',
@@ -301,15 +321,15 @@
         '選擇一個核心概念，解釋理論、作用機制、具體案例與小結。',
         '檢查是否只堆砌名詞、缺少機制或案例連結，留下改善目標。'
       ])[phase];}
-    else{prompt=[`在不看資料的情況下，寫出與「${sub.target}」相關的2至3個核心觀念、定義或法條。`,`閱讀本題題幹並嘗試作答。分辨題目要求、主要爭點與易混淆概念。`,`在8分鐘內列出國考申論架構：一、定義／規範；二、主要爭點；三、分析或涵攝；四、結論。`,`記下今天最容易犯的1至2個錯誤，以及下次要回想的問題。`][phase];}
+    else{prompt=[`在不看資料的情況下，寫出與「${sub.target}」相關的2至3個核心觀念、定義或法條。`,`閱讀本題題幹並嘗試作答。分辨題目要求、主要爭點與易混淆概念。`,`在本階段時間內列出國考申論架構：一、定義／規範；二、主要爭點；三、分析或涵攝；四、結論。`,`記下今天最容易犯的1至2個錯誤，以及下次要回想的問題。`][phase];}
     $('promptText').textContent=prompt;
     $('answer').value=session.notes[phase]||'';$('answer').disabled=!!session.finished;
     const ref=[];if(q?.points?.length)ref.push('【考點要求】\n'+q.points.join('\n'));if(q?.direction?.length)ref.push('【練習方向】\n'+q.direction.join('\n'));
     $('referenceContent').textContent=ref.length?ref.join('\n\n'):'本題尚無已核對的參考方向，請以教材及可靠來源核對。';$('referencePanel').open=false;
   }
-  function renderRatings(){$('selfCheck').querySelector('strong').textContent='今日任務自評｜'+(BANK.find(q=>q.id===session.questionId)?.subject||subjectFor(session.date).target);document.querySelectorAll('[data-rating]').forEach(b=>{const chosen=session.rating===b.dataset.rating;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen));});renderErrorPanel();}
+  function renderRatings(){$('selfCheck').querySelector('strong').textContent='今日任務自評｜'+(BANK.find(q=>q.id===session.questionId)?.subject||recordSubject(session.date,session).target);document.querySelectorAll('[data-rating]').forEach(b=>{const chosen=session.rating===b.dataset.rating;b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen));});renderErrorPanel();}
   function renderPracticeMode(){
-    const eligible=structureEligible(session.date),active=structureActive(session),progress=hasProgress();
+    const eligible=structureEligible(session.date,session),active=structureActive(session),progress=hasProgress();
     $('practiceNormal').setAttribute('aria-pressed',String(!active));
     $('practiceStructure').setAttribute('aria-pressed',String(active));
     // Never make the mode unreachable just because the user is studying
@@ -319,15 +339,17 @@
     $('practiceModeHint').textContent=!eligible?'週日保留原有錯題與共同科目雙階段練習。':
       progress?'本次已有練習紀錄；點選另一種模式會建立獨立重練，原答案不覆蓋。':
       session.mode==='10'?'選擇結構教練會改為30分鐘，原本10分鐘快速版仍保留。':
-      '週一至週六皆可切換申論結構教練；法律科練規範涵攝，學理科練理論、機制及案例。';
+      '核心題目可切換申論結構教練；法律科練規範涵攝，學理科練理論、機制及案例。';
   }
-  function renderControls(){const phaseTitlesNow=phaseTitles(session.date,session.mode,session.practiceMode);$('sessionStatus').textContent=session.finished?'已標記完成':running?'計時中':session.elapsed>0||session.phase>0?'已暫停':'尚未開始';$('phaseLabel').textContent=phaseTitlesNow[session.phase]||'今日完成';$('timer').textContent=`${two(Math.floor(session.remaining/60))}:${two(session.remaining%60)}`;$('toggleTimer').textContent=running?'暫停計時':'開始／繼續';$('toggleTimer').disabled=!!session.finished;$('nextPhase').textContent=session.phase===currentTotal()-1?'標記今日完成':'完成此步驟';$('nextPhase').disabled=!!session.finished;for(const mode of ['30','10']){$('mode'+mode).setAttribute('aria-pressed',String(session.mode===mode));$('mode'+mode).disabled=false;}renderPracticeMode();}
-  function renderStats(){const today=isoTaipei(),w=weekNumber(today);let done=0,elapsed=0;const byId=new Map();for(const [day,s] of Object.entries(store.sessions)){if(weekNumber(day)===w&&s.finished)done+=1;elapsed+=Number(s.elapsed||0);if(s.questionId&&s.rating){const current=byId.get(s.questionId);if(!current||day>current.date)byId.set(s.questionId,{date:day,rating:s.rating});}}
+  function renderControls(){const phaseTitlesNow=phaseTitles(session.date,session.mode,session.practiceMode,session);$('sessionStatus').textContent=session.finished?'已標記完成':running?'計時中':session.elapsed>0||session.phase>0?'已暫停':'尚未開始';$('phaseLabel').textContent=phaseTitlesNow[session.phase]||'今日完成';$('timer').textContent=`${two(Math.floor(session.remaining/60))}:${two(session.remaining%60)}`;$('toggleTimer').textContent=running?'暫停計時':'開始／繼續';$('toggleTimer').disabled=!!session.finished||!!session.coreSubject&&!session.questionId;$('nextPhase').textContent=session.phase===currentTotal()-1?'標記今日完成':'完成此步驟';$('nextPhase').disabled=!!session.finished||!!session.coreSubject&&!session.questionId;for(const mode of ['30','15','10','5']){if(!$('mode'+mode))continue;$('mode'+mode).setAttribute('aria-pressed',String(session.mode===mode));$('mode'+mode).disabled=false;}renderPracticeMode();if($('nextCoreQuestion')){$('nextCoreQuestion').hidden=!Core||session.date!==isoTaipei();$('nextCoreQuestion').disabled=!canSave||(!session.finished&&!session.rating)||!hasProgress()||!session.questionId;}}
+  function renderCoreProgress(){const host=$('core190Progress');if(!host||!Core)return;const m=coreModel(isoTaipei());host.replaceChildren();const add=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;host.append(el);return el;};add('strong',`核心題庫已接觸 ${m.covered}/190 題｜自評能自行說明 ${m.mastered} 題`);if(m.total!==190){add('p','核心題庫未完整載入，暫停自動配題。');return;}add('p',`尚未接觸 ${190-m.covered} 題；距參考考試日 ${m.exam} 約 ${m.weeks} 週，平均每週新題 ${((190-m.covered)/m.weeks).toFixed(1)} 題。`);for(const row of m.stats){const p=add('p',`${row.subject} ${row.seen}/${row.total}｜自評能自行說明 ${row.mastered}｜到期 ${row.overdue}`);p.className='tiny';}add('p','接觸率按題號去重；自評不是獨立申論能力證明。休息日不新增欠題。');}
+  function renderStats(){const today=isoTaipei(),w=weekNumber(today);let done=0,elapsed=0;const byId=new Map();for(const [day,s] of Object.entries(store.sessions)){if(weekNumber(day)===w&&(s.finished||repeatAttempts(s).some(a=>a.finished)))done+=1;elapsed+=Number(s.elapsed||0)+repeatAttempts(s).reduce((n,a)=>n+Number(a.elapsed||0),0);if(s.questionId&&s.rating){const current=byId.get(s.questionId);if(!current||day>current.date)byId.set(s.questionId,{date:day,rating:s.rating});}}
     $('weeklyCount').textContent=`${done} / 7`;$('minuteCount').textContent=`${Math.floor(elapsed/60)} 分`;$('reviewCount').textContent=`${Review?Review.model(store.sessions,BANK,today).due.length:[...byId.values()].filter(x=>x.rating==='review').length} 題`;
+    renderCoreProgress();
     const weekStart=dayIndex(today)-((dayNumber(today)+6)%7);$('historyContent').replaceChildren();for(let i=0;i<7;i++){const d=new Date((weekStart+i)*86400000).toISOString().slice(0,10),s=store.sessions[d],cell=document.createElement('button');cell.type='button';cell.className='day-cell'+(d===today?' today':'')+(s?.finished?' finished':'')+(session?.date===d?' selected':'');cell.disabled=d>today;cell.setAttribute('aria-pressed',String(session?.date===d));cell.setAttribute('aria-label',d+' '+(s?.finished?'已完成':d>today?'尚未到來':'可進入練習'));cell.addEventListener('click',()=>selectWeekPractice(d));const strong=document.createElement('strong');strong.textContent='週'+'一二三四五六日'[i];const rest=document.createElement('span');rest.textContent=s?.finished?'完成':s?.elapsed?`${Math.floor(s.elapsed/60)}分`:'—';cell.append(strong,rest);$('historyContent').append(cell);} $('returnToday').hidden=session?.date===today&&!practicingRepeat; $('weekPracticeHint').textContent=session?.date===today?'點選本週已過日期，可補做或接續該日練習；未到日期不可提前作答。':'目前補練 '+session.date+'：進度、草稿及自評均按當天保存。';
   }
-  function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}const sub=subjectFor(session.date);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
-    $('phases').replaceChildren();const lengths=sessionDurations(session),names=phaseTitles(session.date,session.mode,session.practiceMode);for(let i=0;i<names.length;i++){const li=document.createElement('li');li.className=i<session.phase?'done':i===session.phase?'active':'';li.setAttribute('aria-current',i===session.phase?'step':'false');const label=document.createElement('strong');label.textContent=names[i];const minutes=document.createElement('span');minutes.textContent=`${lengths[i]}分鐘`;li.append(label,minutes);$('phases').append(li);}
+  function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}const sub=recordSubject(session.date,session);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${session.additionalCore?'｜追加練習':practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=session.coreSubject?(session.coreReason||'觀護人核心題庫｜動態選題'):sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
+    $('phases').replaceChildren();const lengths=sessionDurations(session),names=phaseTitles(session.date,session.mode,session.practiceMode,session);for(let i=0;i<names.length;i++){const li=document.createElement('li');li.className=i<session.phase?'done':i===session.phase?'active':'';li.setAttribute('aria-current',i===session.phase?'step':'false');const label=document.createElement('strong');label.textContent=names[i];const minutes=document.createElement('span');minutes.textContent=`${lengths[i]}分鐘`;li.append(label,minutes);$('phases').append(li);}
     renderControls();renderQuestion();renderRatings();renderStats();renderReviewPanel();renderEssaySelection();window.dispatchEvent(new CustomEvent('study30:render'));}
   function renderReviewPanel(){
     if(!Review)return;
@@ -367,12 +389,13 @@
     }
   }
   function scheduleToday(id){
-    if(practicingRepeat){say('重練會保留原題，請返回今天後再安排其他題目。');return;}
+    if(practicingRepeat&&!session.additionalCore){say('重練會保留原題，請返回今天後再安排其他題目。');return;}
     if(hasProgress()){say('今天已有計時、草稿或自評，為避免覆寫紀錄，不能更換題目。');return;}
     const candidate=BANK.find(q=>q.id===id);
     if(!candidate)return;
     pause();
     session.questionId=id;
+    if(session.coreSubject&&Core){session.coreSubject=Core.group(candidate);session.coreReason='手動安排到期複習題；不列入自動選題範圍。';session.selectionKind='manual';}
     session.notes=[];session.rating=null;session.errorCause='';session.essayDrafts={};session.essayAssessments={};session.phase=0;
     session.remaining=sessionDurations(session)[0]*60;
     session.recommendedManually=true;session.updatedAt=new Date().toISOString();persist();render();
@@ -422,6 +445,7 @@
     say(scope==='all'?'已清除每日30分鐘模組的全部紀錄；今日任務重新開始。':'今天的學習紀錄已清除，可以重新開始。');
   }
   function start(){load();loadToday();
+    $('nextCoreQuestion')?.addEventListener('click',nextCoreQuestion);for(const mode of ['5','15'])$('mode'+mode)?.addEventListener('click',()=>setMode(mode));
     document.querySelectorAll('[data-practice-rating]').forEach(button=>button.addEventListener('click',()=>savePracticeRating(button.dataset.practiceRating)));
     $('practiceErrorCause').addEventListener('change',event=>{
       const ctx=essayContext(),saved=session.practiceRatings?.[practiceKey(ctx)];
@@ -442,7 +466,7 @@
     return {date:session.date,sessionToken:session.createdAt||null,questionId:id,
       questionHeading:q?questionHeading(q):selected==='today'?'今日自主練習':`${selected}｜自選申論題`,
       questionBody:String(q?.body||''),questionSource:/^https:\/\//.test(String(q?.sourceUrl||''))?q.sourceUrl:'',
-      subject:selected==='today'?(q?.subject||subjectFor(session.date).target):selected,
+      subject:selected==='today'?(q?.subject||recordSubject(session.date,session).target):selected,
       manual:!q,customPrompt:String(session.essayCustomPrompts?.[id]||Object.values(store.sessions).find(s=>typeof s?.essayCustomPrompts?.[id]==='string')?.essayCustomPrompts?.[id]||''),
       finished:!!session.finished,mode:session.mode,phase:session.phase,draft};
   }
@@ -484,7 +508,7 @@
     const Model=window.Study30StructureCoachModel;
     return {date:session.date,sessionToken:session.createdAt||null,mode:String(session.mode),
       practiceMode:session.practiceMode||'normal',phase:session.phase,active:structureActive(session),finished:!!session.finished,
-      subject:subjectFor(session.date).target,coach:Model?Model.normalize(session.structureCoach):null};
+      subject:recordSubject(session.date,session).target,coach:Model?Model.normalize(session.structureCoach):null};
   }
   function saveStructureCoach(data){
     const Model=window.Study30StructureCoachModel;
@@ -494,7 +518,7 @@
     if(!persist()){session.structureCoach=previous;session.updatedAt=oldTime;return false;}
     renderControls();return true;
   }
-  function getEssayReviewData(){return {sessions:structuredClone(store.sessions),bank:BANK,today:isoTaipei(),todaySubject:subjectFor(isoTaipei()).target};}
+  function getEssayReviewData(){const today=isoTaipei();return {sessions:structuredClone(store.sessions),bank:BANK,today,todaySubject:recordSubject(today,session?.date===today?session:store.sessions[today]).target};}
  function openEssayReview(id,subject){
    if(!ESSAY_SUBJECTS.includes(subject)||typeof id!=='string'||id.length>300)return false;
    const valid=Object.values(store.sessions).some(s=>s?.essayAssessments&&Object.prototype.hasOwnProperty.call(s.essayAssessments,id));
@@ -557,7 +581,7 @@ function readAnswerLink(id){
   return '';
 }
 function currentDailyQuestion(){return currentQuestion();}
-window.Study30App={hasSessionProgress,openHistoryPractice,repeatAttempts,essayContext,saveEssay,saveEssayManualQuestion,essayAssessmentContext,saveEssayAssessment,getEssayReviewData,openEssayReview,prepareBackupRestore,saveAiReview,readAiReview,saveAnswerLink,readAnswerLink,currentDailyQuestion,structureCoachContext,saveStructureCoach};
+window.Study30App={hasSessionProgress,openHistoryPractice,openStoredAttempt,repeatAttempts,essayContext,saveEssay,saveEssayManualQuestion,essayAssessmentContext,saveEssayAssessment,getEssayReviewData,openEssayReview,prepareBackupRestore,saveAiReview,readAiReview,saveAnswerLink,readAnswerLink,currentDailyQuestion,structureCoachContext,saveStructureCoach};
   window.Study30Planner={isoTaipei,subjectFor,durations,normalSubject,candidateSubject,hash};
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();

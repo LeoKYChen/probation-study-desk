@@ -19,7 +19,7 @@
      ('essayCustomPrompts'in s&&!obj(s.essayCustomPrompts)))throw Error('日期 '+d+' 的紀錄格式異常。');
    if(s.date&&s.date!==d)throw Error('日期 '+d+' 的內容日期與索引不同。');
    // Fill fields needed by older versions, keeping all original essay/review metadata.
-   const mode=['10','30'].includes(String(s.mode))?String(s.mode):'30';
+   const mode=['5','10','15','30'].includes(String(s.mode))?String(s.mode):'30';
    const phase=Number.isInteger(s.phase)&&s.phase>=0&&s.phase<=4?s.phase:0;
    const elapsed=Number.isFinite(s.elapsed)&&s.elapsed>=0?s.elapsed:0;
    const remaining=Number.isFinite(s.remaining)&&s.remaining>=0?s.remaining:0;
