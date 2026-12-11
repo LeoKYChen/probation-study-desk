@@ -145,6 +145,12 @@
       "base_sha256": "7fe28bd7b2fef4ca1b2a8a8d85d6e911dbdf5440550057871793a960af5066eb",
       "sha256": "95da30d58d9ce461f27ab146093bca8588e9fd2f1b4bc65c7800ab69a9304386",
       "reason": "[2026-10-23 553 題一致性] 延續原有申論複習功能，支援警察原題跨科映射。 原始基準雜湊已由凍結來源紀錄恢復，確保舊版與新版檔案核驗一致。"
+    },
+    {
+      "path": "professional/backup-import.js",
+      "base_sha256": "d05071d36dd4c09f5bc4367ef98c4f1d4ded9a80fdf105f5c01c446552c820cc",
+      "sha256": "9833cd79c467a97081f31435983673e4cd9dab17f016e86809fcbd51f8dd023d",
+      "reason": "[2026-12-11 core190 draft] Preserve new 5/15-minute session modes when restoring backups, keeping original mode values and existing backup schema. Original SHA matches V254 provenance, updated SHA verified by failed CI hash comparison; integrity check remains enforced."
     }
   ]
 }
