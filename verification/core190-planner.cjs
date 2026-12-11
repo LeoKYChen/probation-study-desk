@@ -19,7 +19,7 @@ for(const path of ['professional/essay-rubric-core.js','professional/essay-revie
 }
 const W=pure.window,q=bank.find(x=>x.examType==='觀護人'&&x.subject==='刑事訴訟法與保安處分執行法');
 const scores=Object.fromEntries(W.Study30Rubric.RULES.law.criteria.map(c=>[c.id,4]));
-const entry={subject:q.subject,scores,issues:[],nextStep:'',assessedAt:today+'T08:00:00Z'};
+const entry={version:1,rubric:'law',subject:q.subject,scores,issues:[],nextStep:'',assessedAt:today+'T08:00:00Z'};
 const day={date:today,mode:'5',phase:0,elapsed:0,remaining:60,notes:[],repeatAttempts:[{date:today,mode:'15',phase:0,elapsed:10,remaining:170,notes:[],questionId:q.id,essayDrafts:{[q.id]:{fullAnswer:'作答'}},essayAssessments:{[q.id]:entry}}]};
 const doc={version:1,sessions:{[today]:day}};
 assert.equal(W.Study30EssayReview.model(doc.sessions,bank,today,q.subject).all.length,1);
