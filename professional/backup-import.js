@@ -42,8 +42,8 @@
   }
   return safeStore(input);
  }
- const count=store=>{let drafts=0,assessments=0;for(const s of Object.values(store.sessions)){
-  drafts+=keys(s.essayDrafts).length;assessments+=keys(s.essayAssessments).length;
+ const count=store=>{let drafts=0,assessments=0;for(const day of Object.values(store.sessions))for(const s of [day,...(Array.isArray(day.repeatAttempts)?day.repeatAttempts:[])]){
+  drafts+=keys(s?.essayDrafts).length;assessments+=keys(s?.essayAssessments).length;
  }return {days:keys(store.sessions).length,drafts,assessments};};
  function merge(existing,imported,mode){
   const a=safeStore(existing),b=safeStore(imported);

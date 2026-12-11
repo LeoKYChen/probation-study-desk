@@ -38,6 +38,8 @@ assert.equal(SP.readWeeks(s,'criminal'),1); assert.equal(SP.readWeeks(s,'procedu
 const study30={version:1,sessions:{'2026-11-16':{questionId:'a',finished:true},'2026-11-17':{questionId:'b',rating:'review'},'2026-11-18':{questionId:'c',finished:false,rating:''},'2026-11-23':{questionId:'d',finished:true}}};
 const scoreStore={q1:{history:[{d:'2026-11-20',score:70},{d:'2026-11-09',score:50}]},q2:{answer:'x'},q3:{history:'bad'}};
 assert.equal(SP.writesInWeek(study30,scoreStore,D),3,'two daily sessions with progress plus one saved attempt'); assert.equal(SP.writesInWeek(study30,scoreStore,'2026-11-24'),1); assert.equal(SP.writesInWeek(null,null,D),0);
+const adaptive={version:1,sessions:{'2026-12-11':{coreSubject:'刑法',mode:'5',finished:true,rating:'mastered',questionId:'a',repeatAttempts:[{coreSubject:'心理學',mode:'15',finished:true,questionId:'b'},{coreSubject:'刑法',mode:'30',finished:true,questionId:'c',essayDrafts:{c:{fullAnswer:'完整答案'}}},{coreSubject:'刑法',mode:'30',finished:true,questionId:'c',essayDrafts:{c:{fullAnswer:'同日重練'}}}]}}};
+assert.equal(SP.writesInWeek(adaptive,null,'2026-12-11'),1,'short practice and duplicate answers must not count as complete essays');
 const slots=RD.slots(Q); let rs=RD.normalize(null); for(const x of slots.slice(0,7)) rs=RD.record(rs,x.id,'good','2026-11-17',1); rs=RD.record(rs,'mock:m1','good','2026-11-17',1); rs=RD.record(rs,slots[7].id,'good','2026-11-09',1);
 const rw=SP.roundsInWeek(RD,Q,rs,D); assert.equal(rw.done,7); assert.equal(rw.mock,1); assert.equal(rw.target,30); assert.equal(rw.perDay,5); assert.equal(rw.round,1); assert.equal(rw.roundDone,8); assert.equal(SP.roundsInWeek(null,Q,null,D),null);
 const env={state:s,today:D,RD,questions:Q,roundState:rs,study30,scoreStore};

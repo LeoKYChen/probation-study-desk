@@ -40,7 +40,7 @@
     const charts=window.Study30LearningCharts;
     const selectSubject=subject=>{$('v254Subject').value=subject;$('v254Subject').dispatchEvent(new Event('change'));};
     charts.radar($('v254Radar'),data.subjects.map(x=>({label:x.subject,value:x.essayAverage})),{
-      title:'七科申論自評平均',onSelect:selectSubject,selected:chosen});
+      title:'各科申論自評平均',onSelect:selectSubject,selected:chosen});
     const detail=$('v254SubjectDetail');detail.hidden=chosen==='all';
     if(chosen!=='all'){
       const row=data.subjects.find(x=>x.subject===chosen);
@@ -57,7 +57,7 @@
   const charts=window.Study30LearningCharts;
   if(subject==='all'){
    charts.radar($('essayAbilityRadar'),data.perSubject.map(x=>({label:x.subject,value:x.average})),{
-    title:'七科申論自評平均',onSelect:name=>{$('essayAnalyticsSubject').value=name;$('essayAnalyticsSubject').dispatchEvent(new Event('change'));}});
+    title:'各科申論自評平均',onSelect:name=>{$('essayAnalyticsSubject').value=name;$('essayAnalyticsSubject').dispatchEvent(new Event('change'));}});
   }else charts.radar($('essayAbilityRadar'),charts.subjectAxes(subject,rows,today,days),{title:subject+'各項申論自評達成率'});
 
  }

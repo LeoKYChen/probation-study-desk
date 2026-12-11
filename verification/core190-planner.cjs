@@ -12,4 +12,18 @@ assert.equal(C.select(C.model(bank.slice(0,5),{},today,{}),today,hash),null);
 assert.equal(get({'2026-12-12':{questionId:first.q.id,notes:['未來']}}).covered,0);
 let history={};for(let i=0;i<4;i++){const d='2026-12-0'+(i+1),m=C.model(bank,history,d,{}),p=C.select(m,d,hash);history[d]={questionId:p.q.id,notes:['考點']};}
 const id=history['2026-12-01'].questionId;const rev=C.select(get(history,{due:[{id}],all:[{id,rating:'review'}]}),today,hash);assert.equal(rev.kind,'review');assert.equal(rev.q.id,id);
-console.log('core190 planner checks passed');
+// The UI-only tails are excluded; exercise the real analytics models directly.
+const pure={window:{},document:{readyState:'loading',addEventListener:()=>{}},localStorage:{getItem:()=>null}};vm.createContext(pure);
+for(const path of ['professional/essay-rubric-core.js','professional/essay-review.js','professional/essay-analytics.js','professional/backup-import.js','professional/data-health.js']){
+ const src=fs.readFileSync(path,'utf8');vm.runInContext(src,pure,{filename:path});
+}
+const W=pure.window,q=bank.find(x=>x.examType==='觀護人'&&x.subject==='刑事訴訟法與保安處分執行法');
+const scores=Object.fromEntries(W.Study30Rubric.RULES.law.criteria.map(c=>[c.id,4]));
+const entry={subject:q.subject,scores,issues:[],nextStep:'',assessedAt:today+'T08:00:00Z'};
+const day={date:today,mode:'5',phase:0,elapsed:0,remaining:60,notes:[],repeatAttempts:[{date:today,mode:'15',phase:0,elapsed:10,remaining:170,notes:[],questionId:q.id,essayDrafts:{[q.id]:{fullAnswer:'作答'}},essayAssessments:{[q.id]:entry}}]};
+const doc={version:1,sessions:{[today]:day}};
+assert.equal(W.Study30EssayReview.model(doc.sessions,bank,today,q.subject).all.length,1);
+assert.equal(W.Study30EssayAnalytics.collect(doc.sessions,bank,today).length,1);
+assert.equal(W.Study30BackupImport.count(doc).drafts,1);
+assert.equal(W.Study30DataHealth.examine(JSON.stringify(doc)).assessments,1);
+console.log('core190 planner and additive essay analytics checks passed');

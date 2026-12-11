@@ -481,7 +481,7 @@
     if(!session.essayDrafts||typeof session.essayDrafts!=='object'||Array.isArray(session.essayDrafts))session.essayDrafts={};
     session.essayDrafts[id]={template:data.template,outline:data.outline.slice(),fullAnswer:data.fullAnswer,updatedAt:new Date().toISOString()};
     session.updatedAt=new Date().toISOString();
-    persist();renderControls();
+    persist();renderControls();renderCoreProgress();
     return canSave;
   }
   // Rubric records are stored under the same day's study30 session.
@@ -502,7 +502,7 @@
       assessedAt:new Date().toISOString(),draftUpdatedAt:ctx.draft?.updatedAt||null
     };
     session.updatedAt=new Date().toISOString();
-    persist();renderControls();
+    persist();renderControls();renderCoreProgress();
     return canSave;
   }
   function structureCoachContext(){
@@ -518,7 +518,7 @@
     const previous=session.structureCoach,oldTime=session.updatedAt;
     session.structureCoach=Model.normalize(data);session.updatedAt=new Date().toISOString();
     if(!persist()){session.structureCoach=previous;session.updatedAt=oldTime;return false;}
-    renderControls();return true;
+    renderControls();renderCoreProgress();return true;
   }
   function getEssayReviewData(){const today=isoTaipei();return {sessions:structuredClone(store.sessions),bank:BANK,today,todaySubject:recordSubject(today,session?.date===today?session:store.sessions[today]).target};}
  function openEssayReview(id,subject){
