@@ -29,8 +29,8 @@
     {
       "path": "professional/data-health.js",
       "base_sha256": "d6b66b3712dbd6baefaf858819cf69b80a27f477a86fd95d159863664ee89a51",
-      "sha256": "023d54f85afe3d726ba19ede73835b4a507f00b32206c54b40e558c90a9e7c50",
-      "reason": "Remove obsolete claim that restore is not yet available; retain error and capacity warnings."
+      "sha256": "34492d06df9e9cf0d45b0d4f8eb7c07b597326f21465658d9714f26b82b05eda",
+      "reason": "Remove obsolete claim that restore is not yet available; retain error and capacity warnings. [2026-12-11] Core190 additive records and statistics compatibility."
     },
     {
       "path": "professional/essay.js",
@@ -41,8 +41,8 @@
     {
       "path": "professional/index.html",
       "base_sha256": "115a1a32e125e7215c4336f4d079d434588308f7fff7fb69e53f446352dddf4b",
-      "sha256": "c1f395379c3a0216a76ad6473bd376f7b6d3e464bd0183e7198df06068f05fce",
-      "reason": "Slides 2,8–17: remove marked prose, add chart/history hosts, group health under existing import panel. Follow-up slides 24–29 remove marked text, retain actual-record forecast, shorten 10-minute label. Keep four-grid drafts and full answer expanded by default; remove explanation only. [Stage 5] Keep original approved layout and append file://-only navigation/data compatibility script. No storage keys or question text changed.；套用已確認之溫暖圓體與霧藍書房視覺，保留既有操作與資料鍵。 [2026-10-22 AI practice] Add optional answer-direction review selector; keep existing full-answer mode, record keys and source bank intact. [2026-10-22] User-editable AI prompt rules by review mode and subject; shared local-only settings, no changes to answers or question sources. [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Add mobile review choice cards and optional per-question external answer link field; preserve existing internal AI mode select and scoring behavior. Responsive additions are scoped in HTML to keep the frozen original style.css hash and installed WebKit upgrade snapshot intact. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior."
+      "sha256": "0fa25152e8d6220f19178ebc12070467e7f96ffb2964c868066b64e935345586",
+      "reason": "Slides 2,8–17: remove marked prose, add chart/history hosts, group health under existing import panel. Follow-up slides 24–29 remove marked text, retain actual-record forecast, shorten 10-minute label. Keep four-grid drafts and full answer expanded by default; remove explanation only. [Stage 5] Keep original approved layout and append file://-only navigation/data compatibility script. No storage keys or question text changed.；套用已確認之溫暖圓體與霧藍書房視覺，保留既有操作與資料鍵。 [2026-10-22 AI practice] Add optional answer-direction review selector; keep existing full-answer mode, record keys and source bank intact. [2026-10-22] User-editable AI prompt rules by review mode and subject; shared local-only settings, no changes to answers or question sources. [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Add mobile review choice cards and optional per-question external answer link field; preserve existing internal AI mode select and scoring behavior. Responsive additions are scoped in HTML to keep the frozen original style.css hash and installed WebKit upgrade snapshot intact. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-12-11 core190 draft] User-approved adaptive core selection and additive practice records; production pending acceptance. [2026-12-11] Core190 additive records and statistics compatibility."
     },
     {
       "path": "professional/layout-followup.css",
@@ -53,8 +53,8 @@
     {
       "path": "professional/layout-panels.js",
       "base_sha256": null,
-      "sha256": "b1cdccbcf1ab6fb8408b55da5cfde4b880867070d243c88a9328fa47ddbe8536",
-      "reason": "New presentation URL avoids installed Safari reusing old scripts; fold diagnostics, group live health node, render charts from unchanged analytics models.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題一致性] 納入跨科原題並維持原有紀錄鍵。"
+      "sha256": "8c9542523267e2911b0c8eec62e407ff1e98376918802c94a8b598447e0e70cc",
+      "reason": "New presentation URL avoids installed Safari reusing old scripts; fold diagnostics, group live health node, render charts from unchanged analytics models.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題一致性] 納入跨科原題並維持原有紀錄鍵。 [2026-12-11] Core190 additive records and statistics compatibility."
     },
     {
       "path": "professional/layout-review.css",
@@ -71,8 +71,8 @@
     {
       "path": "professional/progress-calendar.js",
       "base_sha256": null,
-      "sha256": "0ba733827b8f7dbc3015641fa717760796a569f5a1dfc9eda1cc67a49bd7a5b6",
-      "reason": "New read-only monthly history; dates never create sessions or rewrite drafts. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR."
+      "sha256": "b447d88832723de81c7aa065cc512b1b1707a24e990e1e861dfdb773d6e45022",
+      "reason": "New read-only monthly history; dates never create sessions or rewrite drafts. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-12-11 core190 draft] User-approved adaptive core selection and additive practice records; production pending acceptance. [2026-12-11] Core190 regression and legacy-record compatibility."
     },
     {
       "path": "professional/question-sources.js",
@@ -89,26 +89,26 @@
     {
       "path": "professional/sw.js",
       "base_sha256": "40e49a0b907e3db282d42743613f7756e205dba51705dfba7e8efac533400e99",
-      "sha256": "52183fd5d6a3e48afb861329071ef9d5afb3fb5db74ed76ca03de981d81f6c75",
-      "reason": "Refresh existing installed-viewer asset cache for changed UI, without altering storage keys. [2026-10-21] Rotate cache version after mobile duration CSS update, so previously installed Safari PWAs fetch a fresh layout on service-worker activation.；套用已確認之溫暖圓體與霧藍書房視覺，保留既有操作與資料鍵。 [2026-10-22] Bump offline cache to refresh AI review mode script for installed apps. [2026-10-22] User-editable AI prompt rules by review mode and subject; shared local-only settings, no changes to answers or question sources. [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Rotate study30 offline cache for new review layout and answer-link behavior. Retained mandatory 553q marker required by legacy police-bank integration test. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-11-11 fix] Keep essay editor on today's question after advancing the daily phase; preserve other-subject drafts and independent history. [2026-11-15 觀護人題優先] 每日30分鐘平日選題改為先出還沒練過的觀護人考古題、不重複；該科觀護人題都練過後回到原本的到期複習與依日期抽題。不更動紀錄鍵與既有紀錄；輪替離線快取名稱讓已安裝版本取得新程式。"
+      "sha256": "b354c7059a8d252b6d415cde8d5d95b1f68c4e6c33747f96cc69f62c9c15ca95",
+      "reason": "Refresh existing installed-viewer asset cache for changed UI, without altering storage keys. [2026-10-21] Rotate cache version after mobile duration CSS update, so previously installed Safari PWAs fetch a fresh layout on service-worker activation.；套用已確認之溫暖圓體與霧藍書房視覺，保留既有操作與資料鍵。 [2026-10-22] Bump offline cache to refresh AI review mode script for installed apps. [2026-10-22] User-editable AI prompt rules by review mode and subject; shared local-only settings, no changes to answers or question sources. [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Rotate study30 offline cache for new review layout and answer-link behavior. Retained mandatory 553q marker required by legacy police-bank integration test. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-11-11 fix] Keep essay editor on today's question after advancing the daily phase; preserve other-subject drafts and independent history. [2026-11-15 觀護人題優先] 每日30分鐘平日選題改為先出還沒練過的觀護人考古題、不重複；該科觀護人題都練過後回到原本的到期複習與依日期抽題。不更動紀錄鍵與既有紀錄；輪替離線快取名稱讓已安裝版本取得新程式。 [2026-12-11 core190 draft] User-approved adaptive core selection and additive practice records; production pending acceptance. [2026-12-11] Core190 regression and legacy-record compatibility. [2026-12-11] Core190 additive records and statistics compatibility."
     },
     {
       "path": "sw.js",
       "base_sha256": "d564d94ae7a5249cd9ca7caa2ee480ddd4a541250e29b61a6f80c88f55ef0323",
-      "sha256": "daa750beaf174176aa6593a1eebafaf58f3e6eef9e53a45cd4cec8e310036ae6",
-      "reason": "Cloudflare Pages canonically redirects /dir/index.html to /dir/ and /x.html to /x; allow only these exact same-origin HTML transformations while preserving atomic snapshots and rejecting other redirects. [2026-10-21] When root service worker controls professional paths, fetch training HTML and CSS online first; keep existing offline snapshots as fallback.；套用溫暖圓體與霧藍書房。 [2026-10-22] Network-first changed AI review pages and scripts to avoid stale mixed-version offline snapshots. [2026-10-22] User-editable AI prompt rules by review mode and subject; shared local-only settings, no changes to answers or question sources. [2026-10-26 週報快取修復] 僅將少年司法週報頁面、JSON與離線 ZIP 週報鏡像加入連線優先讀取清單；離線時維持既有快照作為備援，未更改題庫、作答資料鍵或資料內容。 [2026-10-26 雙版試評] 將考古題目錄入口及雙版試評資產加入連線優先清單，避免已安裝手機版繼續顯示舊頁；離線快照及個人紀錄保持原機制。 [2026-10-27 學習管理] 使用者確認名稱、長期排程及月曆進度編輯；更新導覽與連線優先資產，保留原有學習資料鍵。 [2026-10-27 申論評分參考擴充] 申論評分參考頁擴充至 350 題並改為固定淺色，將其五個路徑加入連線優先清單，避免已安裝手機版顯示舊版；離線快照及個人紀錄保持原機制。 [2026-10-28 失分回想卡] 將申論評分參考新增的回想卡頁面與程式加入連線優先清單；不更動既有紀錄鍵。 新聞分檔需納入離線快照並優先取得最新資料。 [2026-11-07 命題者視角] 將申論評分參考新增的 law-scoring/exam-design.js 加入連線優先清單；不更動既有紀錄鍵與評分資料。 [2026-11-07 命題者視角分檔] 拆解資料改為 law-scoring/exam-design/ 索引加每科一檔、按需載入；連線優先清單同步更換，不更動紀錄鍵。 [2026-11-07 命題者視角少事法] 新增 law-scoring/exam-design/juvenile-law.js 至連線優先清單。 加入觀護人刑法命題者視角拆解檔。 加入觀護人刑事訴訟法與保安處分執行法命題者視角拆解檔。 加入觀護人犯罪學命題者視角拆解檔。 加入觀護人諮商與輔導命題者視角拆解檔。 命題者視角：監獄官刑法與少事法 命題者視角：監獄官犯罪學 命題者視角：監獄官諮商 命題者視角：犯防預防組刑法與刑訴 命題者視角：犯防心理學 命題者視角：犯防犯罪學 命題者視角：犯防諮商 命題者視角：薦任升等刑法 命題者視角：薦任升等心理測驗 薦任升等（矯正）犯罪學命題者視角拆解 薦任升等（矯正）諮商與輔導命題者視角拆解 心測家調少年事件處理法命題者視角拆解 心測家調心理學命題者視角拆解 監所管理員犯罪學概要命題者視角拆解 新增各科重點整理頁 弱點地圖：新增 law-scoring/weakness.js。 弱點地圖樣式與程式更新。 考點回想：新增 law-scoring/topic-recall.js。 考點回想頁面與樣式更新。 通勤模式：新增 law-scoring/commute.html、commute.js、commute.css、theory-cards.js 至連線優先清單，不更動紀錄鍵。 今日題組：新增 law-scoring/rounds.html、rounds.js、rounds.css 至連線優先清單，不更動既有紀錄鍵。 讀書計畫：新增 law-scoring/plan.html、plan.js、plan.css 至連線優先清單，不更動既有紀錄鍵。 核心350：新增 law-scoring/core350.html、core350.js、core350.css 與 core350/ 資料檔至連線優先清單，不更動既有紀錄鍵。"
+      "sha256": "fc12697c2f5d729e0dba877455fee48143ef42c753c22ff94b12168a1006f130",
+      "reason": "Cloudflare Pages canonically redirects /dir/index.html to /dir/ and /x.html to /x; allow only these exact same-origin HTML transformations while preserving atomic snapshots and rejecting other redirects. [2026-10-21] When root service worker controls professional paths, fetch training HTML and CSS online first; keep existing offline snapshots as fallback.；套用溫暖圓體與霧藍書房。 [2026-10-22] Network-first changed AI review pages and scripts to avoid stale mixed-version offline snapshots. [2026-10-22] User-editable AI prompt rules by review mode and subject; shared local-only settings, no changes to answers or question sources. [2026-10-26 週報快取修復] 僅將少年司法週報頁面、JSON與離線 ZIP 週報鏡像加入連線優先讀取清單；離線時維持既有快照作為備援，未更改題庫、作答資料鍵或資料內容。 [2026-10-26 雙版試評] 將考古題目錄入口及雙版試評資產加入連線優先清單，避免已安裝手機版繼續顯示舊頁；離線快照及個人紀錄保持原機制。 [2026-10-27 學習管理] 使用者確認名稱、長期排程及月曆進度編輯；更新導覽與連線優先資產，保留原有學習資料鍵。 [2026-10-27 申論評分參考擴充] 申論評分參考頁擴充至 350 題並改為固定淺色，將其五個路徑加入連線優先清單，避免已安裝手機版顯示舊版；離線快照及個人紀錄保持原機制。 [2026-10-28 失分回想卡] 將申論評分參考新增的回想卡頁面與程式加入連線優先清單；不更動既有紀錄鍵。 新聞分檔需納入離線快照並優先取得最新資料。 [2026-11-07 命題者視角] 將申論評分參考新增的 law-scoring/exam-design.js 加入連線優先清單；不更動既有紀錄鍵與評分資料。 [2026-11-07 命題者視角分檔] 拆解資料改為 law-scoring/exam-design/ 索引加每科一檔、按需載入；連線優先清單同步更換，不更動紀錄鍵。 [2026-11-07 命題者視角少事法] 新增 law-scoring/exam-design/juvenile-law.js 至連線優先清單。 加入觀護人刑法命題者視角拆解檔。 加入觀護人刑事訴訟法與保安處分執行法命題者視角拆解檔。 加入觀護人犯罪學命題者視角拆解檔。 加入觀護人諮商與輔導命題者視角拆解檔。 命題者視角：監獄官刑法與少事法 命題者視角：監獄官犯罪學 命題者視角：監獄官諮商 命題者視角：犯防預防組刑法與刑訴 命題者視角：犯防心理學 命題者視角：犯防犯罪學 命題者視角：犯防諮商 命題者視角：薦任升等刑法 命題者視角：薦任升等心理測驗 薦任升等（矯正）犯罪學命題者視角拆解 薦任升等（矯正）諮商與輔導命題者視角拆解 心測家調少年事件處理法命題者視角拆解 心測家調心理學命題者視角拆解 監所管理員犯罪學概要命題者視角拆解 新增各科重點整理頁 弱點地圖：新增 law-scoring/weakness.js。 弱點地圖樣式與程式更新。 考點回想：新增 law-scoring/topic-recall.js。 考點回想頁面與樣式更新。 通勤模式：新增 law-scoring/commute.html、commute.js、commute.css、theory-cards.js 至連線優先清單，不更動紀錄鍵。 今日題組：新增 law-scoring/rounds.html、rounds.js、rounds.css 至連線優先清單，不更動既有紀錄鍵。 讀書計畫：新增 law-scoring/plan.html、plan.js、plan.css 至連線優先清單，不更動既有紀錄鍵。 核心350：新增 law-scoring/core350.html、core350.js、core350.css 與 core350/ 資料檔至連線優先清單，不更動既有紀錄鍵。 [2026-12-11] Core190 additive records and statistics compatibility."
     },
     {
       "path": "professional/practice-session.js",
       "base_sha256": null,
-      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Persist question-specific safe http(s) answer links in the existing per-day study30 record and JSON backup, without changing storage key. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 QA] Finished coach sessions are read-only; corrections belong to independent repeat attempts. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-11-11 fix] Keep essay editor on today's question after advancing the daily phase; preserve other-subject drafts and independent history. [2026-11-15 觀護人題優先] 每日30分鐘平日選題改為先出還沒練過的觀護人考古題、不重複；該科觀護人題都練過後回到原本的到期複習與依日期抽題。不更動紀錄鍵與既有紀錄；輪替離線快取名稱讓已安裝版本取得新程式。",
-      "sha256": "3e60168696b3b2eab5cb54910559bcc5aa12eb95723e3cb9d2fcf78a68b4a092"
+      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 2026-11-05: Persist question-specific safe http(s) answer links in the existing per-day study30 record and JSON backup, without changing storage key. [2026-11-11 Study30 Phase 1] Add optional structure-coach mode with original storage key, timestamped real activity, and offline/legacy compatibility; changes reviewed in PR. [2026-11-11 QA] Finished coach sessions are read-only; corrections belong to independent repeat attempts. [2026-11-11 coach weekday fix] Allow manual structure training for Monday-Saturday theory/law subjects, retain original records by creating independent mode-switch attempts; revalidate browser mobile/backup behavior. [2026-11-11 fix] Keep essay editor on today's question after advancing the daily phase; preserve other-subject drafts and independent history. [2026-11-15 觀護人題優先] 每日30分鐘平日選題改為先出還沒練過的觀護人考古題、不重複；該科觀護人題都練過後回到原本的到期複習與依日期抽題。不更動紀錄鍵與既有紀錄；輪替離線快取名稱讓已安裝版本取得新程式。 [2026-12-11 core190 draft] User-approved adaptive core selection and additive practice records; production pending acceptance. [2026-12-11] Core190 regression and legacy-record compatibility. [2026-12-11] Core190 additive records and statistics compatibility.",
+      "sha256": "7b5395be69cda402a12e235e33924a7c37e55f6f4d0dc276b65458ccdad96a94"
     },
     {
       "path": "professional/practice-review.js",
       "base_sha256": null,
-      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved. [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。",
-      "sha256": "8394a7ff9f3a4507276012419b016d0b47eeb6d7ce8b44df1da092430696a815"
+      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved. [2026-10-23 553 題整合] 維持 426 題原始 ID 與紀錄鍵，增加警察原題 127 題的選題、跨科複習及離線資源；保留待人工核稿標示。 [2026-12-11 core190 draft] User-approved adaptive core selection and additive practice records; production pending acceptance.",
+      "sha256": "3509e0b8de804b293187432071244fcc462e9dcba5d4105f218f83fa3dbffe33"
     },
     {
       "path": "professional/practice-diagnostics.js",
@@ -119,8 +119,8 @@
     {
       "path": "professional/layout-panels-v2.js",
       "base_sha256": null,
-      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題一致性] 納入跨科原題並維持原有紀錄鍵。",
-      "sha256": "2babc9ef78fde7fcc6ae29cdc1c87b897e2545c8d8ac9734684b599c6a27b5c5"
+      "reason": "Versioned URL for installed-browser cache compatibility: timer switching, explicit subject ratings/review/diagnostics, and English-above-Chinese panel headers. Original main runtime files remain preserved.；2026-10-23 手機標示精簡及完整題庫資訊校正 [2026-10-23 553 題一致性] 納入跨科原題並維持原有紀錄鍵。 [2026-12-11] Core190 additive records and statistics compatibility.",
+      "sha256": "7f902518bea6b8d8130826ebafa5db94c0f82676fed515690d4678448041d85b"
     },
     {
       "path": "professional/practice-context.css",
@@ -143,8 +143,20 @@
     {
       "path": "professional/essay-review.js",
       "base_sha256": "7fe28bd7b2fef4ca1b2a8a8d85d6e911dbdf5440550057871793a960af5066eb",
-      "sha256": "95da30d58d9ce461f27ab146093bca8588e9fd2f1b4bc65c7800ab69a9304386",
-      "reason": "[2026-10-23 553 題一致性] 延續原有申論複習功能，支援警察原題跨科映射。 原始基準雜湊已由凍結來源紀錄恢復，確保舊版與新版檔案核驗一致。"
+      "sha256": "865169b4c1236e951e26aa9bb43de3447e11114f361d582578f7921a4d76cf34",
+      "reason": "[2026-10-23 553 題一致性] 延續原有申論複習功能，支援警察原題跨科映射。 原始基準雜湊已由凍結來源紀錄恢復，確保舊版與新版檔案核驗一致。 [2026-12-11] Core190 additive records and statistics compatibility."
+    },
+    {
+      "path": "professional/backup-import.js",
+      "base_sha256": "d05071d36dd4c09f5bc4367ef98c4f1d4ded9a80fdf105f5c01c446552c820cc",
+      "sha256": "ea8db6b8d4d187b580bdeaaf96f5f55b159f4ee483113f7adbd2dca364d5fa8b",
+      "reason": "[2026-12-11 core190 draft] Preserve new 5/15-minute session modes when restoring backups, keeping original mode values and existing backup schema. Original SHA matches V254 provenance, updated SHA verified by failed CI hash comparison; integrity check remains enforced. [2026-12-11] Core190 additive records and statistics compatibility."
+    },
+    {
+      "path": "professional/essay-analytics.js",
+      "base_sha256": "e563cbf70bf656729271c733defa965aca92bcc235dc2acbc0cdfc538296b03b",
+      "sha256": "2b39c17d55df7f1e65e9093716a5a9e7ebcb1937928869523ef112cba1b3911a",
+      "reason": "[2026-12-11] Core190 same-day record analytics; original provenance retained."
     }
   ]
 }

@@ -10,8 +10,10 @@
   for(const [day,session] of Object.entries(doc.sessions)){
    if(!/^\d{4}-\d\d-\d\d$/.test(day)||!session||typeof session!=='object')continue;
    days++;
-   if(session.essayDrafts&&typeof session.essayDrafts==='object')drafts+=Object.keys(session.essayDrafts).length;
-   if(session.essayAssessments&&typeof session.essayAssessments==='object')assessments+=Object.keys(session.essayAssessments).length;
+   for(const record of [session,...(Array.isArray(session.repeatAttempts)?session.repeatAttempts:[])]){
+    if(record?.essayDrafts&&typeof record.essayDrafts==='object')drafts+=Object.keys(record.essayDrafts).length;
+    if(record?.essayAssessments&&typeof record.essayAssessments==='object')assessments+=Object.keys(record.essayAssessments).length;
+   }
   }
   // UTF-16 code units*2 is a conservative indication, not a browser quota reading.
   const estimatedBytes=raw.length*2;

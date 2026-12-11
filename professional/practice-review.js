@@ -45,11 +45,14 @@
         if(explicit&&subject!==canonical&&!mapped.includes(subject)&&!(canonical==='刑事訴訟法與保安處分執行法'&&['刑事訴訟法','保安處分執行法'].includes(subject)))return;
         day.set(String(id),{date,id:String(id),q,rating,cause:typeof cause==='string'?cause:'',subject,explicit});
       };
-      const q=questions.get(String(item.questionId));
       const values=[];
-      if(q)values.push({id:item.questionId,rating:item.rating,cause:item.errorCause,subject:canonicalSubject(q),explicit:false,time:item.ratingUpdatedAt||''});
-      const practice=item.practiceRatings&&typeof item.practiceRatings==='object'&&!Array.isArray(item.practiceRatings)?Object.values(item.practiceRatings):[];
+      for(const record of [item,...(Array.isArray(item.repeatAttempts)?item.repeatAttempts:[])]){
+      if(!record||typeof record!=='object')continue;
+      const q=questions.get(String(record.questionId));
+      if(q)values.push({id:record.questionId,rating:record.rating,cause:record.errorCause,subject:canonicalSubject(q),explicit:false,time:record.ratingUpdatedAt||record.updatedAt||''});
+      const practice=record.practiceRatings&&typeof record.practiceRatings==='object'&&!Array.isArray(record.practiceRatings)?Object.values(record.practiceRatings):[];
       for(const row of practice)if(row&&typeof row==='object')values.push({id:row.questionId,rating:row.rating,cause:row.errorCause,subject:row.subject,explicit:true,time:row.updatedAt||''});
+      }
       values.sort((a,b)=>String(a.time).localeCompare(String(b.time)));
       for(const row of values)add(row.id,row.rating,row.cause,row.subject,row.explicit);
       result.push(...day.values());

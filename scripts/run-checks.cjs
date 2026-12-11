@@ -9,6 +9,7 @@ const NODE=[
   'verification/offline-stage4-check.cjs',
   'verification/practice-context-checks.cjs',
   'verification/study30-structure-coach.cjs',
+  'verification/core190-planner.cjs',
   'verification/all-subject-pilots.cjs',
   'verification/study-desk-weakness.cjs',
   'verification/law-scoring.cjs',

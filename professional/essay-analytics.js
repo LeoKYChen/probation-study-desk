@@ -2,6 +2,8 @@
 (function(root){
  'use strict';
  const SUBJECTS=['心理學','諮商與輔導','犯罪學','少年事件處理法','刑法','刑事訴訟法','保安處分執行法'];
+ const COMBINED='刑事訴訟法與保安處分執行法';
+ const validSubject=s=>SUBJECTS.includes(s)||s===COMBINED;
  const DAY=86400000;
  const validDay=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(Date.parse(s+'T00:00:00Z')).toISOString().slice(0,10)===s;
  const dayValue=s=>Date.parse(s+'T00:00:00Z')/DAY;
@@ -13,16 +15,18 @@
   const rows=[];
   for(const [day,session] of Object.entries(sessions||{}).sort(([a],[b])=>a.localeCompare(b))){
    if(!validDay(day)||day>today||!session||typeof session!=='object')continue;
-   const entries=session.essayAssessments;
-   if(!entries||typeof entries!=='object'||Array.isArray(entries))continue;
-   for(const [id,entry] of Object.entries(entries)){
+   const entries=new Map();for(const record of [session,...(Array.isArray(session.repeatAttempts)?session.repeatAttempts:[])]){
+    const assessments=record?.essayAssessments;if(!assessments||typeof assessments!=='object'||Array.isArray(assessments))continue;
+    for(const [id,entry] of Object.entries(assessments))if(!entries.has(id)||String(entry?.assessedAt||'')>=String(entries.get(id)?.assessedAt||''))entries.set(id,entry);
+   }
+   for(const [id,entry] of entries){
     if(!entry||typeof entry!=='object')continue;
     const q=questionMap.get(String(id));
-    const subj=typeof entry.subject==='string'&&SUBJECTS.includes(entry.subject)?entry.subject:
-      q&&SUBJECTS.includes(q.subjectGroup)?q.subjectGroup:
-      q&&SUBJECTS.includes(q.subject)?q.subject:
+    const subj=typeof entry.subject==='string'&&validSubject(entry.subject)?entry.subject:
+      q&&validSubject(q.subjectGroup)?q.subjectGroup:
+      q&&validSubject(q.subject)?q.subject:
       String(id).startsWith('manual:')?String(id).slice(String(id).indexOf(':',7)+1):null;
-    if(!SUBJECTS.includes(subj))continue;
+    if(!validSubject(subj))continue;
     const type=rubric.subjectType(subj);
     if(!rubric.validate(type,entry))continue;
     const score=rubric.score(type,entry.scores);
@@ -38,7 +42,7 @@
   const start=days==='all'?null:previous(today,(String(days)==='7'?7:30)-1);
   const selected=rows.filter(r=>(!start||r.day>=start)&&(subject==='all'||r.subject===subject));
   const avg=x=>x.length?Math.round(x.reduce((s,v)=>s+v,0)/x.length):null;
-  const perSubject=SUBJECTS.map(name=>{
+  const perSubject=(selected.some(x=>x.subject===COMBINED)?[...SUBJECTS,COMBINED]:SUBJECTS).map(name=>{
    const items=selected.filter(r=>r.subject===name);
    return {subject:name,count:items.length,average:avg(items.map(x=>x.score)),activeDays:new Set(items.map(x=>x.day)).size};
   });

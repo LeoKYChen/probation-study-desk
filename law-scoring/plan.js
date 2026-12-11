@@ -91,12 +91,21 @@ function setCheckpoint(st, i, date) {
 function readWeeks(st, id) { return Object.values(st.weeks).filter(w => w.read[id]).length; }
 
 /* ---------- 從既有紀錄讀數字（只讀） ---------- */
-// 某一週（週一到週日）完整寫題的次數：每日30分鐘有自評或按過完成的日期，加上申論評分參考存過的作答歷程。
+// 新版完整寫題只計一般30分鐘完成且有完整答案草稿的紀錄；舊日期仍沿用原代理指標，另加申論評分參考作答歷程。
 function writesInWeek(study30, scoreStore, day) {
   const a = monday(day), b = addDays(a, 6), inWeek = d => typeof d === 'string' && d >= a && d <= b;
   let n = 0;
   const sessions = isObj(study30) && isObj(study30.sessions) ? study30.sessions : {};
-  for (const [d, s] of Object.entries(sessions)) if (inWeek(d) && isObj(s) && (s.finished === true || !!s.rating)) n++;
+  for (const [d, s] of Object.entries(sessions)) {
+    if(!inWeek(d)||!isObj(s))continue;
+    const seen=new Set();
+    if(!s.coreSubject&&(s.finished===true||!!s.rating)){n++;if(s.questionId)seen.add(s.questionId);}
+    for(const a of [s,...(Array.isArray(s.repeatAttempts)?s.repeatAttempts:[])]){
+      if(!isObj(a)||!a.coreSubject||String(a.mode)!=='30'||a.practiceMode==='structure'||a.finished!==true||!a.questionId||seen.has(a.questionId))continue;
+      if(!String(a.essayDrafts?.[a.questionId]?.fullAnswer||'').trim())continue;
+      seen.add(a.questionId);n++;
+    }
+  }
   if (isObj(scoreStore)) for (const s of Object.values(scoreStore)) if (isObj(s) && Array.isArray(s.history)) n += s.history.filter(h => isObj(h) && inWeek(h.d)).length;
   return n;
 }

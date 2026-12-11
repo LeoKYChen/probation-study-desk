@@ -7,7 +7,7 @@
   const names=['題目已知的重要事實','用一句話寫出核心法律問題','回答前需要確認的必要前提'];
   const checks=['我有回答題目核心問題','標題主從與先後順序清楚','規範與具體事實有連結','重要段落有可辨識的結論','沒有不必要的重複或離題'];
   const roles=[['premise','必要前提'],['issue','主要爭點'],['supplement','補充論點'],['conclusion','結論']];
-  const lawSubjects=new Set(['少年事件處理法','刑法','刑事訴訟法','保安處分執行法']);
+  const lawSubjects=new Set(['少年事件處理法','刑法','刑事訴訟法','保安處分執行法','刑事訴訟法與保安處分執行法']);
   const isLaw=ctx=>lawSubjects.has(ctx.subject);
   const topicGuide=[
     '先整理題目中的現象或案例、核心學理問題，以及理解所需的概念。',

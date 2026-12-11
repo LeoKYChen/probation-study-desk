@@ -26,9 +26,15 @@
     const history=new Map(); let incomplete=0;
     for(const [day,session] of Object.entries(sessions||{}).sort(([a],[b])=>a.localeCompare(b))){
       if(!localDay(day)||index(day)>index(today)||!session||typeof session!=='object')continue;
-      for(const [id,entry] of Object.entries(session.essayAssessments||{})){
+      // The latest assessment for a question on a calendar day counts once.
+      const entries=new Map();for(const record of [session,...(Array.isArray(session.repeatAttempts)?session.repeatAttempts:[])]){
+        for(const [id,entry] of Object.entries(record?.essayAssessments||{})){
+          const prev=entries.get(id);if(!prev||String(entry?.assessedAt||'')>=String(prev.entry?.assessedAt||''))entries.set(id,{entry,record});
+        }
+      }
+      for(const [id,{entry,record}] of entries){
         if(!entry||typeof entry!=='object'||!entry.scores||!rubric)continue;
-        const subject=inferSubject(id,entry,session,questions);
+        const subject=inferSubject(id,entry,record,questions);
         const type=typeOf(subject);
         if(!rubric.validate(type,entry)){incomplete++;continue;}
         const score=rubric.score(type,entry.scores);
@@ -40,7 +46,7 @@
         const mappedSubjects=Array.isArray(q?.mappedSubjects)?q.mappedSubjects:[];
         // Keep official subject in the record but navigate to an actual practice subject.
         const practiceSubject=['心理學','諮商與輔導','犯罪學','少年事件處理法','刑法','刑事訴訟法','保安處分執行法'].includes(subject)?subject:
-          (mappedSubjects.includes(todaySubject)?todaySubject:mappedSubjects[0]||'');
+          (subject==='刑事訴訟法與保安處分執行法'?'刑事訴訟法':mappedSubjects.includes(todaySubject)?todaySubject:mappedSubjects[0]||'');
         const label=String(entry.questionHeading||q?.title||`自主練習｜${subject||'科目待辨識'}`).slice(0,120);
         history.set(id,{id,subject,practiceSubject,mappedSubjects,topic:label,score,rating,interval,date:day,due:addDays(day,interval),
           issues:entry.issues.slice(),nextStep:String(entry.nextStep||''),attempts:(prev?.attempts||0)+1,
