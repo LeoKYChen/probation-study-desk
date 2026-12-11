@@ -3,7 +3,7 @@
  'use strict';
  const $=id=>document.getElementById(id),make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  let month='',selected='',lastToday='',lastCurrentMonth='';
- const hasProgress=session=>window.Study30App.hasSessionProgress(session);
+ const hasProgress=session=>window.Study30App.hasSessionProgress(session)||window.Study30App.repeatAttempts(session).some(a=>window.Study30App.hasSessionProgress(a));
  const validDate=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value+'T00:00:00Z'))&&new Date(value+'T00:00:00Z').toISOString().slice(0,10)===value;
  function daysInMonth(value){
   const [y,m]=value.split('-').map(Number),length=new Date(Date.UTC(y,m,0)).getUTCDate();
@@ -86,9 +86,9 @@
   const days=daysInMonth(month),offset=(new Date(days[0]+'T00:00:00Z').getUTCDay()+6)%7;
   for(let i=0;i<offset;i++){const spacer=make('span');spacer.setAttribute('aria-hidden','true');host.append(spacer);}
   for(const date of days){
-   const s=sessions[date],button=make('button',undefined,'month-day'+(date===today?' today':'')+(s?.finished?' finished':''));
+   const s=sessions[date],completed=!!s?.finished||window.Study30App.repeatAttempts(s).some(a=>a.finished),button=make('button',undefined,'month-day'+(date===today?' today':'')+(completed?' finished':''));
    button.type='button';button.dataset.date=date;button.disabled=date>today;
-   const state=date>today?'尚未到來':hasProgress(s)?(s.finished?'已完成':'有紀錄'):'無紀錄';
+   const state=date>today?'尚未到來':hasProgress(s)?(completed?'已完成':'有紀錄'):'無紀錄';
    button.setAttribute('aria-label',date+' '+state);button.setAttribute('aria-pressed',String(selected===date));
    button.append(make('strong',String(Number(date.slice(-2)))),make('small',state));
    button.addEventListener('click',()=>{

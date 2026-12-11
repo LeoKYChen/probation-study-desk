@@ -9,6 +9,7 @@
   const BANK = Array.isArray(window.Study30QuestionSources?.all) ? window.Study30QuestionSources.all : [];
   const Review = window.Study30Review;
   const Core = window.Study30Core190;
+  const usesCore=iso=>iso>='2026-12-11'; // Preserve pre-rollout weekday records and history.
   const two = n => String(n).padStart(2,'0');
   const isoTaipei = (date = new Date()) => {
     const p = new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
@@ -73,31 +74,32 @@
   function coreModel(iso){return Core?.model(BANK,store.sessions,iso,Review?.model(store.sessions,BANK,iso),examDate(),x=>window.Study30StructureCoachModel?.hasActivity(x)===true);}
   function examDate(){try{const v=JSON.parse(localStorage.getItem('psd-home-exam-countdown-v1')||'null');const candidate=typeof v==='string'?v:v?.date||v?.examDate;if(/^\d{4}-\d{2}-\d{2}$/.test(candidate||'')&&Number.isFinite(Date.parse(candidate+'T00:00:00Z')))return candidate;}catch{}return '2027-08-14';}
   function newSession(iso,mode='30',original=null){
-    const chosen=!original&&Core?Core.select(coreModel(iso),iso,hash):null;
-    const metadata=original?.coreSubject?{coreSubject:original.coreSubject,coreReason:original.coreReason,selectionKind:original.selectionKind}:original?{}:Core?{coreSubject:chosen?.subject||'核心題庫尚無可選題目',coreReason:chosen?.reason||'須完整載入190題核心題庫；不改抽相關類科。',selectionKind:chosen?.kind||'unavailable'}:{};
-    const questionId=original?original.questionId:Core?chosen?.q.id:chooseQuestion(iso)?.id;
+    const adaptive=usesCore(iso),chosen=!original&&adaptive&&Core?Core.select(coreModel(iso),iso,hash):null;
+    const metadata=original?.coreSubject?{coreSubject:original.coreSubject,coreReason:original.coreReason,selectionKind:original.selectionKind}:original?{}:adaptive?{coreSubject:chosen?.subject||'核心題庫尚無可選題目',coreReason:chosen?.reason||'須完整載入190題核心題庫；不改抽相關類科。',selectionKind:chosen?.kind||'unavailable'}:{};
+    const questionId=original?original.questionId:adaptive?chosen?.q.id:chooseQuestion(iso)?.id;
     const commonQuestionId=original?original.commonQuestionId:pick(commonPool(),iso+':common')?.id;
     // Existing date records without practiceMode stay in the original workflow.
     const practiceMode=original?(original.practiceMode==='structure'&&String(mode)==='30'?'structure':'normal'):
-      (!Core&&iso>='2026-11-11'&&String(mode)==='30'&&[5,6].includes(subjectFor(iso).day)&&isLawDate(iso)?'structure':'normal');
+      (!adaptive&&iso>='2026-11-11'&&String(mode)==='30'&&[5,6].includes(subjectFor(iso).day)&&isLawDate(iso)?'structure':'normal');
     return {date:iso,mode,practiceMode,...metadata,questionId:questionId||null,commonQuestionId:commonQuestionId||null,
       phase:0,remaining:durations(iso,mode,practiceMode,metadata)[0]*60,elapsed:0,notes:[],rating:null,finished:false,
       createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
   }
   function loadToday(){const today=isoTaipei();session=store.sessions[today];
     if(!session){session=newSession(today);store.sessions[today]=session;persist();}
-    else if(Core&&!hasSessionProgress(session)&&Object.keys(session).every(k=>['date','mode','practiceMode','questionId','commonQuestionId','phase','remaining','elapsed','notes','rating','finished','createdAt','updatedAt','coreSubject','coreReason','selectionKind'].includes(k))&&(!session.coreSubject||session.selectionKind==='unavailable')){const next=newSession(today,session.mode);if(next.questionId){store.sessions[today]=session=next;persist();}}
+    else if(usesCore(today)&&Core&&!hasSessionProgress(session)&&Object.keys(session).every(k=>['date','mode','practiceMode','questionId','commonQuestionId','phase','remaining','elapsed','notes','rating','finished','createdAt','updatedAt','coreSubject','coreReason','selectionKind'].includes(k))&&(!session.coreSubject||session.selectionKind==='unavailable')){const next=newSession(today,session.mode);if(next.questionId){store.sessions[today]=session=next;persist();}}
     const active=repeatAttempts(session).filter(a=>a.additionalCore).at(-1);if(active){session=active;practicingRepeat=true;}else practicingRepeat=false;
     selectedPracticeDate=null;return today;}
   function selectWeekPractice(iso){
     const today=isoTaipei(),start=dayIndex(today)-((dayNumber(today)+6)%7),index=dayIndex(iso);
     if(!/^\d{4}-\d{2}-\d{2}$/.test(iso)||!Number.isFinite(index)||index<start||index>dayIndex(today)){say('只能補練本週已過日期。');return;}
     pause();
+    if(iso===today){loadToday();render();$('todayHeading').scrollIntoView({block:'start',behavior:'smooth'});return;}
     if(!store.sessions[iso]){
       const created=newSession(iso),subject=subjectFor(iso);
       // Use a date-seeded past-paper question rather than future rating data.
       const target=subject.sunday?'心理學':subject.target;
-      const fallback=Core?null:(subject.sunday?null:freshProbation(target,iso))||pick(pool(target),iso+':'+(subject.sunday?'sunday':target));
+      const fallback=usesCore(iso)?null:(subject.sunday?null:freshProbation(target,iso))||pick(pool(target),iso+':'+(subject.sunday?'sunday':target));
       created.questionId=fallback?.id||created.questionId;
       store.sessions[iso]=created;persist();
     }
@@ -145,7 +147,7 @@
   }
   function openStoredAttempt(iso,index){const record=repeatAttempts(store.sessions[iso])[index];if(record){pause();showPractice(record,true);}}
   function nextCoreQuestion(){
-    if(!Core||session.date!==isoTaipei()||(!session.finished&&!session.rating)||!hasProgress()||!canSave)return;
+    if(!Core||!usesCore(session.date)||session.date!==isoTaipei()||(!session.finished&&!session.rating)||!hasProgress()||!canSave)return;
     pause();const original=store.sessions[session.date];const pending=repeatAttempts(original).filter(a=>a.additionalCore&&!a.finished&&!a.rating).at(-1);
     if(pending&&pending!==session){showPractice(pending,true);return;}
     const next=newSession(session.date,session.mode);if(!next.questionId){say('目前沒有可安排的新核心題；原有紀錄不變。');return;}
@@ -222,7 +224,7 @@
   }
   const hasProgress=()=>hasSessionProgress(session);
   const currentTotal=()=>sessionDurations(session).length;
-  function updateAnswer(){session.notes[session.phase]=$('answer').value;session.updatedAt=new Date().toISOString();persist();$('answerStatus').textContent='已保存於目前瀏覽器';renderControls();}
+  function updateAnswer(){session.notes[session.phase]=$('answer').value;session.updatedAt=new Date().toISOString();persist();$('answerStatus').textContent='已保存於目前瀏覽器';renderControls();renderCoreProgress();}
   function setPracticeMode(value){
     if(!['normal','structure'].includes(value)||(session.practiceMode||'normal')===value)return;
     if(value==='structure'&&!structureEligible(session.date,session)){
@@ -257,12 +259,12 @@
   function setMode(mode){
     if(!['30','15','10','5'].includes(mode)||session.mode===mode)return;
     if(mode!=='30'&&structureActive(session)&&hasProgress()){
-      say('結構教練為30分鐘模式。已有練習紀錄時請勿改用10分鐘，避免階段混用；可從月曆重練。');return;
+      say('結構教練為30分鐘模式。已有練習紀錄時請勿改用短時模式，避免階段混用；可從月曆重練。');return;
     }
-    if(mode!=='30'&&session.practiceMode==='structure')session.practiceMode='normal';
     pause();
     const spent=Number.isFinite(session.phaseTimeUsed)?session.phaseTimeUsed:
       Math.max(0,sessionDurations(session)[session.phase]*60-session.remaining);
+    if(mode!=='30'&&session.practiceMode==='structure')session.practiceMode='normal';
     session.mode=mode;session.phaseTimeUsed=spent;
     session.remaining=session.finished?0:Math.max(0,durations(session.date,mode,session.practiceMode,session)[session.phase]*60-spent);
     session.updatedAt=new Date().toISOString();persist();render();
@@ -341,12 +343,12 @@
       session.mode==='10'?'選擇結構教練會改為30分鐘，原本10分鐘快速版仍保留。':
       '核心題目可切換申論結構教練；法律科練規範涵攝，學理科練理論、機制及案例。';
   }
-  function renderControls(){const phaseTitlesNow=phaseTitles(session.date,session.mode,session.practiceMode,session);$('sessionStatus').textContent=session.finished?'已標記完成':running?'計時中':session.elapsed>0||session.phase>0?'已暫停':'尚未開始';$('phaseLabel').textContent=phaseTitlesNow[session.phase]||'今日完成';$('timer').textContent=`${two(Math.floor(session.remaining/60))}:${two(session.remaining%60)}`;$('toggleTimer').textContent=running?'暫停計時':'開始／繼續';$('toggleTimer').disabled=!!session.finished||!!session.coreSubject&&!session.questionId;$('nextPhase').textContent=session.phase===currentTotal()-1?'標記今日完成':'完成此步驟';$('nextPhase').disabled=!!session.finished||!!session.coreSubject&&!session.questionId;for(const mode of ['30','15','10','5']){if(!$('mode'+mode))continue;$('mode'+mode).setAttribute('aria-pressed',String(session.mode===mode));$('mode'+mode).disabled=false;}renderPracticeMode();if($('nextCoreQuestion')){$('nextCoreQuestion').hidden=!Core||session.date!==isoTaipei();$('nextCoreQuestion').disabled=!canSave||(!session.finished&&!session.rating)||!hasProgress()||!session.questionId;}}
-  function renderCoreProgress(){const host=$('core190Progress');if(!host||!Core)return;const m=coreModel(isoTaipei());host.replaceChildren();const add=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;host.append(el);return el;};add('strong',`核心題庫已接觸 ${m.covered}/190 題｜自評能自行說明 ${m.mastered} 題`);if(m.total!==190){add('p','核心題庫未完整載入，暫停自動配題。');return;}add('p',`尚未接觸 ${190-m.covered} 題；距參考考試日 ${m.exam} 約 ${m.weeks} 週，平均每週新題 ${((190-m.covered)/m.weeks).toFixed(1)} 題。`);for(const row of m.stats){const p=add('p',`${row.subject} ${row.seen}/${row.total}｜自評能自行說明 ${row.mastered}｜到期 ${row.overdue}`);p.className='tiny';}add('p','接觸率按題號去重；自評不是獨立申論能力證明。休息日不新增欠題。');}
+  function renderControls(){const phaseTitlesNow=phaseTitles(session.date,session.mode,session.practiceMode,session);$('sessionStatus').textContent=session.finished?'已標記完成':running?'計時中':session.elapsed>0||session.phase>0?'已暫停':'尚未開始';$('phaseLabel').textContent=phaseTitlesNow[session.phase]||'今日完成';$('timer').textContent=`${two(Math.floor(session.remaining/60))}:${two(session.remaining%60)}`;$('toggleTimer').textContent=running?'暫停計時':'開始／繼續';$('toggleTimer').disabled=!!session.finished||!!session.coreSubject&&!session.questionId;$('nextPhase').textContent=session.phase===currentTotal()-1?'標記今日完成':'完成此步驟';$('nextPhase').disabled=!!session.finished||!!session.coreSubject&&!session.questionId;for(const mode of ['30','15','10','5']){if(!$('mode'+mode))continue;$('mode'+mode).setAttribute('aria-pressed',String(session.mode===mode));$('mode'+mode).disabled=false;}renderPracticeMode();if($('nextCoreQuestion')){$('nextCoreQuestion').hidden=!Core||!usesCore(session.date)||session.date!==isoTaipei();$('nextCoreQuestion').disabled=!canSave||(!session.finished&&!session.rating)||!hasProgress()||!session.questionId;}}
+  function renderCoreProgress(){const host=$('core190Progress');if(!host)return;if(!Core){host.textContent='核心選題程式尚未載入，請連線更新；不自動抽取其他類科。';return;}const m=coreModel(isoTaipei());host.replaceChildren();const add=(tag,t)=>{const el=document.createElement(tag);el.textContent=t;host.append(el);return el;};add('strong',`核心題庫已接觸 ${m.covered}/190 題｜自評能自行說明 ${m.mastered} 題`);if(m.total!==190){add('p','核心題庫未完整載入，暫停自動配題。');return;}add('p',`尚未接觸 ${190-m.covered} 題；距參考考試日 ${m.exam} 約 ${m.weeks} 週，平均每週新題 ${((190-m.covered)/m.weeks).toFixed(1)} 題。`);for(const row of m.stats){const p=add('p',`${row.subject} ${row.seen}/${row.total}｜自評能自行說明 ${row.mastered}｜到期 ${row.overdue}`);p.className='tiny';}add('p','接觸率按題號去重；自評不是獨立申論能力證明。休息日不新增欠題。');}
   function renderStats(){const today=isoTaipei(),w=weekNumber(today);let done=0,elapsed=0;const byId=new Map();for(const [day,s] of Object.entries(store.sessions)){if(weekNumber(day)===w&&(s.finished||repeatAttempts(s).some(a=>a.finished)))done+=1;elapsed+=Number(s.elapsed||0)+repeatAttempts(s).reduce((n,a)=>n+Number(a.elapsed||0),0);if(s.questionId&&s.rating){const current=byId.get(s.questionId);if(!current||day>current.date)byId.set(s.questionId,{date:day,rating:s.rating});}}
     $('weeklyCount').textContent=`${done} / 7`;$('minuteCount').textContent=`${Math.floor(elapsed/60)} 分`;$('reviewCount').textContent=`${Review?Review.model(store.sessions,BANK,today).due.length:[...byId.values()].filter(x=>x.rating==='review').length} 題`;
     renderCoreProgress();
-    const weekStart=dayIndex(today)-((dayNumber(today)+6)%7);$('historyContent').replaceChildren();for(let i=0;i<7;i++){const d=new Date((weekStart+i)*86400000).toISOString().slice(0,10),s=store.sessions[d],cell=document.createElement('button');cell.type='button';cell.className='day-cell'+(d===today?' today':'')+(s?.finished?' finished':'')+(session?.date===d?' selected':'');cell.disabled=d>today;cell.setAttribute('aria-pressed',String(session?.date===d));cell.setAttribute('aria-label',d+' '+(s?.finished?'已完成':d>today?'尚未到來':'可進入練習'));cell.addEventListener('click',()=>selectWeekPractice(d));const strong=document.createElement('strong');strong.textContent='週'+'一二三四五六日'[i];const rest=document.createElement('span');rest.textContent=s?.finished?'完成':s?.elapsed?`${Math.floor(s.elapsed/60)}分`:'—';cell.append(strong,rest);$('historyContent').append(cell);} $('returnToday').hidden=session?.date===today&&!practicingRepeat; $('weekPracticeHint').textContent=session?.date===today?'點選本週已過日期，可補做或接續該日練習；未到日期不可提前作答。':'目前補練 '+session.date+'：進度、草稿及自評均按當天保存。';
+    const weekStart=dayIndex(today)-((dayNumber(today)+6)%7);$('historyContent').replaceChildren();for(let i=0;i<7;i++){const d=new Date((weekStart+i)*86400000).toISOString().slice(0,10),s=store.sessions[d],attempts=repeatAttempts(s),completed=!!s?.finished||attempts.some(a=>a.finished),seconds=Number(s?.elapsed||0)+attempts.reduce((n,a)=>n+Number(a.elapsed||0),0),cell=document.createElement('button');cell.type='button';cell.className='day-cell'+(d===today?' today':'')+(completed?' finished':'')+(session?.date===d?' selected':'');cell.disabled=d>today;cell.setAttribute('aria-pressed',String(session?.date===d));cell.setAttribute('aria-label',d+' '+(completed?'已完成':d>today?'尚未到來':'可進入練習'));cell.addEventListener('click',()=>selectWeekPractice(d));const strong=document.createElement('strong');strong.textContent='週'+'一二三四五六日'[i];const rest=document.createElement('span');rest.textContent=completed?'完成':seconds?`${Math.floor(seconds/60)}分`:'—';cell.append(strong,rest);$('historyContent').append(cell);} $('returnToday').hidden=session?.date===today&&(!practicingRepeat||session.additionalCore); $('weekPracticeHint').textContent=session?.date===today?'點選本週已過日期，可補做或接續該日練習；未到日期不可提前作答。':'目前補練 '+session.date+'：進度、草稿及自評均按當天保存。';
   }
   function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}const sub=recordSubject(session.date,session);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${session.additionalCore?'｜追加練習':practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=session.coreSubject?(session.coreReason||'觀護人核心題庫｜動態選題'):sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
     $('phases').replaceChildren();const lengths=sessionDurations(session),names=phaseTitles(session.date,session.mode,session.practiceMode,session);for(let i=0;i<names.length;i++){const li=document.createElement('li');li.className=i<session.phase?'done':i===session.phase?'active':'';li.setAttribute('aria-current',i===session.phase?'step':'false');const label=document.createElement('strong');label.textContent=names[i];const minutes=document.createElement('span');minutes.textContent=`${lengths[i]}分鐘`;li.append(label,minutes);$('phases').append(li);}
@@ -521,7 +523,7 @@
   function getEssayReviewData(){const today=isoTaipei();return {sessions:structuredClone(store.sessions),bank:BANK,today,todaySubject:recordSubject(today,session?.date===today?session:store.sessions[today]).target};}
  function openEssayReview(id,subject){
    if(!ESSAY_SUBJECTS.includes(subject)||typeof id!=='string'||id.length>300)return false;
-   const valid=Object.values(store.sessions).some(s=>s?.essayAssessments&&Object.prototype.hasOwnProperty.call(s.essayAssessments,id));
+   const valid=Object.values(store.sessions).some(s=>[s,...repeatAttempts(s)].some(a=>a?.essayAssessments&&Object.prototype.hasOwnProperty.call(a.essayAssessments,id)));
    if(!valid)return false;
    const q=BANK.find(q=>q.id===id);
    if(q&&!candidateSubject(q,subject))return false;
@@ -545,7 +547,7 @@
 function readAiReview(id) {
   if(!session||typeof id!=='string'||!id)return '';
   if(Object.prototype.hasOwnProperty.call(session.aiReviewTexts||{},id))return String(session.aiReviewTexts[id]||'');
-  for(const [,rec] of Object.entries(store.sessions).sort((a,b)=>b[0].localeCompare(a[0])))
+  for(const [,day] of Object.entries(store.sessions).sort((a,b)=>b[0].localeCompare(a[0])))for(const rec of [...repeatAttempts(day).reverse(),day])
     if(rec?.aiReviewTexts&&Object.prototype.hasOwnProperty.call(rec.aiReviewTexts,id))return String(rec.aiReviewTexts[id]||'');
   return '';
 }
@@ -571,7 +573,7 @@ function saveAnswerLink(id,raw){
 }
 function readAnswerLink(id){
   if(!session||typeof id!=='string'||!id)return '';
-  const records=[session,...Object.values(store.sessions||{}).sort((a,b)=>String(b?.date||'').localeCompare(String(a?.date||'')))];
+  const records=[session,...Object.values(store.sessions||{}).sort((a,b)=>String(b?.date||'').localeCompare(String(a?.date||''))).flatMap(day=>[...repeatAttempts(day).reverse(),day])];
   for(const rec of records){
     if(rec?.answerLinks&&Object.prototype.hasOwnProperty.call(rec.answerLinks,id)){
       const value=rec.answerLinks[id];

@@ -10,7 +10,7 @@
     },
     {
       "name": "backup-import.js",
-      "path": "professional/backup-import.js",
+      "path": "verification/fixtures/cloudflare-before-sync/backup-import.js",
       "sha256": "d05071d36dd4c09f5bc4367ef98c4f1d4ded9a80fdf105f5c01c446552c820cc"
     },
     {

@@ -227,6 +227,32 @@ async function exercise(engine,base){
     assert.equal(wednesday.repeatAttempts[0].structureCoach.facts,'團體接觸與少年行為的案例');
     assert.equal(wednesday.repeatAttempts[1].practiceMode,'normal');
     assert.equal(wednesday.notes[0],'犯罪學的一般模式原稿，不應因切換而消失');
+    // Exercise the adaptive mode on an independent post-rollout date.
+    const fresh=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Taipei',locale:'zh-TW',serviceWorkers:'block'});
+    try{
+      const p=await fresh.newPage(),freshErrors=[];p.on('pageerror',e=>freshErrors.push(String(e)));
+      await p.clock.install({time:new Date('2026-12-11T08:00:00+08:00')});
+      await p.goto(base+'professional/');await p.waitForFunction(()=>window.Study30App&&window.Study30Core190);
+      const readNew=()=>p.evaluate(()=>{const a=Study30App.getEssayReviewData();return a.sessions[a.today];});
+      const first=await readNew();assert.equal(first.selectionKind,'new');assert(first.coreSubject);
+      assert.match(await p.locator('#core190Progress').innerText(),/0\/190/);
+      assert.equal(await p.evaluate(()=>Study30Core190.core(Study30App.getEssayReviewData().bank).some(q=>q.id===Study30App.currentDailyQuestion().id)),true);
+      await p.locator('#mode5').click();assert.equal((await readNew()).remaining,60);
+      await p.locator('.daily-quick-notes summary').click();await p.locator('#answer').fill('第一題考點');
+      await p.locator('[data-rating=partial]').click();assert.match(await p.locator('#core190Progress').innerText(),/1\/190/);
+      await p.locator('#nextCoreQuestion').click();
+      let day=await readNew();assert.equal(day.questionId,first.questionId);assert.equal(day.notes[0],'第一題考點');assert.equal(day.repeatAttempts.length,1);assert.notEqual(day.repeatAttempts[0].questionId,first.questionId);
+      const second=day.repeatAttempts[0].questionId;
+      await p.locator('#mode15').click();assert.equal((await readNew()).repeatAttempts[0].mode,'15');
+      await p.locator('[data-rating=review]').click();
+      assert.match(await p.locator('#core190Progress').innerText(),/2\/190/);
+      assert.equal(await p.evaluate(id=>{const a=Study30App.getEssayReviewData();return Study30Review.model(a.sessions,a.bank,a.today).all.some(x=>x.id===id&&x.rating==='review');},second),true);
+      await p.reload();await p.waitForFunction(()=>window.Study30App);
+      assert.equal(await p.evaluate(()=>Study30App.currentDailyQuestion().id),second);
+      assert.equal(await p.evaluate(()=>{const {sessions,today}=Study30App.getEssayReviewData();const decoded=Study30BackupImport.parse(JSON.stringify({version:1,sessions}));return decoded.sessions[today].mode==='5'&&decoded.sessions[today].repeatAttempts[0].mode==='15';}),true);
+      for(const width of [320,390]){await p.setViewportSize({width,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false,'adaptive mobile overflow '+width);}
+      assert.deepEqual(freshErrors,[]);
+    }finally{await fresh.close();}
     assert.deepEqual(errors,[],'no page errors');
     console.log('PASS '+engine.name()+' '+base+' coach, backup, calendar, repeat, and Wednesday subject unlock');
     await ctx.close();
