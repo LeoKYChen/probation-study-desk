@@ -16,12 +16,34 @@
       <p class="small muted" id="pl-exam-note"></p>
     </section>
 
+    <div class="pl-tabs" role="tablist" aria-label="讀書計畫分頁">
+      <button type="button" role="tab" id="pl-tab-today" aria-controls="pl-panel-today" aria-selected="true">今天</button>
+      <button type="button" role="tab" id="pl-tab-progress" aria-controls="pl-panel-progress" aria-selected="false" tabindex="-1">進度</button>
+      <button type="button" role="tab" id="pl-tab-plan" aria-controls="pl-panel-plan" aria-selected="false" tabindex="-1">計畫</button>
+    </div>
+
+    <div role="tabpanel" id="pl-panel-today" class="pl-panel" aria-labelledby="pl-tab-today" tabindex="0">
     <section class="sheet pl-sheet" aria-labelledby="pl-week-h">
       <h2 id="pl-week-h">本週清單</h2>
       <p class="small muted">今日題組、模擬題與完整寫題的數字自動從紀錄帶入；心理學與講義重讀請自己記。</p>
       <ul class="pl-list" id="pl-week"></ul>
       <p class="status" id="pl-status" role="status" aria-live="polite"></p>
     </section>
+    </div>
+
+    <div role="tabpanel" id="pl-panel-progress" class="pl-panel" aria-labelledby="pl-tab-progress" tabindex="0" hidden>
+      <section class="sheet pl-sheet" aria-labelledby="pl-ov-h">
+        <h2 id="pl-ov-h">總覽</h2>
+        <div id="pl-overview"></div>
+      </section>
+      <section class="sheet pl-sheet" aria-labelledby="pl-sub-h">
+        <h2 id="pl-sub-h">各科進度</h2>
+        <div id="pl-subjects"></div>
+        <p class="status" id="pl-pg-status" role="status" aria-live="polite"></p>
+      </section>
+    </div>
+
+    <div role="tabpanel" id="pl-panel-plan" class="pl-panel" aria-labelledby="pl-tab-plan" tabindex="0" hidden>
 
     <section class="sheet pl-sheet" aria-labelledby="pl-cp-h">
       <h2 id="pl-cp-h">檢核點</h2>
@@ -47,6 +69,7 @@
         </ul>
       </div>
     </details>
+    </div>
     <nav class="cm-links" aria-label="其他頁面"><a href="rounds.html">今日題組</a><a href="core350.html">核心350</a><a href="./">申論評分參考</a><a href="commute.html">通勤模式</a><a href="../professional/">每日30分鐘</a></nav>
   </div>
 </div>

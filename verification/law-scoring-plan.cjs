@@ -76,6 +76,26 @@ assert.equal(SP.checkpoints(Object.assign({},env,{state:six}))[1].status,'done')
   const ok=SP.checkpoints(Object.assign({},env,{roundState:RD.setPerDay(RD.normalize(null),[8,10,15,20,30]),today:'2026-11-23',exam:'2027-08-14'})); assert.equal(ok[0].items[1].ok,true);
   assert.equal(SP.roundsInWeek(RD,Q,RD.setPerDay(RD.normalize(null),[3,10,15,20,30]),'2026-11-23').target,18,'weekly target follows the own daily count'); }
 
+// 進度總覽：預估完成日、各種狀態、四科預計讀完日
+{ const P=(st,day)=>SP.progress({state:st,today:day});
+  let g=P(empty,'2026-11-18'); assert.equal(g.pct,0); assert.deepEqual(plain(g.psych),{done:0,total:34,left:34,hours:102,week:0,goal:'2027-02-28',daysLeft:102,finish:'2027-02-22',status:'ok',lateWeeks:0,need:2.4,pace:2.5,basis:'plan'},'first week without records uses the planned pace');
+  g=P(empty,'2026-12-12'); assert.equal(g.psych.status,'stalled'); assert.equal(g.psych.finish,null); assert.equal(g.psych.need,3.1,'no estimate, but the needed weekly pace is still given');
+  const seed=SP.normalize({'lecture:psych':{n:4},'week:2026-12-07':{psych:2,read:{criminal:true}},'week:2026-11-30':{psych:2,read:{criminal:true}}});
+  g=P(seed,'2026-12-12'); assert.equal(g.pct,12); assert.equal(g.doneH,20); assert.deepEqual(plain(g.psych),{done:4,total:34,left:30,hours:90,week:2,goal:'2027-02-28',daysLeft:78,finish:'2027-05-19',status:'late',lateWeeks:12,need:2.7,pace:1.3,basis:'actual'},'pace from the last three weeks');
+  assert.deepEqual(plain(g.reread),{weeksLeft:12,finish:'2027-03-07',target:'2027-04-30',status:'ok'}); assert.deepEqual(plain(g.rereads[0]),{id:'criminal',name:'刑法',done:false,weeks:2,planWeeks:4,start:'2026-11-16',end:'2026-12-13',pct:50});
+  let fast=empty; for(let i=0;i<20;i++) fast=SP.bumpPsych(fast,'2026-12-10',1); g=P(fast,'2026-12-12'); assert.equal(g.psych.status,'ok'); assert.equal(g.psych.finish,'2026-12-27');
+  let all=empty; for(let i=0;i<34;i++) all=SP.bumpPsych(all,'2026-11-18',1); g=P(all,'2026-12-12'); assert.equal(g.psych.status,'done'); assert.equal(g.pct,61,'34 lessons of the 166 estimated hours');
+  assert.equal(P(seed,'2027-03-02').psych.status,'overdue');
+  let rr=empty; for(const [id] of SP.REREAD) rr=SP.setReread(rr,id,true); assert.equal(P(rr,'2026-12-12').reread.status,'done'); assert.equal(P(rr,'2026-12-12').pct,39);
+  assert.equal(P(SP.setCheckpoint(seed,2,'2027-06-01'),'2026-12-12').psych.status,'ok','moving the checkpoint moves the goal');
+  assert.equal(SP.progress({state:seed,today:'2026-12-12'},4).psych.hours,120,'hours per lesson can be changed'); assert.equal(SP.progress({state:seed,today:'2026-12-12'},0).psych.hours,90,'a bad value falls back to the default'); }
+// 不認得的欄位（較新版本寫入的）在各種編輯後原樣保留；不是紀錄物件的與壞的週資料仍然丟掉
+{ const raw={'lecture:psych':{n:2},'log:2026-12-01':{entries:[{id:'a',hours:3}]},settings:{hoursPerLesson:2.5},'week:bad':{psych:1},junk:5,list:[1]};
+  let k=SP.normalize(raw); assert.deepEqual(plain(Object.keys(k.extra).sort()),['log:2026-12-01','settings']);
+  k=SP.setCheckpoint(SP.setPaper(SP.setReread(SP.setRead(SP.bumpPsych(k,D,1),D,'criminal',true),'criminal',true),'juvenile',true),0,'2026-12-27');
+  const out=plain(SP.pack(k)); assert.deepEqual(out['log:2026-12-01'],{entries:[{id:'a',hours:3}]}); assert.deepEqual(out.settings,{hoursPerLesson:2.5}); assert.equal(out['lecture:psych'].n,3); assert(!('junk' in out)&&!('list' in out)&&!('week:bad' in out));
+  assert.deepEqual(plain(SP.pack(SP.normalize(out))),out,'round trip'); for(const v of Object.values(out)) assert(v&&typeof v==='object'&&!Array.isArray(v)); }
+
 // 今日清單摘要
 assert.deepEqual(plain(SP.summary(s,D)),{phase:'打底',week:1,started:true,psych:3,psychTotal:34,next:'2026-12-13'}); assert.equal(SP.summary(s,'2026-11-15').started,false); assert.equal(SP.summary(s,'2027-07-01').next,null);
 { const out=LS.todayPlan({store:{},today:D,data:w.LawScoringData,SP,planState:s}); assert.deepEqual(plain(out.plan),{phase:'打底',week:1,started:true,psych:3,psychTotal:34,next:'2026-12-13'}); assert.equal(LS.todayPlan({store:{},today:D,data:w.LawScoringData}).plan,null); }
@@ -83,7 +103,7 @@ assert.deepEqual(plain(SP.summary(s,D)),{phase:'打底',week:1,started:true,psyc
 // 頁面接線、離線清單、備份
 const html=read('law-scoring/plan.html');
 for(const id of new Set((code.match(/\$\('([^']+)'\)/g)||[]).map(x=>x.slice(3,-2)))) assert(html.includes('id="'+id+'"'),'script uses #'+id+' which the page has');
-assert(html.includes('id="plan-root"')); const order=['data.js','rounds.js','plan.js'].map(f=>html.indexOf('src="'+f+'"')); assert(order.every((x,i)=>x>0&&(i===0||x>order[i-1])),'scripts load in dependency order');
+assert(html.includes('id="plan-root"')); for(const t of ['today','progress','plan']) assert(html.includes('id="pl-tab-'+t+'"')&&html.includes('id="pl-panel-'+t+'"'),'tab and panel '+t); const order=['data.js','rounds.js','plan.js'].map(f=>html.indexOf('src="'+f+'"')); assert(order.every((x,i)=>x>0&&(i===0||x>order[i-1])),'scripts load in dependency order');
 assert(read('law-scoring/index.html').includes('href="plan.html"')&&read('law-scoring/rounds.html').includes('href="plan.html"'),'entry links'); assert(read('law-scoring/app.js').includes("'plan.js'"),'today list loads plan.js');
 const manifest=new Set(JSON.parse(read('offline-manifest.json')).assets.map(a=>a.url)),sw=read('sw.js');
 for(const f of ['law-scoring/plan.html','law-scoring/plan.js','law-scoring/plan.css']){ assert(manifest.has(f),'offline manifest has '+f); assert(sw.includes("'"+f+"'"),'service worker fetches '+f+' network-first'); }

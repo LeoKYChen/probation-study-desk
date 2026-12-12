@@ -1,6 +1,6 @@
 /* 讀書計畫：116 年觀護人在職備考的三個階段、本週清單與檢核點。
    今日題組、模擬題與完整寫題的數字從既有紀錄讀取（只讀不寫）；心理學函授堂數、四科講義重讀與整卷練習在網站外進行，由使用者手動記。
-   手動記錄存在 lawScoring.plan.v1（已納入完整備份）；檢核點日期可以自己往後調，也存在這裡。考試日期讀首頁倒數的設定（psd-home-exam-countdown-v1），沒設定時以 2027-08-14 估。 */
+   手動記錄存在 lawScoring.plan.v1（已納入完整備份；不認得的欄位原樣保留，避免舊版頁面存檔時洗掉新欄位）；檢核點日期可以自己往後調，也存在這裡。考試日期讀首頁倒數的設定（psd-home-exam-countdown-v1），沒設定時以 2027-08-14 估。 */
 (function () {
 'use strict';
 const KEY = 'lawScoring.plan.v1';
@@ -17,6 +17,9 @@ const PHASES = [
     slots: [['通勤', '只做「沒抓到／抓到一半」的題與到期的卡片。'], ['平日晚上 1 小時', '一天一科，讀自己的錯題與重點整理的「優先複習」。'], ['假日', '整卷限時，每個假日至少一科；訂正後把漏掉的要點補到講義上。']],
     notes: ['考前 4 週核對一次修法（刑法、刑訴、少事法、保安處分執行法）。', '考前 2 週不再寫新題，只看錯題與講義上的註記。']}
 ];
+// 四科講義重讀的計畫週次（與三個階段表一致）、每科估計 16 小時；心理學每堂預設 3 小時（尚未確認實際長度）；沒有紀錄時用計畫的每週 2 到 3 堂估。
+const REREAD_PLAN = {criminal: {weeks: 4, start: '2026-11-16', end: '2026-12-13'}, procedure: {weeks: 4, start: '2026-12-14', end: '2027-01-10'}, criminology: {weeks: 3, start: '2027-01-11', end: '2027-01-31'}, counseling: {weeks: 3, start: '2027-02-01', end: '2027-02-21'}};
+const REREAD_HOURS = 16, HOURS_PER_LESSON = 3, PLAN_PSYCH_PACE = 2.5;
 const REREAD = [['criminal', '刑法'], ['procedure', '刑事訴訟法'], ['criminology', '犯罪學'], ['counseling', '諮商與輔導']];
 const PAPERS = [['juvenile', '少年事件處理法'], ['criminal', '刑法'], ['procedure', '刑訴與保安處分'], ['criminology', '犯罪學'], ['psychology', '心理學'], ['counseling', '諮商與輔導']];
 const CHECKPOINTS = [
@@ -44,7 +47,7 @@ function isObj(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
 function flags(x, ids) { const o = {}; if (isObj(x)) for (const id of ids) if (x[id] === true) o[id] = true; return o; }
 const RID = REREAD.map(x => x[0]), PID = PAPERS.map(x => x[0]);
 function normalize(raw) {
-  const out = {psych: 0, weeks: {}, reread: {}, paper: {}, cps: {}};
+  const out = {psych: 0, weeks: {}, reread: {}, paper: {}, cps: {}, extra: {}};
   if (!isObj(raw)) return out;
   for (const [k, v] of Object.entries(raw)) {
     if (!isObj(v)) continue;
@@ -56,6 +59,7 @@ function normalize(raw) {
       const w = {psych: Number.isInteger(v.psych) && v.psych > 0 ? Math.min(PSYCH_TOTAL, v.psych) : 0, read: flags(v.read, RID)};
       if (w.psych || Object.keys(w.read).length) out.weeks[k.slice(5)] = w;
     }
+    else if (!k.startsWith('week:')) out.extra[k] = v; // 不認得的欄位（較新版本寫入的）原樣保留
   }
   return out;
 }
@@ -66,10 +70,11 @@ function pack(st) {
   if (Object.keys(st.paper).length) out['done:paper'] = st.paper;
   if (st.cps && Object.keys(st.cps).length) out.checkpoints = st.cps;
   for (const [d, w] of Object.entries(st.weeks)) if (w.psych || Object.keys(w.read).length) out['week:' + d] = w.psych ? {psych: w.psych, read: w.read} : {read: w.read};
+  for (const [k, v] of Object.entries(st.extra || {})) if (!(k in out)) out[k] = v;
   return out;
 }
 function weekOf(st, day) { return st.weeks[monday(day)] || {psych: 0, read: {}}; }
-function withWeek(st, day, w) { return {psych: st.psych, weeks: Object.assign({}, st.weeks, {[monday(day)]: w}), reread: st.reread, paper: st.paper, cps: st.cps || {}}; }
+function withWeek(st, day, w) { return Object.assign({}, st, {weeks: Object.assign({}, st.weeks, {[monday(day)]: w})}); }
 // 心理學堂數加減：總數限制在 0 到 34；本週的堂數跟著加減（不低於 0）。
 function bumpPsych(st, day, delta) {
   const n = Math.max(0, Math.min(PSYCH_TOTAL, st.psych + delta)); if (n === st.psych) return st;
@@ -78,15 +83,15 @@ function bumpPsych(st, day, delta) {
 }
 function toggle(map, id, on) { const o = Object.assign({}, map); if (on) o[id] = true; else delete o[id]; return o; }
 function setRead(st, day, id, on) { const w = weekOf(st, day); return withWeek(st, day, {psych: w.psych, read: toggle(w.read, id, on)}); }
-function setReread(st, id, on) { return {psych: st.psych, weeks: st.weeks, reread: toggle(st.reread, id, on), paper: st.paper, cps: st.cps || {}}; }
-function setPaper(st, id, on) { return {psych: st.psych, weeks: st.weeks, reread: st.reread, paper: toggle(st.paper, id, on), cps: st.cps || {}}; }
+function setReread(st, id, on) { return Object.assign({}, st, {reread: toggle(st.reread, id, on)}); }
+function setPaper(st, id, on) { return Object.assign({}, st, {paper: toggle(st.paper, id, on)}); }
 // 檢核點日期：可自己調；date 為空或等於原日期時恢復原日期。
 function cpDate(st, i) { return st && st.cps && validDay(st.cps[i]) ? st.cps[i] : CHECKPOINTS[i].date; }
 function setCheckpoint(st, i, date) {
   if (!(i >= 0 && i < CHECKPOINTS.length) || (date && !validDay(date))) return st;
   const cps = Object.assign({}, st.cps || {});
   if (!date || date === CHECKPOINTS[i].date) delete cps[i]; else cps[i] = date;
-  return {psych: st.psych, weeks: st.weeks, reread: st.reread, paper: st.paper, cps};
+  return Object.assign({}, st, {cps});
 }
 function readWeeks(st, id) { return Object.values(st.weeks).filter(w => w.read[id]).length; }
 
@@ -141,13 +146,40 @@ function checkpoints(env) {
   ];
   return CHECKPOINTS.map((c, i) => { const ok = items[i].every(x => x.ok), date = cpDate(st, i); return {i, date, original: c.date, moved: date !== c.date, fallback: c.fallback, items: items[i], status: ok ? 'done' : env.today > date ? 'late' : 'todo', days: diffDays(date, env.today)}; });
 }
+// 進度總覽：整體完成度（以估計時數加權）、心理學函授的預估完成日、四科講義的預計讀完日。
+// 預估完成日依最近 3 週實際上課速度；第一週還沒有紀錄時用計畫速度；之後連 3 週沒上課就不估，只告訴你每週需要幾堂。hpl＝每堂小時數。
+function progress(env, hpl) {
+  hpl = hpl > 0 ? hpl : HOURS_PER_LESSON;
+  const st = env.state, today = env.today, mon = monday(today), wn = weekNo(today);
+  let doneH = st.psych * hpl; const totalH = PSYCH_TOTAL * hpl + REREAD_HOURS * REREAD.length;
+  const rereads = REREAD.map(([id, name]) => {
+    const pl = REREAD_PLAN[id], weeks = Math.min(readWeeks(st, id), pl.weeks), done = !!st.reread[id];
+    doneH += REREAD_HOURS * (done ? 1 : weeks / pl.weeks);
+    return {id, name, done, weeks, planWeeks: pl.weeks, start: pl.start, end: pl.end, pct: done ? 100 : Math.round(weeks / pl.weeks * 100)};
+  });
+  const left = PSYCH_TOTAL - st.psych, n = Math.min(3, Math.max(1, wn)); let got = 0;
+  for (let i = 0; i < n; i++) got += (st.weeks[addDays(mon, -7 * i)] || {psych: 0}).psych;
+  let pace = got / n, basis = 'actual';
+  if (!got) { if (wn <= 1) { pace = PLAN_PSYCH_PACE; basis = 'plan'; } else { pace = 0; basis = 'stalled'; } }
+  const goal = cpDate(st, 2), daysLeft = diffDays(goal, today);
+  let finish = null, status = 'stalled', lateWeeks = 0;
+  if (left === 0) status = 'done';
+  else if (daysLeft < 0) status = 'overdue';
+  else if (pace > 0) { finish = addDays(today, Math.ceil(left / pace * 7)); status = finish <= goal ? 'ok' : 'late'; if (status === 'late') lateWeeks = Math.ceil(diffDays(finish, goal) / 7); }
+  const need = left > 0 && daysLeft > 0 ? Math.ceil(left / (daysLeft / 7) * 10) / 10 : null;
+  const rest = rereads.filter(r => !r.done).reduce((a, r) => a + r.planWeeks - r.weeks, 0);
+  const base = REREAD.some(([id]) => weekOf(st, today).read[id]) ? addDays(mon, 7) : mon, rFinish = rest ? addDays(base, rest * 7 - 1) : null, rTarget = cpDate(st, 3);
+  return {pct: Math.round(doneH / totalH * 100), doneH: Math.round(doneH * 10) / 10, totalH,
+    psych: {done: st.psych, total: PSYCH_TOTAL, left, hours: Math.round(left * hpl * 10) / 10, week: weekOf(st, today).psych, goal, daysLeft, finish, status, lateWeeks, need, pace: Math.round(pace * 10) / 10, basis},
+    rereads, reread: {weeksLeft: rest, finish: rFinish, target: rTarget, status: !rest ? 'done' : rFinish <= rTarget ? 'ok' : 'late'}};
+}
 // 今日清單用的一行摘要。
 function summary(state, today) {
   const ph = phaseOf(today), next = CHECKPOINTS.map((c, i) => cpDate(state, i)).filter(d => d >= today).sort()[0];
   return {phase: ph.name, week: weekNo(today), started: today >= START, psych: state.psych, psychTotal: PSYCH_TOTAL, next: next || null};
 }
 
-window.LawScoringStudyPlan = {KEY, START, EXAM_GUESS, PSYCH_TOTAL, PHASES, REREAD, PAPERS, CHECKPOINTS, monday, weekNo, phaseOf, examDate, diffDays, normalize, pack, bumpPsych, setRead, setReread, setPaper, cpDate, setCheckpoint, readWeeks, writesInWeek, roundsInWeek, weekStats, checkpoints, summary,
+window.LawScoringStudyPlan = {KEY, START, EXAM_GUESS, PSYCH_TOTAL, PHASES, REREAD, PAPERS, CHECKPOINTS, monday, weekNo, phaseOf, examDate, diffDays, normalize, pack, bumpPsych, setRead, setReread, setPaper, cpDate, setCheckpoint, readWeeks, writesInWeek, roundsInWeek, weekStats, checkpoints, progress, summary,
   read() { try { return normalize(JSON.parse(localStorage.getItem(KEY))); } catch (e) { return normalize(null); } }};
 if (typeof document === 'undefined' || !document.getElementById('plan-root')) return;
 
@@ -158,7 +190,7 @@ function el(tag, attrs, text) { const n = document.createElement(tag); for (cons
 function readJSON(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
 let today = ymd(new Date()), state = window.LawScoringStudyPlan.read();
 function save(next, msg, where) {
-  const out = $(where || 'pl-status'); $('pl-status').textContent = ''; $('pl-cp-status').textContent = '';
+  const out = $(where || 'pl-status'); $('pl-status').textContent = ''; $('pl-cp-status').textContent = ''; $('pl-pg-status').textContent = '';
   try { localStorage.setItem(KEY, JSON.stringify(pack(next))); } catch (e) { out.textContent = '目前瀏覽器無法保存，這次的更動沒有記錄。'; render(); return; }
   state = next; out.textContent = msg || '已記錄。'; render();
 }
@@ -247,14 +279,90 @@ function cpForm(c) {
   det.appendChild(f); return det;
 }
 let openCp = -1;
+/* ---------- 進度分頁 ---------- */
+const WD = ['日', '一', '二', '三', '四', '五', '六'];
+function fmtDayWd(day) { return fmtDay(day) + ' 週' + WD[parseDay(day).getDay()]; }
+function svgEl(tag, attrs) { const n = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in attrs) n.setAttribute(k, attrs[k]); return n; }
+function ring(pct) {
+  const R = 52, C = 2 * Math.PI * R, svg = svgEl('svg', {viewBox: '0 0 130 130', class: 'pl-ring', role: 'img', 'aria-label': '全部完成 ' + pct + '%'});
+  svg.appendChild(svgEl('circle', {cx: 65, cy: 65, r: R, class: 'pl-ring-bg'}));
+  svg.appendChild(svgEl('circle', {cx: 65, cy: 65, r: R, class: 'pl-ring-fg', 'stroke-dasharray': (C * pct / 100).toFixed(1) + ' ' + C.toFixed(1), transform: 'rotate(-90 65 65)'}));
+  return svg;
+}
+function bar(pct, label) { const b = el('div', {class: 'rd-bar', role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(pct), 'aria-label': label}), f = el('span'); f.style.width = pct + '%'; b.appendChild(f); return b; }
+function tile(label, value, sub) { const d = el('div', {class: 'pl-tile'}); d.appendChild(el('span', {class: 'pl-tile-k'}, label)); d.appendChild(el('strong', {class: 'pl-tile-v'}, value)); if (sub) d.appendChild(el('span', {class: 'pl-tile-s'}, sub)); return d; }
+function psychVerdict(p) {
+  const need = p.need ? '每週需要 ' + p.need + ' 堂才趕得上。' : '';
+  if (p.status === 'done') return ['is-ok', '✓ 心理學函授已上完'];
+  if (p.status === 'overdue') return ['is-late', '⚠ 目標日已過，還剩 ' + p.left + ' 堂'];
+  if (p.status === 'stalled') return ['is-late', '⚠ 最近 3 週沒有上課，無法依速度估算。' + need];
+  const basis = p.basis === 'plan' ? '尚無足夠紀錄，以計畫每週 2 到 3 堂估算。' : '';
+  if (p.status === 'ok') return ['is-ok', '✓ 可在 ' + fmtDay(p.goal) + ' 前完成。' + basis];
+  return ['is-late', '⚠ 照目前速度預計 ' + fmtDay(p.finish) + '，晚 ' + p.lateWeeks + ' 週。' + need + basis];
+}
+function renderProgress() {
+  const g = progress(env()), p = g.psych, ov = $('pl-overview'); ov.textContent = '';
+  const top = el('div', {class: 'pl-ov-top'}), rw = el('div', {class: 'pl-ring-wrap'}); rw.appendChild(ring(g.pct));
+  const ct = el('div', {class: 'pl-ring-text'}); ct.appendChild(el('strong', null, g.pct + '%')); ct.appendChild(el('span', null, '全部完成')); rw.appendChild(ct); top.appendChild(rw);
+  top.appendChild(el('p', {class: 'small muted pl-ov-note'}, '以估計時數加權：心理學 ' + PSYCH_TOTAL + ' 堂（每堂約 ' + HOURS_PER_LESSON + ' 小時，實際長度未確認）加四科講義各約 ' + REREAD_HOURS + ' 小時，約 ' + g.totalH + ' 小時；已完成約 ' + g.doneH + ' 小時。'));
+  ov.appendChild(top);
+  const tiles = el('div', {class: 'pl-tiles'});
+  tiles.appendChild(tile('距離目標日', p.daysLeft >= 0 ? p.daysLeft + ' 天' : '已過 ' + (-p.daysLeft) + ' 天', fmtDay(p.goal) + '（心理學上完）'));
+  tiles.appendChild(tile('預估完成日', p.status === 'done' ? '已完成' : p.finish ? fmtDayWd(p.finish) : '無法估算', p.basis === 'plan' ? '以計畫速度估' : p.pace ? '最近每週約 ' + p.pace + ' 堂' : ''));
+  tiles.appendChild(tile('心理學剩餘', p.left + ' 堂', '約 ' + p.hours + ' 小時'));
+  tiles.appendChild(tile('已完成', p.done + '／' + p.total + ' 堂', '本週已上 ' + p.week + ' 堂'));
+  ov.appendChild(tiles);
+  const v = psychVerdict(p); ov.appendChild(el('p', {class: 'pl-verdict ' + v[0], id: 'pl-psych-verdict'}, v[1]));
+
+  const sb = $('pl-subjects'); sb.textContent = '';
+  const card = el('article', {class: 'pl-card', 'aria-labelledby': 'pl-pg-psych-h'}), h = el('div', {class: 'pl-card-head'});
+  h.appendChild(el('h3', {id: 'pl-pg-psych-h'}, '心理學函授')); h.appendChild(el('span', {class: 'pl-card-pct'}, Math.round(p.done / p.total * 100) + '%')); card.appendChild(h);
+  card.appendChild(bar(Math.round(p.done / p.total * 100), '心理學函授完成度'));
+  const st3 = el('div', {class: 'pl-tiles pl-tiles3'}); st3.appendChild(tile('總堂數', String(p.total))); st3.appendChild(tile('已完成', String(p.done))); st3.appendChild(tile('剩餘', String(p.left))); card.appendChild(st3);
+  card.appendChild(el('p', {class: 'small muted'}, '剩餘觀看時數約 ' + p.hours + ' 小時' + (p.finish ? '・預估完成 ' + fmtDayWd(p.finish) : '')));
+  const box = el('div', {class: 'pl-step', role: 'group', 'aria-label': '心理學函授已上堂數'});
+  const plus = el('button', {class: 'btn primary', type: 'button', id: 'pl-pg-psych-plus'}, '✓ 完成一堂'), minus = el('button', {class: 'btn ghost', type: 'button', id: 'pl-pg-psych-minus'}, '撤銷');
+  minus.disabled = p.done <= 0; plus.disabled = p.done >= p.total;
+  minus.onclick = () => save(bumpPsych(state, today, -1), '心理學改為 ' + Math.max(0, state.psych - 1) + ' 堂。', 'pl-pg-status');
+  plus.onclick = () => save(bumpPsych(state, today, 1), '心理學記到 ' + Math.min(PSYCH_TOTAL, state.psych + 1) + ' 堂。', 'pl-pg-status');
+  box.appendChild(plus); box.appendChild(minus); card.appendChild(box); sb.appendChild(card);
+
+  const rc = el('article', {class: 'pl-card', 'aria-labelledby': 'pl-pg-reread-h'}), rh = el('div', {class: 'pl-card-head'});
+  rh.appendChild(el('h3', {id: 'pl-pg-reread-h'}, '四科講義重讀')); rc.appendChild(rh);
+  const ul = el('ul', {class: 'pl-rr'});
+  g.rereads.forEach(r => {
+    const li = el('li'), t = el('p', {class: 'pl-rr-head'});
+    t.appendChild(el('strong', null, r.name)); t.appendChild(el('span', {class: 'pl-badge' + (r.done ? ' is-done' : '')}, r.done ? '✓ 讀完' : r.weeks ? '第 ' + r.weeks + '／' + r.planWeeks + ' 週' : '還沒開始'));
+    li.appendChild(t); li.appendChild(bar(r.pct, r.name + '重讀完成度')); li.appendChild(el('p', {class: 'small muted'}, '計畫 ' + fmtDay(r.start) + '–' + fmtDay(r.end) + '（' + r.planWeeks + ' 週）')); ul.appendChild(li);
+  });
+  rc.appendChild(ul);
+  const rf = g.reread, rv = el('p', {class: 'pl-verdict ' + (rf.status === 'late' ? 'is-late' : 'is-ok'), id: 'pl-reread-verdict'});
+  rv.textContent = rf.status === 'done' ? '✓ 四科講義都讀完了' : (rf.status === 'late' ? '⚠ ' : '✓ ') + '照每週讀一週份量，預計 ' + fmtDay(rf.finish) + ' 讀完（四科第一遍最晚 ' + fmtDay(rf.target) + '）。沒讀完就順延，不跳科。';
+  rc.appendChild(rv); sb.appendChild(rc);
+}
+
+/* ---------- 分頁（網址 #today／#progress／#plan） ---------- */
+const TABS = ['today', 'progress', 'plan'];
+function tabFromHash() { const h = location.hash.slice(1); return TABS.includes(h) ? h : 'today'; }
+function showTab(id, focus) {
+  TABS.forEach(t => { const b = $('pl-tab-' + t), on = t === id; b.setAttribute('aria-selected', on ? 'true' : 'false'); b.tabIndex = on ? 0 : -1; $('pl-panel-' + t).hidden = !on; });
+  if (focus) $('pl-tab-' + id).focus();
+}
+function pickTab(id, focus) { try { history.replaceState(null, '', '#' + id); } catch (e) { /* 不能改網址也照常切換 */ } showTab(id, focus); }
+TABS.forEach((t, i) => {
+  const b = $('pl-tab-' + t); b.addEventListener('click', () => pickTab(t, false));
+  b.addEventListener('keydown', e => { const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); pickTab(TABS[(i + k + TABS.length) % TABS.length], true); } else if (e.key === 'Home') { e.preventDefault(); pickTab(TABS[0], true); } else if (e.key === 'End') { e.preventDefault(); pickTab(TABS[TABS.length - 1], true); } });
+});
+window.addEventListener('hashchange', () => showTab(tabFromHash(), false));
 function render() {
   // 重畫會換掉打勾框與按鈕，先記住焦點，畫完放回去。
   const focus = document.activeElement && document.activeElement.id;
   const s = weekStats(env());
-  renderHead(s); renderWeek(s); renderPhases(s); renderCheckpoints();
+  renderHead(s); renderWeek(s); renderProgress(); renderPhases(s); renderCheckpoints();
   if (focus && $(focus) && !$(focus).disabled) $(focus).focus({preventScroll: true});
 }
 $('pl-load').hidden = true; $('pl-body').hidden = false;
+showTab(tabFromHash(), false);
 render();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { today = ymd(new Date()); state = window.LawScoringStudyPlan.read(); render(); } });
 window.addEventListener('storage', e => { if (e.key === KEY || e.key === (RD && RD.KEY) || e.key === STUDY30_KEY || e.key === SCORE_KEY) { state = window.LawScoringStudyPlan.read(); render(); } });
