@@ -88,5 +88,30 @@
 .pl-rr .rd-bar{margin:6px 0 4px}
 .pl-rr p.small{margin:0}
 .pl-badge.is-done{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
-#pl-pg-status:empty{display:none}
+#pl-pg-status:empty,#pl-td-status:empty{display:none}
 @media (max-width:360px){.pl-tiles3{grid-template-columns:repeat(3,minmax(0,1fr))}.pl-tile-v{font-size:17px}.pl-ring-wrap,.pl-ring{width:112px;height:112px}}
+
+/* 科目設定、逐單元、今天排定 */
+.pl-card-head{flex-wrap:wrap;justify-content:flex-start}
+.pl-card-head h3{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.pl-card-pct{margin-left:auto}
+.pl-manage{margin:10px 0 0;border-top:1px solid var(--rule)}
+.pl-manage>summary,.pl-units>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--accent)}
+.pl-manage>summary:focus-visible,.pl-units>summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pl-fm{margin:8px 0 12px;padding:10px 12px;border:1px solid var(--rule);border-radius:10px;min-width:0}
+.pl-fm h4,.pl-add h3{flex:1 1 100%;margin:0;font-size:16px}
+.pl-fld{display:flex;flex-direction:column;gap:2px;flex:1 1 9em;min-width:0}
+.pl-fld>span{font-size:13.5px;color:var(--ink-soft);font-weight:700}
+.pl-fld input,.pl-fld select,.pl-cp-form select{font:inherit;font-size:16px;min-height:44px;min-width:0;max-width:100%;padding:6px 10px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.pl-fld input:focus-visible,.pl-fld select:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.pl-wd{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:0 12px}
+.pl-ul{list-style:none;margin:6px 0 0;padding:0}
+.pl-ul>li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0;border-top:1px dashed var(--rule)}
+.pl-ul>li:first-child{border-top:0}
+.pl-ul>li.is-done .pl-un{color:var(--accent)}
+.pl-un{flex:0 0 5.5em;font-weight:700;font-variant-numeric:tabular-nums}
+.pl-ul input[type=date]{font:inherit;font-size:16px;min-height:44px;min-width:0;max-width:100%;flex:1 1 9em;padding:4px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--sheet);color:var(--ink)}
+.pl-del{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.pl-del .btn{min-height:44px}
+.pl-add{margin-top:14px}
+.pl-td>li{display:block}

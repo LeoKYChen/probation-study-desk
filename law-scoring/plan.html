@@ -23,9 +23,15 @@
     </div>
 
     <div role="tabpanel" id="pl-panel-today" class="pl-panel" aria-labelledby="pl-tab-today" tabindex="0">
+    <section class="sheet pl-sheet" aria-labelledby="pl-td-h">
+      <h2 id="pl-td-h">今天排定的</h2>
+      <ul class="pl-list pl-td" id="pl-td"></ul>
+      <p class="small muted" id="pl-td-note"></p>
+      <p class="status" id="pl-td-status" role="status" aria-live="polite"></p>
+    </section>
     <section class="sheet pl-sheet" aria-labelledby="pl-week-h">
       <h2 id="pl-week-h">本週清單</h2>
-      <p class="small muted">今日題組、模擬題與完整寫題的數字自動從紀錄帶入；心理學與講義重讀請自己記。</p>
+      <p class="small muted">今日題組、模擬題與完整寫題的數字自動從紀錄帶入；各科的堂數與章數到「進度」分頁設定。</p>
       <ul class="pl-list" id="pl-week"></ul>
       <p class="status" id="pl-status" role="status" aria-live="polite"></p>
     </section>

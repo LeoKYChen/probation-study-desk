@@ -76,19 +76,62 @@ assert.equal(SP.checkpoints(Object.assign({},env,{state:six}))[1].status,'done')
   const ok=SP.checkpoints(Object.assign({},env,{roundState:RD.setPerDay(RD.normalize(null),[8,10,15,20,30]),today:'2026-11-23',exam:'2027-08-14'})); assert.equal(ok[0].items[1].ok,true);
   assert.equal(SP.roundsInWeek(RD,Q,RD.setPerDay(RD.normalize(null),[3,10,15,20,30]),'2026-11-23').target,18,'weekly target follows the own daily count'); }
 
-// 進度總覽：預估完成日、各種狀態、四科預計讀完日
-{ const P=(st,day)=>SP.progress({state:st,today:day});
-  let g=P(empty,'2026-11-18'); assert.equal(g.pct,0); assert.deepEqual(plain(g.psych),{done:0,total:34,left:34,hours:102,week:0,goal:'2027-02-28',daysLeft:102,finish:'2027-02-22',status:'ok',lateWeeks:0,need:2.4,pace:2.5,basis:'plan'},'first week without records uses the planned pace');
-  g=P(empty,'2026-12-12'); assert.equal(g.psych.status,'stalled'); assert.equal(g.psych.finish,null); assert.equal(g.psych.need,3.1,'no estimate, but the needed weekly pace is still given');
-  const seed=SP.normalize({'lecture:psych':{n:4},'week:2026-12-07':{psych:2,read:{criminal:true}},'week:2026-11-30':{psych:2,read:{criminal:true}}});
-  g=P(seed,'2026-12-12'); assert.equal(g.pct,12); assert.equal(g.doneH,20); assert.deepEqual(plain(g.psych),{done:4,total:34,left:30,hours:90,week:2,goal:'2027-02-28',daysLeft:78,finish:'2027-05-19',status:'late',lateWeeks:12,need:2.7,pace:1.3,basis:'actual'},'pace from the last three weeks');
-  assert.deepEqual(plain(g.reread),{weeksLeft:12,finish:'2027-03-07',target:'2027-04-30',status:'ok'}); assert.deepEqual(plain(g.rereads[0]),{id:'criminal',name:'刑法',done:false,weeks:2,planWeeks:4,start:'2026-11-16',end:'2026-12-13',pct:50});
-  let fast=empty; for(let i=0;i<20;i++) fast=SP.bumpPsych(fast,'2026-12-10',1); g=P(fast,'2026-12-12'); assert.equal(g.psych.status,'ok'); assert.equal(g.psych.finish,'2026-12-27');
-  let all=empty; for(let i=0;i<34;i++) all=SP.bumpPsych(all,'2026-11-18',1); g=P(all,'2026-12-12'); assert.equal(g.psych.status,'done'); assert.equal(g.pct,61,'34 lessons of the 166 estimated hours');
-  assert.equal(P(seed,'2027-03-02').psych.status,'overdue');
-  let rr=empty; for(const [id] of SP.REREAD) rr=SP.setReread(rr,id,true); assert.equal(P(rr,'2026-12-12').reread.status,'done'); assert.equal(P(rr,'2026-12-12').pct,39);
-  assert.equal(P(SP.setCheckpoint(seed,2,'2027-06-01'),'2026-12-12').psych.status,'ok','moving the checkpoint moves the goal');
-  assert.equal(SP.progress({state:seed,today:'2026-12-12'},4).psych.hours,120,'hours per lesson can be changed'); assert.equal(SP.progress({state:seed,today:'2026-12-12'},0).psych.hours,90,'a bad value falls back to the default'); }
+// 科目與每一單元：預設七科、舊紀錄換算、設定、排程、順延、完成與撤銷、進度計算
+{ const ids=st=>plain(SP.subjectsOf(st).map(x=>x.id)), by=(st,id)=>SP.subjectsOf(st).find(x=>x.id===id), TODAY='2026-12-12';
+  assert.deepEqual(ids(empty),['criminal','procedure','psychology','security','criminology','counseling','juvenile'],'the seven subjects, in the order asked for');
+  const psy0=by(empty,'psychology'); assert.equal(psy0.kind,'lecture'); assert.equal(psy0.units.length,34); assert.equal(psy0.hours,3); assert.equal(psy0.goal,'2027-02-28'); assert.deepEqual(plain(SP.subjectsOf(empty).filter(x=>x.id!=='psychology').map(x=>x.units.length)),[0,0,0,0,0,0],'chapter counts are left for the user to fill in');
+  assert.deepEqual(plain(SP.pack(empty)),{},'the defaults are not written until something is saved');
+  // 舊紀錄（心理學堂數、每週打勾、整科讀完）換算成單元
+  let old=SP.bumpPsych(SP.bumpPsych(empty,'2026-11-18',1),'2026-12-02',1); old=SP.setRead(SP.setRead(old,'2026-11-18','criminal',true),'2026-12-02','criminal',true); old=SP.setReread(old,'counseling',true);
+  assert.deepEqual(plain(by(old,'psychology').units.map(u=>u.x).filter(Boolean)),['2026-11-16','2026-11-30']); assert.deepEqual(plain(by(old,'criminal').units.map(u=>u.x)),['2026-11-16','2026-11-30','','']);
+  assert.equal(by(old,'counseling').units.length,3); assert(by(old,'counseling').units.every(u=>u.x),'a finished subject becomes all-done units'); assert.equal(by(old,'procedure').units.length,0);
+  assert.deepEqual(plain(SP.pack(old)).subjects,undefined,'still not written');
+  // 設定與儲存；有科目資料後，堂數與讀完旗標由它算出
+  let st=SP.setUnitCount(empty,'procedure',8); assert.equal(by(st,'procedure').units.length,8); assert.equal(plain(SP.pack(st)).subjects.list.length,7); assert.equal(by(st,'psychology').units.length,34,'the other defaults are saved with it');
+  assert.equal(SP.setUnitCount(st,'procedure',201),st); assert.equal(SP.setUnitCount(st,'nope',3),st); assert.equal(SP.setUnitCount(st,'procedure',8),st,'same count changes nothing');
+  st=SP.updateSubject(st,'procedure',{name:' 刑事訴訟法 ',hours:1.5,goal:'2027-01-31',kind:'lecture'}); let pr=by(st,'procedure'); assert.deepEqual(plain([pr.name,pr.hours,pr.goal,pr.kind]),['刑事訴訟法',1.5,'2027-01-31','lecture']);
+  st=SP.updateSubject(st,'procedure',{name:'  ',hours:-3,goal:'bad',kind:'x'}); pr=by(st,'procedure'); assert.deepEqual(plain([pr.name,pr.hours,pr.goal,pr.kind]),['刑事訴訟法',1.5,'2027-01-31','lecture'],'bad values are ignored'); assert.equal(by(SP.updateSubject(st,'procedure',{goal:''}),'procedure').goal,'');
+  // 排程：從開始日起，只排所選星期、每天幾個；已上的不動
+  let sc=SP.autoSchedule(st,'psychology',{start:'2026-12-12',days:[6,0],perDay:1}); const ds=by(sc,'psychology').units.map(u=>u.d); assert.deepEqual(plain(ds.slice(0,5)),['2026-12-12','2026-12-13','2026-12-19','2026-12-20','2026-12-26']); assert.equal(ds[33],'2027-04-04');
+  sc=SP.autoSchedule(st,'psychology',{start:'2026-12-14',days:[6,0],perDay:2}); assert.deepEqual(plain(by(sc,'psychology').units.slice(0,5).map(u=>u.d)),['2026-12-19','2026-12-19','2026-12-20','2026-12-20','2026-12-26'],'a start on a weekday waits for the next chosen day');
+  assert.equal(SP.autoSchedule(st,'psychology',{start:'2026-12-12',days:[],perDay:1}),st); assert.equal(SP.autoSchedule(st,'psychology',{start:'bad',days:[6],perDay:1}),st); assert.equal(SP.autoSchedule(st,'psychology',{start:'2026-12-12',days:[6],perDay:0}),st);
+  let dn=SP.doneUnit(sc,'psychology',0,'2026-12-19'); dn=SP.autoSchedule(dn,'psychology',{start:'2026-12-21',days:[1],perDay:1}); assert.equal(by(dn,'psychology').units[0].d,'2026-12-19','done units keep their date'); assert.equal(by(dn,'psychology').units[1].d,'2026-12-21');
+  // 順延：只動還沒上、有日期的；第 from 個起
+  let sh=SP.shiftUnits(sc,'psychology',2,7); assert.deepEqual(plain(by(sh,'psychology').units.slice(0,4).map(u=>u.d)),['2026-12-19','2026-12-19','2026-12-27','2026-12-27']); assert.equal(SP.shiftUnits(sc,'psychology',0,0),sc); assert.equal(SP.shiftUnits(sc,'psychology',0,400),sc); assert.equal(SP.shiftUnits(st,'psychology',0,7),st,'nothing scheduled, nothing to move');
+  sh=SP.shiftUnits(SP.doneUnit(sc,'psychology',0,'2026-12-19'),'psychology',0,7); assert.equal(by(sh,'psychology').units[0].d,'2026-12-19','a finished unit does not move'); assert.equal(by(sh,'psychology').units[1].d,'2026-12-26');
+  assert.deepEqual(plain(SP.unitsOn(sc,'2026-12-19').map(x=>[x.id,x.i,x.done])),[['psychology',0,false],['psychology',1,false]]);
+  // 完成與撤銷；堂數、每週紀錄、讀完旗標跟著算出
+  let c=empty; for(let i=0;i<3;i++) c=SP.completeNext(c,'psychology','2026-12-0'+(i+1)); assert.equal(c.psych,3); assert.deepEqual(plain(c.weeks['2026-11-30']),{psych:3,read:{}}); assert.equal(SP.cpDate(c,0),'2026-12-13');
+  assert.deepEqual(plain(SP.unitsOn(c,'2026-12-02').map(x=>[x.i,x.done])),[[1,true]]); c=SP.undoLast(c,'psychology'); assert.equal(c.psych,2); assert.equal(by(c,'psychology').units[2].x,''); assert.equal(SP.undoLast(SP.normalize(null),'psychology').psych,0,'nothing to undo');
+  assert.equal(SP.completeNext(SP.setUnitCount(empty,'security',1),'security','2026-12-05').psych,0); let rd=SP.setUnitCount(empty,'criminal',2); rd=SP.completeNext(SP.completeNext(rd,'criminal','2026-12-01'),'criminal','2026-12-02'); assert.equal(rd.reread.criminal,true); assert.equal(rd.frac.criminal,1); assert.deepEqual(plain(rd.weeks['2026-11-30'].read),{criminal:true});
+  assert.equal(SP.setUnitCount(rd,'criminal',1),rd,'cannot remove a finished unit'); assert.equal(by(SP.setUnitCount(rd,'criminal',3),'criminal').units.length,3); assert.equal(SP.setUnitCount(SP.setUnitCount(empty,'criminal',5),'criminal',2).subj.find(x=>x.id==='criminal').units.length,2,'unfinished trailing units can be removed');
+  let un=SP.undoUnit(rd,'criminal',1); assert.equal(un.reread.criminal,undefined); assert.equal(un.frac.criminal,0.5);
+  // 新增與刪除科目
+  let ad=SP.addSubject(empty,' 民法 ','lecture'); assert.deepEqual(plain(by(ad,'c1')),{id:'c1',name:'民法',kind:'lecture',hours:3,goal:'',units:[]}); ad=SP.addSubject(ad,'行政法','handout'); assert.equal(ids(ad).slice(-2).join(),'c1,c2'); assert.equal(SP.addSubject(empty,'  ','lecture'),empty);
+  let rm=SP.removeSubject(ad,'c1'); assert.equal(ids(rm).includes('c1'),false); assert.equal(SP.addSubject(rm,'刑事政策','handout').subj.pop().id,'c1','a freed id is reused'); assert.equal(SP.removeSubject(ad,'nope'),ad); assert.equal(SP.removeSubject(SP.normalize({subjects:{list:[]}}),'x').subj.length,0);
+  assert.deepEqual(plain(ids(SP.normalize({subjects:{list:[]}}))),[],'deleting everything is allowed and stays that way');
+  // 存檔來回；壞資料被濾掉；舊欄位被覆蓋成算出的值
+  let full=SP.updateSubject(SP.autoSchedule(SP.completeNext(st,'psychology','2026-12-01'),'psychology',{start:'2026-12-12',days:[6],perDay:1}),'psychology',{goal:'2027-03-31'}); const pk=plain(SP.pack(full)); assert.deepEqual(plain(SP.pack(SP.normalize(pk))),pk,'round trip'); for(const v of Object.values(pk)) assert(v&&typeof v==='object'&&!Array.isArray(v),'records only');
+  assert.equal(pk['lecture:psych'].n,1); assert.equal(pk.subjects.list.find(x=>x.id==='psychology').units[0].x,'2026-12-01'); assert.deepEqual(pk.subjects.list.find(x=>x.id==='psychology').units[1],{d:'2026-12-12'});
+  const bad=SP.normalize({'lecture:psych':{n:30},subjects:{list:[{id:'ok',name:'好',kind:'zzz',hours:99,goal:'x',units:[{d:'2026-02-30',x:'2026-12-01',h:-1,n:5},'junk',{}]},{id:'Bad Id',name:'x'},{id:'ok',name:'dup'},{id:'noname',name:' '},7]}});
+  assert.deepEqual(plain(bad.subj),[{id:'ok',name:'好',kind:'handout',hours:1,goal:'',units:[{d:'',x:'2026-12-01',h:0,n:''},{d:'',x:'',h:0,n:''},{d:'',x:'',h:0,n:''}]}]); assert.equal(bad.psych,0,'stored subjects replace the old lesson count');
+  // 進度計算
+  const P=(st2,id,day)=>SP.subjectStats(by(st2,id),day||TODAY);
+  let g=P(empty,'criminal'); assert.equal(g.status,'unset'); assert.equal(g.total,0);
+  g=P(empty,'psychology','2026-11-18'); assert.deepEqual(plain([g.total,g.left,g.leftH,g.pace,g.finish,g.status,g.need,g.daysLeft]),[34,34,102,0,null,'stalled',2.4,102]);
+  g=P(sc,'psychology'); assert.deepEqual(plain([g.finish,g.basis,g.status,g.lateWeeks,g.next,g.lastSched]),['2027-02-13','schedule','ok',0,'2026-12-19','2027-02-13'],'with a schedule but no recent lessons, the last scheduled date is the estimate');
+  const seed=SP.normalize({'lecture:psych':{n:4},'week:2026-12-07':{psych:2,read:{}},'week:2026-11-30':{psych:2,read:{}}}); g=P(seed,'psychology'); assert.deepEqual(plain([g.done,g.left,g.leftH,g.week,g.pace,g.finish,g.basis,g.status,g.lateWeeks,g.need]),[4,30,90,2,1.3,'2027-05-19','pace','late',12,2.7]);
+  g=P(SP.updateSubject(seed,'psychology',{goal:''}),'psychology'); assert.equal(g.status,'nogoal'); assert.equal(g.need,null);
+  g=P((()=>{ let x=empty; for(let i=0;i<34;i++) x=SP.completeNext(x,'psychology','2026-11-18'); return x; })(),'psychology'); assert.equal(g.status,'done'); assert.equal(g.pct,100);
+  assert.equal(P(seed,'psychology','2027-03-02').status,'overdue');
+  const hrs=SP.setUnit(SP.setUnitCount(empty,'criminal',2),'criminal',0,{h:2.5}); g=P(hrs,'criminal'); assert.equal(g.leftH,3.5,'a unit can have its own hours'); assert.equal(SP.setUnit(hrs,'criminal',9,{h:1}),hrs);
+  const ov=SP.overall(seed,TODAY); assert.deepEqual(plain([ov.subjects,ov.total,ov.done,ov.left,ov.doneH,ov.leftH,ov.totalH,ov.pct,ov.week,ov.weekH,ov.goal,ov.daysLeft,ov.finish,ov.status]),[1,34,4,30,12,90,102,12,2,4,'2027-02-28',78,'2027-05-19','late']);
+  const ov2=SP.overall(SP.setUnitCount(seed,'criminal',4),TODAY); assert.deepEqual(plain([ov2.subjects,ov2.totalH,ov2.leftH]),[2,106,94]); assert.equal(SP.overall(empty,TODAY).status,'stalled','the default psychology course has no recent lessons'); assert.equal(SP.overall(SP.normalize({subjects:{list:[]}}),TODAY).status,'unset');
+  // 檢核點沿用算出的堂數與讀完旗標
+  let ten=empty; for(let i=0;i<10;i++) ten=SP.completeNext(ten,'psychology','2026-12-0'+(i%9+1)); assert.equal(SP.checkpoints({state:ten,today:D,RD,questions:Q,roundState:rs,study30,scoreStore})[0].items[0].ok,true);
+  let few=SP.setUnitCount(empty,'psychology',2); few=SP.completeNext(SP.completeNext(few,'psychology','2026-12-01'),'psychology','2026-12-02'); const cp2=SP.checkpoints({state:few,today:D,RD,questions:Q,roundState:rs,study30,scoreStore})[2].items[0]; assert.equal(cp2.ok,true,'the course length is whatever the subject says'); assert(cp2.label.includes('2 堂')); assert.equal(SP.summary(few,D).psychTotal,2);
+  let third=SP.setUnitCount(SP.setUnitCount(SP.setUnitCount(SP.setUnitCount(empty,'criminal',3),'procedure',3),'criminology',3),'counseling',3); for(const id of ['criminal','procedure','criminology','counseling']) third=SP.completeNext(third,id,'2026-12-01');
+  assert.equal(SP.checkpoints({state:third,today:D,RD,questions:Q,roundState:rs,study30,scoreStore})[1].items[1].ok,true,'one third of every handout subject'); assert.equal(SP.checkpoints({state:SP.setUnitCount(empty,'criminal',3),today:D,RD,questions:Q,roundState:rs,study30,scoreStore})[1].items[1].ok,false); }
 // 不認得的欄位（較新版本寫入的）在各種編輯後原樣保留；不是紀錄物件的與壞的週資料仍然丟掉
 { const raw={'lecture:psych':{n:2},'log:2026-12-01':{entries:[{id:'a',hours:3}]},settings:{hoursPerLesson:2.5},'week:bad':{psych:1},junk:5,list:[1]};
   let k=SP.normalize(raw); assert.deepEqual(plain(Object.keys(k.extra).sort()),['log:2026-12-01','settings']);
@@ -102,7 +145,7 @@ assert.deepEqual(plain(SP.summary(s,D)),{phase:'打底',week:1,started:true,psyc
 
 // 頁面接線、離線清單、備份
 const html=read('law-scoring/plan.html');
-for(const id of new Set((code.match(/\$\('([^']+)'\)/g)||[]).map(x=>x.slice(3,-2)))) assert(html.includes('id="'+id+'"'),'script uses #'+id+' which the page has');
+for(const id of new Set((code.match(/\$\('([^']+)'\)/g)||[]).map(x=>x.slice(3,-2)))) assert(html.includes('id="'+id+'"')||['pl-add-name','pl-add-kind'].includes(id),'script uses #'+id+' which the page has (or builds itself)');
 assert(html.includes('id="plan-root"')); for(const t of ['today','progress','plan']) assert(html.includes('id="pl-tab-'+t+'"')&&html.includes('id="pl-panel-'+t+'"'),'tab and panel '+t); const order=['data.js','rounds.js','plan.js'].map(f=>html.indexOf('src="'+f+'"')); assert(order.every((x,i)=>x>0&&(i===0||x>order[i-1])),'scripts load in dependency order');
 assert(read('law-scoring/index.html').includes('href="plan.html"')&&read('law-scoring/rounds.html').includes('href="plan.html"'),'entry links'); assert(read('law-scoring/app.js').includes("'plan.js'"),'today list loads plan.js');
 const manifest=new Set(JSON.parse(read('offline-manifest.json')).assets.map(a=>a.url)),sw=read('sw.js');
