@@ -113,7 +113,7 @@
  }
  function count(key,value){
   const type=names[key]?.kind;
-  if(type==='sessions')return Object.keys(value.sessions).length;
+  if(type==='sessions')return Object.values(value.sessions).reduce((n,day)=>n+1+(Array.isArray(day?.repeatAttempts)?day.repeatAttempts.length:0),0);
   if(type==='common')return Object.keys(value.drafts).length;
   if(type==='english')return Object.keys(value.completed||{}).length+Object.keys(value.wordProgress||{}).length;
   if(type==='oldenglish')return Object.keys(value.progress).length;
@@ -122,7 +122,7 @@
   if(type==='lectures')return value.lessons.length;
   return 1;
  }
- function plan(current,bundle){
+ function plan(current,bundle,{mergeDailyAttempts=true}={}){
   validate(bundle);
   assert(isObj(current),'本機狀態不可讀');
   const changes=Object.create(null),stats=[],newConflicts=[];
@@ -143,6 +143,52 @@
     if(!equal(output[id],remote))conflict(key,path.concat(id),output[id],remote);
    }
    return output;
+  }
+  // Reuse the practice module's existing date + repeatAttempts storage model.
+  // Only independent, distinct question IDs are automatically adopted; different
+  // answer versions for the same question remain conflicts, never overwritten.
+  function mergeSessions(key,local,remote){
+   const out=copy(local);
+   const plain=record=>{
+    const result=copy(record);delete result.repeatAttempts;delete result.importedAdditional;return result;
+   };
+   const valid=(date,r)=>{
+    if(!isObj(r)||r.date!==date||typeof r.questionId!=='string'||!r.questionId||
+       !['5','10','15','30'].includes(r.mode)||!Array.isArray(r.notes)||
+       !Number.isInteger(r.phase)||r.phase<0||!Number.isFinite(r.elapsed)||r.elapsed<0||
+       !Number.isFinite(r.remaining)||r.remaining<0)return false;
+    const sunday=new Date(date+'T12:00:00+08:00').getUTCDay()===0&&!r.coreSubject;
+    return r.phase<(sunday?2:4);
+   };
+   for(const [date,remoteDay] of Object.entries(remote)){
+    if(!own(out,date)){out[date]=copy(remoteDay);continue;}
+    const day=out[date],path=['sessions',date];
+    if(equal(day,remoteDay))continue;
+    if(!isObj(day)||!isObj(remoteDay)||!/^\d{4}-\d{2}-\d{2}$/.test(date)||
+       !valid(date,day)||!valid(date,remoteDay)||
+       (own(day,'repeatAttempts')&&!Array.isArray(day.repeatAttempts))||
+       (own(remoteDay,'repeatAttempts')&&!Array.isArray(remoteDay.repeatAttempts))){
+     conflict(key,path,day,remoteDay);continue;
+    }
+    const candidates=[{record:remoteDay,root:true},...(remoteDay.repeatAttempts||[]).map(record=>({record,root:false}))];
+    for(const {record,root} of candidates){
+     if(!valid(date,record)){conflict(key,path.concat('repeatAttempts'),day,record);continue;}
+     const item=plain(record),localRecords=[day,...(day.repeatAttempts||[])].filter(isObj);
+     const matching=localRecords.filter(x=>x.questionId===record.questionId);
+     // The marker describes the receiving device, not the underlying answer.
+     if(matching.some(x=>equal(plain(x),item)))continue;
+     if(matching.length){
+      const existing=matching.find(x=>x.createdAt&&x.createdAt===record.createdAt)||matching[0];
+      conflict(key,existing===day&&root?path:path.concat('repeatAttempts',record.questionId),plain(existing),item);
+      continue;
+     }
+     // Never nest alternate attempts inside one another; retain all records at
+     // the day's existing repeatAttempts level.
+     const added={...item,importedAdditional:true};
+     (day.repeatAttempts||= []).push(added);
+    }
+   }
+   return out;
   }
   function mergeRecord(key,local,remote,kind){
    if(kind==='prompts'){
@@ -183,7 +229,7 @@
     return out;
    }
    if(kind==='records')return mapMerge(key,[],local,remote);
-   if(kind==='sessions')return {...copy(local),sessions:mapMerge(key,['sessions'],local.sessions,remote.sessions)};
+   if(kind==='sessions')return {...copy(local),sessions:mergeDailyAttempts?mergeSessions(key,local.sessions,remote.sessions):mapMerge(key,['sessions'],local.sessions,remote.sessions)};
    if(kind==='common'||kind==='english'||kind==='oldenglish'){
     const out=copy(local);
     const sections=kind==='common'?['drafts','english','englishHistory','dailySelections','externalPractice']:
@@ -225,7 +271,7 @@
  // replaced; omitted modules and unrelated browser keys are never removed.
  // Reuse the conservative planner's conflict archive to retain alternate versions.
  function planRestore(current,bundle){
-  const merged=plan(current,bundle);
+  const merged=plan(current,bundle,{mergeDailyAttempts:false});
   const changes=Object.create(null),stats=[];
   const detail=(key,v)=>{
    if(names[key]?.kind==='lectures'){
