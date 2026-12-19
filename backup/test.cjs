@@ -1,8 +1,7 @@
 // No external dependencies. Tests use synthetic data only, never actual user records.
 'use strict';
 const assert=require('node:assert/strict');
-require('./unified-core.js');
-const core=globalThis.PSDUnifiedBackup;
+const core=require('./unified-core.js');
 const key='probation-study30-v251:v1',essay='psd-common-subjects-v1',en='psd-staresto-link-coach-v06',old='psd-staresto-daily-v04';
 function mock(seed={},opts={}){
  const map=new Map(Object.entries(seed)),writes=[];
@@ -217,3 +216,35 @@ function clearRejectsStaleAndRollsBack(){
 }
 clearOnlyLearningProgress();clearRejectsStaleAndRollsBack();
 console.log('PASS safe local clearing: explicit scope, preserved settings, backup restoration, stale guard and rollback');
+
+function explicitRestoreOfConsolidatedBackup(){
+ const lecture='psd-lecture-planner-v1',lesson={id:'a_1',courseId:'a',title:'第1堂',durationMinutes:180,watchedMinutes:0};
+ const localLecture={schema:1,settings:{},courses:[{id:'a',name:'心理學',subject:'心理學',teacher:''}],lessons:[lesson],activities:[],plan:null};
+ const remoteLecture={...localLecture,courses:[{...localLecture.courses[0],teacher:'講師'}],lessons:[{...lesson,watchedMinutes:150}],activities:[{id:'activity-1',lessonId:'a_1',completedMinutes:150}],plan:{days:[]}};
+ const desktop=mock({[lecture]:stringify(localLecture),[key]:sessions({'2026-12-19':{questionId:'local'},'2026-12-18':{questionId:'local-only'}}),'jj-font':'18','unrelated-key':'untouched'});
+ const backup=env({[lecture]:stringify(remoteLecture),[key]:sessions({'2026-12-19':{questionId:'merged'}})});
+ const before=core.storageSnapshot(desktop);
+ const defaultPlan=core.plan(before,backup);
+ assert.equal(JSON.parse(defaultPlan.changes[lecture]||before[lecture]).lessons[0].watchedMinutes,0,'default must still protect same lesson');
+ const result=core.planRestore(before,backup);
+ assert.equal(result.mode,'restore');
+ assert.equal(result.stats.find(x=>x.key===lecture).status,'replace');
+ assert.match(result.stats.find(x=>x.key===lecture).detail,/0 分鐘 → .*150 分鐘/);
+ assert.equal(desktop.writes.length,0,'preview must not write');
+ core.apply(desktop,result);
+ assert.deepEqual(JSON.parse(desktop.getItem(lecture)),remoteLecture,'progress, activities and plan restore together');
+ assert.deepEqual(JSON.parse(desktop.getItem(key)),JSON.parse(backup.data[key]),'explicit replacement adopts the included module exactly');
+ assert.equal(desktop.getItem('jj-font'),'18','omitted module is preserved');
+ assert.equal(desktop.getItem('unrelated-key'),'untouched');
+ assert(JSON.parse(desktop.getItem(core.CONFLICT_KEY)).entries.some(e=>e.key===key&&e.existing.questionId==='local'));
+ assert.deepEqual(Object.keys(core.planRestore(core.storageSnapshot(desktop),backup).changes),[],'repeating restore is idempotent');
+ assert.throws(()=>core.apply(desktop,result),/預覽後已有更新/);
+ const broken=mock(before,{failKey:lecture}); // daily module writes before lecture; roll back on quota error.
+ assert.throws(()=>core.apply(broken,core.planRestore(before,backup)),/恢復|保留/);
+ assert.deepEqual(core.storageSnapshot(broken),before);
+ const reordered=mock({'lawScoring.v2':stringify({Q:{answer:'same',checks:{a:true,b:false}}})});
+ const ordered=env({'lawScoring.v2':stringify({Q:{checks:{b:false,a:true},answer:'same'}})});
+ assert.equal(core.plan(core.storageSnapshot(reordered),ordered).conflicts.length,0,'object property order is not a conflict');
+}
+explicitRestoreOfConsolidatedBackup();
+console.log('PASS explicit consolidated restore: coherent lecture state, omitted modules preserved, preview, alternate versions, rollback, idempotency, semantic equality');
