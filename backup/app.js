@@ -3,7 +3,7 @@
  'use strict';
  const core=window.PSDUnifiedBackup;
  const $=id=>document.getElementById(id);
- let incoming=null,plan=null,clearPlan=null,clearBackupRequested=false;
+ let incoming=null,plan=null,clearPlan=null,clearBackupRequested=false,importBackupRequested=false;
  let ratingBaseline=null,ratingCandidates=[],ratingBackupRequested=false;
  const stamp=()=>new Date().toISOString().replaceAll(':','-').replaceAll('.','-');
  const tell=(msg,error=false)=>{const n=$('message');n.textContent=msg;n.dataset.error=error?'1':'0';};
@@ -168,7 +168,37 @@
   refreshClear();
   refreshRatingRecovery();
  }
- function clearPreview(){incoming=null;plan=null;$('preview').hidden=true;$('restore').disabled=true;$('confirmSafe').checked=false;$('confirmTabs').checked=false;$('importFile').value='';$('importFileName').textContent='尚未選取檔案';}
+ function clearPreview(){incoming=null;plan=null;importBackupRequested=false;$('importMode').value='merge';$('preview').hidden=true;$('restore').disabled=true;$('confirmSafe').checked=false;$('confirmTabs').checked=false;$('importFile').value='';$('importFileName').textContent='尚未選取檔案';}
+ function updateImportReady(){
+  $('restore').disabled=!plan||!importBackupRequested||!$('confirmSafe').checked||!$('confirmTabs').checked;
+ }
+ function renderImportPreview(){
+  plan=null;importBackupRequested=false;$('confirmSafe').checked=false;$('confirmTabs').checked=false;updateImportReady();
+  if(!incoming)return;
+  const restore=$('importMode').value==='restore';
+  plan=restore?core.planRestore(current(),incoming):core.plan(current(),incoming);
+  $('source').textContent='備份來源：'+(incoming.sourceOrigin||'未知')+'。建立時間：'+incoming.exportedAt;
+  $('previewTable').replaceChildren();
+  for(const row of plan.stats){
+   const tr=document.createElement('tr');
+   for(const val of [row.name,({'not-in-backup':'備份未含（保留）',new:'新增模組',merge:'合併',replace:'覆蓋模組',unchanged:'無變更'})[row.status],row.added,row.conflicts,row.detail||'—']){
+    const td=document.createElement('td');td.textContent=String(val);tr.append(td);
+   }
+   $('previewTable').append(tr);
+  }
+  $('restoreWarning').hidden=!restore;
+  $('conflicts').textContent=restore
+    ?'將採用備份內容；既有衝突版本仍保存。即使有本機獨有紀錄也可能被取代，請務必核對預覽及保護備份。'
+    :plan.conflicts.length?'本次發現 '+plan.conflicts.length+' 筆不同版本：保留本機原紀錄，備份中的不同內容另存為衝突版本。':'沒有發現新的不同版本衝突。';
+  $('restore').textContent=restore?'確認採用完整備份版本':'確認安全合併還原';
+  $('preview').hidden=false;updateImportReady();
+  tell('檔案驗證完成，目前只是預覽，尚未寫入任何資料。');
+ }
+ $('importMode').addEventListener('change',()=>{
+  try{renderImportPreview();}
+  catch(e){plan=null;updateImportReady();tell('無法建立預覽，沒有改動任何紀錄：'+e.message,true);}
+ });
+ for(const id of ['confirmSafe','confirmTabs'])$(id).addEventListener('change',updateImportReady);
  $('export').addEventListener('click',()=>{
   try{const data=core.collect(localStorage,location.origin);
    download(data,'觀護人學習平台-完整紀錄-'+stamp()+'.json');
@@ -176,42 +206,29 @@
   }catch(e){tell('備份下載失敗：'+e.message,true)}
  });
  $('importFile').addEventListener('change',async function(){
-  incoming=null;plan=null;$('preview').hidden=true;$('restore').disabled=true;
-  $('confirmSafe').checked=false;$('confirmTabs').checked=false;
+  incoming=null;plan=null;importBackupRequested=false;$('preview').hidden=true;$('importMode').value='merge';
+  $('confirmSafe').checked=false;$('confirmTabs').checked=false;updateImportReady();
   const file=this.files&&this.files[0];
   $('importFileName').textContent=file?'已選擇：'+file.name:'尚未選取檔案';
   if(!file)return;
   if(file.size>20*1024*1024){tell('檔案超過20MB，沒有改動任何學習紀錄。',true);return;}
   try{
    const text=await file.text();
-   incoming=core.validate(JSON.parse(text));
-   plan=core.plan(current(),incoming);
-   $('source').textContent='備份來源：'+(incoming.sourceOrigin||'未知')+'。建立時間：'+incoming.exportedAt;
-   $('previewTable').replaceChildren();
-   for(const row of plan.stats){
-    const tr=document.createElement('tr');
-    for(const val of [row.name,row.status==='not-in-backup'?'備份未含':row.status==='new'?'新增模組':row.status==='merge'?'合併':'無變更',row.added,row.conflicts]){
-     const td=document.createElement('td');td.textContent=String(val);tr.append(td);
-    }
-    $('previewTable').append(tr);
-   }
-   $('conflicts').textContent=plan.conflicts.length
-    ?'本次發現 '+plan.conflicts.length+' 筆不同版本：以這台裝置原紀錄為主，備份中的不同內容會保留在「衝突版本」中，供日後另行檢視／下載。'
-    :'沒有發現不同版本衝突。';
-   $('preview').hidden=false;
-   $('restore').disabled=false;
-   tell('檔案驗證完成，目前只是預覽，尚未寫入任何資料。');
-  }catch(e){incoming=null;plan=null;tell('檔案未通過檢查，沒有改動任何紀錄：'+e.message,true)}
+   if(this.files?.[0]!==file)return;
+   incoming=core.validate(JSON.parse(text));renderImportPreview();
+  }catch(e){incoming=null;plan=null;updateImportReady();tell('檔案未通過檢查，沒有改動任何紀錄：'+e.message,true)}
  });
  $('backupBefore').addEventListener('click',()=>{
   try{download(core.collect(localStorage,location.origin),'觀護人學習平台-匯入前保護備份-'+stamp()+'.json');
+   importBackupRequested=true;updateImportReady();
    tell('已要求下載匯入前保護備份。請先確認檔案已保存到裝置。');
-  }catch(e){tell('無法備份目前紀錄，已阻止匯入：'+e.message,true)}
+  }catch(e){importBackupRequested=false;updateImportReady();tell('無法備份目前紀錄，已阻止匯入：'+e.message,true)}
  });
  $('restore').addEventListener('click',()=>{
-  if(!incoming||!plan)return;
+  if(!incoming||!plan||!importBackupRequested)return;
   if(!$('confirmSafe').checked||!$('confirmTabs').checked){tell('請先下載並確認保存匯入前備份，並關閉其他正在作答的分頁。',true);return;}
-  if(!window.confirm('最後確認：匯入時新增資料，遇不同內容保留本機原始版本，其他版本存入衝突清單。確定繼續？'))return;
+  const restore=plan.mode==='restore';
+  if(!window.confirm(restore?'最後確認：將以此備份覆蓋檔案包含的模組；本機獨有的作答及較新進度可能被取代。請確認保護備份已保存。確定繼續？':'最後確認：匯入時新增資料，遇不同內容保留本機原始版本，其他版本存入衝突清單。確定繼續？'))return;
   try{
    // Always rebuild and validate to stop stale previews and cross-tab edits.
    const now=current();
