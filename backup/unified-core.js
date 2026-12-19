@@ -41,7 +41,14 @@
  const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
  const isObj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
  const copy=x=>JSON.parse(JSON.stringify(x));
- const equal=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+ // JSON objects with different property insertion orders represent the same data.
+ function equal(a,b){
+  if(a===b)return true;
+  if(Array.isArray(a)||Array.isArray(b))return Array.isArray(a)&&Array.isArray(b)&&a.length===b.length&&a.every((v,i)=>equal(v,b[i]));
+  if(!isObj(a)||!isObj(b))return false;
+  const keys=Object.keys(a);
+  return keys.length===Object.keys(b).length&&keys.every(k=>own(b,k)&&equal(a[k],b[k]));
+ }
  function safe(x,depth=0,parts=[]){if(depth>45)return false;if(x===null||typeof x==='boolean'||typeof x==='string')return true;
   if(typeof x==='number')return Number.isFinite(x);
   if(Array.isArray(x))return (x.length<=MAX_ITEMS||parts.join('.')==='plan.days')&&x.every(v=>safe(v,depth+1,parts));
@@ -214,6 +221,36 @@
   assert(Object.values(changes).reduce((n,x)=>n+x.length,0)<=MAX_FILE,'匯入資料量過大，請分模組還原');
   return {changes,stats,conflicts:newConflicts,archiveCount:archive.entries.length,baseline:copy(current)};
  }
+ // Explicit restore for an already consolidated backup. Only included modules are
+ // replaced; omitted modules and unrelated browser keys are never removed.
+ // Reuse the conservative planner's conflict archive to retain alternate versions.
+ function planRestore(current,bundle){
+  const merged=plan(current,bundle);
+  const changes=Object.create(null),stats=[];
+  const detail=(key,v)=>{
+   if(names[key]?.kind==='lectures'){
+    const completed=v.lessons.filter(x=>x.watchedMinutes===x.durationMinutes).length;
+    const minutes=v.lessons.reduce((n,x)=>n+x.watchedMinutes,0);
+    return completed+'/'+v.lessons.length+' 堂完成；'+minutes+' 分鐘';
+   }
+   return count(key,v)+' 筆／項';
+  };
+  for(const row of modules){
+   const key=row.key;
+   if(!own(bundle.data,key)){stats.push({key,name:row.name,status:'not-in-backup',added:0,conflicts:0});continue;}
+   const next=parseValue(key,bundle.data[key]),hasLocal=own(current,key);
+   const local=hasLocal?parseValue(key,current[key]):null;
+   const changed=!hasLocal||!equal(local,next);
+   if(changed)changes[key]=bundle.data[key];
+   stats.push({key,name:row.name,status:changed?(hasLocal?'replace':'new'):'unchanged',
+    added:hasLocal?Math.max(0,count(key,next)-count(key,local)):count(key,next),
+    conflicts:merged.stats.find(x=>x.key===key)?.conflicts||0,
+    detail:(hasLocal?detail(key,local):'無本機模組')+' → '+detail(key,next)});
+  }
+  if(own(merged.changes,CONFLICT_KEY))changes[CONFLICT_KEY]=merged.changes[CONFLICT_KEY];
+  assert(Object.values(changes).reduce((n,x)=>n+x.length,0)<=MAX_FILE,'匯入資料量過大，請分模組還原');
+  return {...merged,changes,stats,mode:'restore'};
+ }
  // Recover an explicitly selected alternate self-rating, not the entire session.
  // Other local fields (answers, timers and lecture progress) stay untouched.
  function ratingRecoveryCandidates(current){
@@ -354,6 +391,6 @@
   }
   return changed.length;
  }
- return {FORMAT,SCHEMA,CONFLICT_KEY,modules,collect,validate,storageSnapshot,parseValue,plan,
+ return {FORMAT,SCHEMA,CONFLICT_KEY,modules,collect,validate,storageSnapshot,parseValue,plan,planRestore,
   ratingRecoveryCandidates,planRatingRecovery,apply,previewClear,applyClear};
 });

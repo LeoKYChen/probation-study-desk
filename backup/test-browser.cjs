@@ -27,7 +27,7 @@ async function takeDownload(page,click){
 }
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
- const base='http://127.0.0.1:'+server.address().port, browser=await chromium.launch({headless:true});
+ const base='http://127.0.0.1:'+server.address().port, browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_EXECUTABLE?{executablePath:process.env.CHROMIUM_EXECUTABLE}:{})});
  try{
   // Reproduce a clean learner profile that only visited two daily questions.
   const emptyCtx=await browser.newContext({viewport:{width:390,height:844},locale:'zh-TW'});
@@ -165,6 +165,39 @@ async function takeDownload(page,click){
   assert.match(await recovery.locator('#ratingRecoverySummary').innerText(),/沒有尚待復原/);
   assert.equal(await recovery.locator('#recoverRatings').isDisabled(),true);
   await recoveryCtx.close();
+  // Explicit authoritative restore is opt-in and requires a fresh protection backup.
+  const restoreCtx=await browser.newContext({viewport:{width:390,height:844},locale:'zh-TW'});
+  const restorePage=await restoreCtx.newPage();await restorePage.goto(base+'/backup/');
+  const lectureKey='psd-lecture-planner-v1';
+  const course={id:'c',name:'心理學',subject:'心理學'};
+  const lesson={id:'c_1',courseId:'c',title:'第1堂',durationMinutes:180,watchedMinutes:0};
+  const localLecture={schema:1,settings:{},courses:[course],lessons:[lesson],activities:[],plan:null};
+  const remoteLecture={...localLecture,lessons:[{...lesson,watchedMinutes:180}],activities:[{id:'p',lessonId:'c_1',completedMinutes:180}]};
+  await restorePage.evaluate(({lectureKey,localLecture})=>{localStorage.setItem(lectureKey,JSON.stringify(localLecture));localStorage.setItem('jj-font','18');},{lectureKey,localLecture});
+  await restorePage.reload();
+  const repair={...bundle,data:{[lectureKey]:json(remoteLecture)}};
+  await restorePage.locator('#importFile').setInputFiles({name:'repair.json',mimeType:'application/json',buffer:Buffer.from(json(repair))});
+  await restorePage.locator('#preview').waitFor({state:'visible'});
+  assert.equal(await restorePage.locator('#importMode').inputValue(),'merge');
+  await restorePage.locator('#importMode').selectOption('restore');
+  assert.match(await restorePage.locator('#previewTable').innerText(),/0\/1 堂完成.*1\/1 堂完成/);
+  assert.equal(await restorePage.locator('#restoreWarning').isVisible(),true);
+  assert.deepEqual(await restorePage.evaluate(k=>JSON.parse(localStorage.getItem(k)),lectureKey),localLecture);
+  await restorePage.locator('#confirmSafe').check();await restorePage.locator('#confirmTabs').check();
+  assert.equal(await restorePage.locator('#restore').isDisabled(),true,'actual backup download must be requested first');
+  await takeDownload(restorePage,()=>restorePage.locator('#backupBefore').click());
+  assert.equal(await restorePage.locator('#restore').isEnabled(),true);
+  await restorePage.locator('#importMode').selectOption('merge');
+  await restorePage.locator('#importMode').selectOption('restore');
+  assert.equal(await restorePage.locator('#restore').isDisabled(),true,'changing mode invalidates confirmations');
+  await takeDownload(restorePage,()=>restorePage.locator('#backupBefore').click());
+  await restorePage.locator('#confirmSafe').check();await restorePage.locator('#confirmTabs').check();
+  restorePage.on('dialog',dialog=>dialog.accept());
+  await restorePage.locator('#restore').click();
+  assert.match(await restorePage.locator('#message').innerText(),/完成匯入/);
+  assert.deepEqual(await restorePage.evaluate(k=>JSON.parse(localStorage.getItem(k)),lectureKey),remoteLecture);
+  assert.equal(await restorePage.evaluate(()=>localStorage.getItem('jj-font')),'18');
+  await restoreCtx.close();
   console.log('PASS browser: mobile backup/import, selective rating recovery, legacy hidden, confirmed clearing and conflict preservation');
   await a.close();await b.close();
  }finally{await browser.close();server.close();}

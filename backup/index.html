@@ -70,8 +70,14 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 <p class="file-hint" id="importFileName" role="status" aria-live="polite">尚未選取檔案</p>
 <section id="preview" hidden aria-label="匯入預覽">
 <h3>匯入資料預覽</h3>
+<label for="importMode">匯入方式</label>
+<select id="importMode" class="clear-input">
+<option value="merge">安全合併（保留本機優先）</option>
+<option value="restore">採用完整備份版本（覆蓋檔案內模組）</option>
+</select>
+<p class="note" id="restoreWarning" hidden><strong>覆蓋模式：</strong>只用於已核對的完整或合併修復備份。檔案內的每個模組將以備份內容為準，可能取代較新的本機作答、設定及進度；備份未含的模組保留。請先下載保護備份。</p>
 <p id="source"></p>
-<div class="tableWrap"><table><thead><tr><th>學習模組</th><th>處理方式</th><th>新增</th><th>衝突版本</th></tr></thead><tbody id="previewTable"></tbody></table></div>
+<div class="tableWrap"><table><thead><tr><th>學習模組</th><th>處理方式</th><th>新增</th><th>衝突版本</th><th>還原前後</th></tr></thead><tbody id="previewTable"></tbody></table></div>
 <p class="note" id="conflicts"></p>
 <h3>匯入前保護</h3>
 <div class="actions"><button type="button" id="backupBefore">先下載這台裝置的保護備份</button></div>
@@ -82,7 +88,7 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 </div>
 <div class="card">
 <h2>③ 保留兩台裝置的不同答案</h2>
-<p>遇到相同題目或同一天的不同版本，系統<strong>不會自動覆蓋原答案</strong>。這台裝置的原紀錄保留，備份中的不同版本會另存成「衝突紀錄」，以免消失。你可以下載衝突版本檔自行保存、比較；目前不會自動替你選擇哪一份比較好。</p>
+<p>遇到相同題目或同一天的不同版本，系統<strong>不會自動覆蓋原答案</strong>。這台裝置的原紀錄保留，備份中的不同版本會另存成「衝突紀錄」，以免消失。你可以下載衝突版本檔自行保存、比較；安全合併不會自動替你選擇哪一份比較好。若已在其他地方核對並整合完整備份，可在上方明確選擇「採用完整備份版本」；同一模組的本機獨有內容也可能被取代。</p>
 <div class="actions"><button type="button" id="downloadConflicts">下載衝突版本 JSON</button></div>
 </div>
 <div class="card" aria-labelledby="recoverTitle">
@@ -108,7 +114,7 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 <label for="clearTyped">請輸入「清除」以確認這次操作：</label>
 <input class="clear-input" id="clearTyped" type="text" maxlength="2" autocomplete="off" placeholder="輸入清除">
 <div class="actions"><button type="button" id="clearLearning" class="danger-button" disabled>確認清除這台裝置的學習紀錄</button></div>
-<p class="danger-caption">此操作不能直接復原。如需找回紀錄，請使用清除前的完整備份匯入；函授同堂觀看分鐘數若有差異，安全合併會留作衝突版本，須手動核對。</p>
+<p class="danger-caption">此操作不能直接復原。如需找回紀錄，請使用清除前的完整備份匯入；函授同堂觀看分鐘數若有差異，安全合併會留作衝突版本；若要採用已核對的完整備份，請選擇覆蓋模式。</p>
 </div>
 <p id="message" role="status" aria-live="polite">此功能僅在你的瀏覽器中處理檔案。</p>
 </main>
