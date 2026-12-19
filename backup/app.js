@@ -56,7 +56,7 @@
     count=val.entries.length;
     status=count+' 組自訂批改提示詞';
    }else if(m.kind==='sessions'){
-    const sessions=Object.values(val.sessions).filter(x=>x&&typeof x==='object'&&!Array.isArray(x));
+    const sessions=Object.values(val.sessions).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)).flatMap(day=>[day,...(Array.isArray(day.repeatAttempts)?day.repeatAttempts:[])]);
     count=sessions.filter(meaningfulSession).length;
     pending=sessions.length-count;
     status=count+' 筆已開始／有作答紀錄'+(pending?'；'+pending+' 筆尚未開始的工作階段':'');
@@ -189,7 +189,7 @@
   $('restoreWarning').hidden=!restore;
   $('conflicts').textContent=restore
     ?'將採用備份內容；既有衝突版本仍保存。即使有本機獨有紀錄也可能被取代，請務必核對預覽及保護備份。'
-    :plan.conflicts.length?'本次發現 '+plan.conflicts.length+' 筆不同版本：保留本機原紀錄，備份中的不同內容另存為衝突版本。':'沒有發現新的不同版本衝突。';
+    :plan.conflicts.length?'本次發現 '+plan.conflicts.length+' 筆不同版本：同日不同題可另外新增，無法安全合併的版本另存為衝突版本。':'沒有發現新的不同版本衝突。';
   $('restore').textContent=restore?'確認採用完整備份版本':'確認安全合併還原';
   $('preview').hidden=false;updateImportReady();
   tell('檔案驗證完成，目前只是預覽，尚未寫入任何資料。');
@@ -228,7 +228,7 @@
   if(!incoming||!plan||!importBackupRequested)return;
   if(!$('confirmSafe').checked||!$('confirmTabs').checked){tell('請先下載並確認保存匯入前備份，並關閉其他正在作答的分頁。',true);return;}
   const restore=plan.mode==='restore';
-  if(!window.confirm(restore?'最後確認：將以此備份覆蓋檔案包含的模組；本機獨有的作答及較新進度可能被取代。請確認保護備份已保存。確定繼續？':'最後確認：匯入時新增資料，遇不同內容保留本機原始版本，其他版本存入衝突清單。確定繼續？'))return;
+  if(!window.confirm(restore?'最後確認：將以此備份覆蓋檔案包含的模組；本機獨有的作答及較新進度可能被取代。請確認保護備份已保存。確定繼續？':'最後確認：匯入時新增資料（含每日30分鐘同日不同題）；同題的不同內容仍保留本機版本，另存衝突版本。確定繼續？'))return;
   try{
    // Always rebuild and validate to stop stale previews and cross-tab edits.
    const now=current();

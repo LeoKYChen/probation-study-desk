@@ -111,7 +111,7 @@
     practicingRepeat=repeat;
     session=record;
     render();
-    if(repeat)say('已開啟 '+iso+' 的獨立重練。原本的完成紀錄與作答會保留。');
+    if(repeat)say('已開啟 '+iso+(record.importedAdditional?' 的跨裝置匯入題。':' 的獨立重練。')+'原本的完成紀錄與作答會保留。');
     else if(iso!==today)say('已切換至 '+iso+' 的練習。這一天的作答、草稿及自評會獨立保存。');
     else $('notice').hidden=true;
     $('todayHeading').scrollIntoView({block:'start',behavior:'smooth'});
@@ -145,7 +145,7 @@
     }
     showPractice(attempt,true);
   }
-  function openStoredAttempt(iso,index){const record=repeatAttempts(store.sessions[iso])[index];if(record){pause();showPractice(record,true);}}
+  function openStoredAttempt(iso,index){const original=store.sessions[iso],record=index===-1?original:repeatAttempts(original)[index];if(record?.date===iso){pause();showPractice(record,index!==-1);}}
   function nextCoreQuestion(){
     if(!Core||!usesCore(session.date)||session.date!==isoTaipei()||(!session.finished&&!session.rating)||!hasProgress()||!canSave)return;
     pause();const original=store.sessions[session.date];const pending=repeatAttempts(original).filter(a=>a.additionalCore&&!a.finished&&!a.rating).at(-1);
@@ -350,7 +350,7 @@
     renderCoreProgress();
     const weekStart=dayIndex(today)-((dayNumber(today)+6)%7);$('historyContent').replaceChildren();for(let i=0;i<7;i++){const d=new Date((weekStart+i)*86400000).toISOString().slice(0,10),s=store.sessions[d],attempts=repeatAttempts(s),completed=!!s?.finished||attempts.some(a=>a.finished),seconds=Number(s?.elapsed||0)+attempts.reduce((n,a)=>n+Number(a.elapsed||0),0),cell=document.createElement('button');cell.type='button';cell.className='day-cell'+(d===today?' today':'')+(completed?' finished':'')+(session?.date===d?' selected':'');cell.disabled=d>today;cell.setAttribute('aria-pressed',String(session?.date===d));cell.setAttribute('aria-label',d+' '+(completed?'已完成':d>today?'尚未到來':'可進入練習'));cell.addEventListener('click',()=>selectWeekPractice(d));const strong=document.createElement('strong');strong.textContent='週'+'一二三四五六日'[i];const rest=document.createElement('span');rest.textContent=completed?'完成':seconds?`${Math.floor(seconds/60)}分`:'—';cell.append(strong,rest);$('historyContent').append(cell);} $('returnToday').hidden=session?.date===today&&(!practicingRepeat||session.additionalCore); $('weekPracticeHint').textContent=session?.date===today?'點選本週已過日期，可補做或接續該日練習；未到日期不可提前作答。':'目前補練 '+session.date+'：進度、草稿及自評均按當天保存。';
   }
-  function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}const sub=recordSubject(session.date,session);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${session.additionalCore?'｜追加練習':practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=session.coreSubject?(session.coreReason||'觀護人核心題庫｜動態選題'):sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
+  function render(){const iso=isoTaipei();if(!selectedPracticeDate&&iso!==session.date){pause();loadToday();}const sub=recordSubject(session.date,session);$('todayDate').textContent=`${session.date}｜星期${DAY_NAMES[sub.day]}${session.importedAdditional?'｜跨裝置匯入題':session.additionalCore?'｜追加練習':practicingRepeat?'｜重練':''}`;$('todayHeading').textContent=sub.label;$('todayDescription').textContent=session.coreSubject?(session.coreReason||'觀護人核心題庫｜動態選題'):sub.sunday?'錯題複習20分鐘＋共同科目10分鐘（快速版各6／4分鐘）':sub.day===6?`本週主攻：${sub.target}；下週交替。`:'今天只讀這一科，題目依科目從本模組考古題選題池選出（含相關類科）。';
     $('phases').replaceChildren();const lengths=sessionDurations(session),names=phaseTitles(session.date,session.mode,session.practiceMode,session);for(let i=0;i<names.length;i++){const li=document.createElement('li');li.className=i<session.phase?'done':i===session.phase?'active':'';li.setAttribute('aria-current',i===session.phase?'step':'false');const label=document.createElement('strong');label.textContent=names[i];const minutes=document.createElement('span');minutes.textContent=`${lengths[i]}分鐘`;li.append(label,minutes);$('phases').append(li);}
     renderControls();renderQuestion();renderRatings();renderStats();renderReviewPanel();renderEssaySelection();window.dispatchEvent(new CustomEvent('study30:render'));}
   function renderReviewPanel(){
