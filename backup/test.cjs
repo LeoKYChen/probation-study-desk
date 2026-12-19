@@ -250,3 +250,56 @@ function explicitRestoreOfConsolidatedBackup(){
 }
 explicitRestoreOfConsolidatedBackup();
 console.log('PASS explicit consolidated restore: coherent lecture state, omitted modules preserved, preview, alternate versions, rollback, idempotency, semantic equality');
+
+function mergeDistinctDailyQuestions(){
+ const d='2026-12-19';
+ const record=(questionId,answer,createdAt)=>({date:d,mode:'30',questionId,commonQuestionId:null,phase:0,remaining:300,elapsed:0,notes:[],rating:null,finished:false,createdAt,updatedAt:createdAt,essayDrafts:{[questionId]:{fullAnswer:answer}}});
+ const a=record('juvenile-Q1','手機草稿','2026-12-19T02:00:00Z');
+ const b=record('procedure-Q4','平板草稿','2026-12-19T03:00:00Z');
+ const c=record('criminal-Q2','追加題草稿','2026-12-19T04:00:00Z');
+ const unpack=s=>JSON.parse(s.getItem(key)).sessions[d];
+ for(const [first,second] of [[a,{...b,repeatAttempts:[c]}],[b,a]]){
+  const storage=mock({[key]:sessions({[d]:first})});
+  const bundle=env({[key]:sessions({[d]:second})});
+  const preview=core.plan(core.storageSnapshot(storage),bundle);
+  assert.equal(storage.writes.length,0);
+  assert.equal(preview.stats.find(x=>x.key===key).added,second.repeatAttempts?2:1);
+  assert.equal(preview.conflicts.length,0);
+  core.apply(storage,preview);
+  const day=unpack(storage);
+  assert.deepEqual(Object.keys(day.essayDrafts),[first.questionId]);
+  assert.equal(day.repeatAttempts[0].questionId,second.questionId);
+  assert.equal(day.repeatAttempts[0].essayDrafts[second.questionId].fullAnswer,second.essayDrafts[second.questionId].fullAnswer);
+  assert.equal(day.repeatAttempts[0].importedAdditional,true);
+  assert.equal(day.repeatAttempts[0].repeatAttempts,undefined);
+  if(second.repeatAttempts)assert.equal(day.repeatAttempts[1].questionId,c.questionId);
+  assert.deepEqual(Object.keys(core.plan(core.storageSnapshot(storage),bundle).changes),[],'repeat import may not duplicate attempts');
+  // A same-question conflicting draft is never overwritten or counted twice.
+  const changed={...second,essayDrafts:{[second.questionId]:{fullAnswer:'另一稿'}}};
+  const conflictPlan=core.plan(core.storageSnapshot(storage),env({[key]:sessions({[d]:changed})}));
+  assert.equal(conflictPlan.conflicts.length,1);
+  assert.equal(conflictPlan.changes[key],undefined);
+ }
+ // Passing an already consolidated day back to the first device must not duplicate A.
+ const tablet=mock({[key]:sessions({[d]:b})});
+ core.apply(tablet,core.plan(core.storageSnapshot(tablet),env({[key]:sessions({[d]:a})})));
+ const phone=mock({[key]:sessions({[d]:a})});
+ core.apply(phone,core.plan(core.storageSnapshot(phone),core.collect(tablet,'https://tablet.test')));
+ assert.equal(unpack(phone).repeatAttempts.length,1);
+ assert.equal(unpack(phone).repeatAttempts[0].questionId,b.questionId);
+ // Explicit replacement still uses the full archive instead of silently losing a distinct local question.
+ const backup=env({[key]:sessions({[d]:b})});
+ const before=mock({[key]:sessions({[d]:a})});
+ const replace=core.planRestore(core.storageSnapshot(before),backup);
+ assert.equal(replace.conflicts.length,1);
+ core.apply(before,replace);
+ assert.equal(unpack(before).questionId,b.questionId);
+ assert.equal(unpack(before).repeatAttempts,undefined);
+ // Nonconforming incoming records are archived, never added as unusable attempts.
+ const malformed=mock({[key]:sessions({[d]:a})});
+ const invalid=core.plan(core.storageSnapshot(malformed),env({[key]:sessions({[d]:{...b,mode:'invalid'}})}));
+ assert.equal(invalid.conflicts.length,1);
+ assert.equal(invalid.changes[key],undefined);
+}
+mergeDistinctDailyQuestions();
+console.log('PASS cross-device same-day different questions: independent drafts, both directions, nested attempts, deduplication, same-question conflicts and explicit restore');
