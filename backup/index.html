@@ -89,7 +89,7 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 </div>
 <div class="card">
 <h2>③ 保留兩台裝置的不同答案</h2>
-<p>遇到相同題目或同一天的不同版本，系統<strong>不會自動覆蓋原答案</strong>。這台裝置的原紀錄保留，備份中的不同版本會另存成「衝突紀錄」，以免消失。你可以下載衝突版本檔自行保存、比較；安全合併不會自動替你選擇哪一份比較好。若已在其他地方核對並整合完整備份，可在上方明確選擇「採用完整備份版本」；同一模組的本機獨有內容也可能被取代。</p>
+<p>遇到相同題目或同一天的不同版本，系統<strong>不會自動覆蓋原答案</strong>。這台裝置的原紀錄保留，備份中的不同版本會另存成「衝突紀錄」，以免消失。你可以下載衝突版本檔自行保存、比較；安全合併不會自動替你選擇哪一份答案比較好。每日30分鐘若同一天是不同題目，符合紀錄格式的題目會另外保留，請到進度管理的月曆點選日期查看跨裝置匯入題；尚未開始的題目不算已完成練習。若已在其他地方核對並整合完整備份，可在上方明確選擇「採用完整備份版本」；同一模組的本機獨有內容也可能被取代。</p>
 <div class="actions"><button type="button" id="downloadConflicts">下載衝突版本 JSON</button></div>
 </div>
 <div class="card" aria-labelledby="recoverTitle">
@@ -120,6 +120,6 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 <p id="message" role="status" aria-live="polite">此功能僅在你的瀏覽器中處理檔案。</p>
 </main>
 <footer>個人作答、筆記與 AI 評語可能含私人資料；請只上傳到你的私人 Google Drive，勿上傳公開 GitHub 或分享公開連結。這個頁面不支援舊模組單獨 JSON 直接合併，舊檔請仍從原模組匯入。</footer>
-<script src="./unified-core.js?v=20261219-restore"></script><script src="./app.js?v=20261219-restore"></script>
+<script src="./unified-core.js?v=20261219-multi-question"></script><script src="./app.js?v=20261219-multi-question"></script>
 </body>
 </html>
