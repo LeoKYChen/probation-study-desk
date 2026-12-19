@@ -293,5 +293,6 @@
   }catch(e){refreshClear();tell('已停止清除：'+e.message,true);}
  });
  $('refresh').addEventListener('click',refresh);
+ $('importMode').disabled=typeof core.planRestore!=='function';
  refresh();
 })();

@@ -71,10 +71,11 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 <section id="preview" hidden aria-label="匯入預覽">
 <h3>匯入資料預覽</h3>
 <label for="importMode">匯入方式</label>
-<select id="importMode" class="clear-input">
+<select id="importMode" class="clear-input" disabled>
 <option value="merge">安全合併（保留本機優先）</option>
 <option value="restore">採用完整備份版本（覆蓋檔案內模組）</option>
 </select>
+<p class="file-hint">若匯入方式無法選擇，請重新整理頁面以載入新版程式；不要清除瀏覽資料。</p>
 <p class="note" id="restoreWarning" hidden><strong>覆蓋模式：</strong>只用於已核對的完整或合併修復備份。檔案內的每個模組將以備份內容為準，可能取代較新的本機作答、設定及進度；備份未含的模組保留。請先下載保護備份。</p>
 <p id="source"></p>
 <div class="tableWrap"><table><thead><tr><th>學習模組</th><th>處理方式</th><th>新增</th><th>衝突版本</th><th>還原前後</th></tr></thead><tbody id="previewTable"></tbody></table></div>
@@ -119,6 +120,6 @@ footer{color:#607267;font-size:13px}ul{columns:2;max-width:780px;padding-left:24
 <p id="message" role="status" aria-live="polite">此功能僅在你的瀏覽器中處理檔案。</p>
 </main>
 <footer>個人作答、筆記與 AI 評語可能含私人資料；請只上傳到你的私人 Google Drive，勿上傳公開 GitHub 或分享公開連結。這個頁面不支援舊模組單獨 JSON 直接合併，舊檔請仍從原模組匯入。</footer>
-<script src="./unified-core.js"></script><script src="./app.js"></script>
+<script src="./unified-core.js?v=20261219-restore"></script><script src="./app.js?v=20261219-restore"></script>
 </body>
 </html>
