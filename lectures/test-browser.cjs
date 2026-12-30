@@ -21,6 +21,33 @@ const server=http.createServer((req,res)=>{
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const browser=await chromium.launch({headless:true});
  try{
+  // Holiday and completed states coexist, and rendering/navigation never rewrite study records.
+  for(const width of [320,768]){
+   const context=await browser.newContext({viewport:{width,height:900},locale:'zh-TW',timezoneId:'Asia/Taipei'});
+   const sample={schema:1,settings:{weekdayMinutes:60,weekendMinutes:240,reserveMinutes:30,examDate:'',reviewDays:14,strategy:'sequential',planDays:30,maxSubjectsPerDay:2,subjectRules:{},fixedDays:['','','','','','','']},courses:[],lessons:[],activities:[{id:'read_1',date:'2027-02-04',type:'reading',subject:'心理學',title:'閱讀',lessonId:'',plannedMinutes:25,completedMinutes:25,actualMinutes:20,status:'completed',notes:'',needsReview:false}],plan:null};
+   await context.addInitScript(raw=>localStorage.setItem('psd-lecture-planner-v1',raw),JSON.stringify(sample));
+   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+   await page.clock.setFixedTime(new Date('2027-02-01T09:00:00+08:00'));
+   await page.goto('http://127.0.0.1:'+server.address().port+'/lectures/');
+   assert.equal(await page.locator('#calendarMonth').innerText(),'2027年2月');
+   assert.equal(await page.locator('.calendar-cell.is-office-holiday').count(),8);
+   const holiday=page.locator('[data-date="2027-02-04"].calendar-cell');
+   assert.equal(await holiday.locator('.calendar-office-badge').innerText(),'假');
+   assert.match(await holiday.getAttribute('class'),/completed/);
+   assert.match(await holiday.locator('.calendar-status').innerText(),/已完成/);
+   assert.equal(await page.locator('[data-date="2027-02-13"] .calendar-office-badge').innerText(),'休');
+   assert.equal(await page.locator('[data-date="2027-02-11"] .calendar-office-badge').count(),0);
+   await holiday.click();
+   assert.match(await page.locator('#calendarDetails').innerText(),/春節連假/);
+   assert.match(await page.locator('#calendarDetails').innerText(),/已完成/);
+   await page.locator('#nextMonth').click();
+   assert.equal(await page.locator('[data-date="2027-03-01"] .calendar-office-badge').innerText(),'假');
+   await page.locator('#prevMonth').click();
+   assert.equal(await page.evaluate(()=>localStorage.getItem('psd-lecture-planner-v1')),JSON.stringify(sample));
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'holiday month layout overflow');
+   assert.deepEqual(errors,[]);
+   await context.close();
+  }
   for(const width of [390,1280]){
    const context=await browser.newContext({viewport:{width,height:900}});
    const page=await context.newPage();

@@ -317,6 +317,8 @@
   }
   function renderCalendarDetails(plan){
     const box=$('calendarDetails');box.replaceChildren();box.append(make('h4',selectedDate));
+    const office=core.officeDayInfo(selectedDate);
+    if(office&&office.kind!=='weekday')box.append(make('p','辦公日曆：'+office.label,'office-day-detail'));
     const items=core.calendarItems(state,selectedDate,plan);
     const total=items.reduce((n,a)=>n+a.plannedMinutes,0),actual=items.reduce((n,a)=>n+a.actualMinutes,0);
     box.append(make('p','學習可用 '+minutes(core.capacity(state.settings,selectedDate))+'；預排 '+minutes(total)+'；實際 '+minutes(actual)+'。'));
@@ -362,8 +364,12 @@
       const total=items.reduce((n,a)=>n+a.plannedMinutes,0),done=items.filter(a=>a.status==='completed').length;
       const started=items.some(a=>a.status!=='pending'||a.completedMinutes>0),review=items.some(a=>a.needsReview);
       const stateClass=done&&done===items.length?' completed':started?' inprogress':'';
-      const cell=make('button',undefined,'calendar-cell'+(total?' has-plan':' no-plan')+stateClass+(date===core.todayTaipei()?' is-today':''));
-      cell.type='button';cell.setAttribute('aria-pressed',String(selectedDate===date));cell.append(make('span',String(d),'date'));
+      const office=core.officeDayInfo(date),offDay=office&&office.kind!=='weekday';
+      const cell=make('button',undefined,'calendar-cell'+(total?' has-plan':' no-plan')+stateClass+(date===core.todayTaipei()?' is-today':'')+(offDay?' is-office-'+office.kind:''));
+      cell.type='button';cell.dataset.date=date;cell.setAttribute('aria-pressed',String(selectedDate===date));
+      const dateLine=make('span',undefined,'calendar-date-line');dateLine.append(make('span',String(d),'date'));
+      if(offDay)dateLine.append(make('span',office.kind==='holiday'?'假':'休','calendar-office-badge'));
+      cell.append(dateLine);
       let description='未安排';
       if(items.length){
         const subjects=[...new Set(items.map(a=>a.subject))];
@@ -371,7 +377,7 @@
         const label=(done===items.length?'✓ 已完成':started?'◐ 進行中':'○ 未開始')+' '+done+'/'+items.length+(review?' ↻':'');
         cell.append(make('span',label,'calendar-status'));description=subjects.join('、')+'，預排 '+minutes(total)+'，'+label;
       }else cell.append(make('span','未安排','no-plan-text'));
-      cell.setAttribute('aria-label',date+'：'+description);
+      cell.setAttribute('aria-label',date+'：'+(offDay?office.label+'；':'')+description);
       cell.addEventListener('click',()=>{selectedDate=date;renderCalendar(plan);});
       grid.append(cell);
     }
