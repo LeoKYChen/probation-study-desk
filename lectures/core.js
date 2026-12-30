@@ -13,6 +13,30 @@
   const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&!Number.isNaN(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
   const datePlus=(s,n)=>new Date(Date.parse(s+'T00:00:00Z')+n*86400000).toISOString().slice(0,10);
   const dayOf=s=>new Date(s+'T00:00:00Z').getUTCDay();
+  // 116 年政府行政機關辦公日曆表（行政院 115.05.21 院授人培字第1153026132號函）。
+  // https://www.dgpa.gov.tw/information?uid=30&pid=12982
+  // 僅供月曆呈現，不得用於 capacity、schedule 或變更已儲存的學習紀錄。
+  // 逐日核對公告：121 個放假日（含 104 個週末日、17 個平日放假），無週末補班。
+  const OFFICE_HOLIDAYS_2027=Object.freeze({
+    '01-01':'開國紀念日',
+    '02-04':'春節連假','02-05':'除夕','02-06':'春節','02-07':'春節連假','02-08':'春節連假','02-09':'春節補假','02-10':'春節補假',
+    '02-28':'和平紀念日','03-01':'和平紀念日補假',
+    '04-04':'兒童節','04-05':'清明節','04-06':'兒童節補假',
+    '04-30':'勞動節補假','05-01':'勞動節',
+    '06-09':'端午節','09-15':'中秋節','09-28':'教師節',
+    '10-10':'國慶日','10-11':'國慶日補假','10-25':'臺灣光復暨金門古寧頭大捷紀念日',
+    '12-24':'行憲紀念日補假','12-25':'行憲紀念日','12-31':'次年開國紀念日補假'
+  });
+  function officeDayInfo(date){
+    if(!validDate(date))return null;
+    const verified=date.slice(0,4)==='2027';
+    const name=verified?OFFICE_HOLIDAYS_2027[date.slice(5)]:undefined;
+    if(name)return {kind:'holiday',label:name,verified};
+    const day=dayOf(date);
+    if(day===0||day===6)return {kind:'weekend',label:verified?'週末放假':'週末（未核對該年度辦公日曆表）',verified};
+    return {kind:'weekday',label:verified?'上班日':'平日（未核對該年度辦公日曆表）',verified};
+  }
+
   const validSubject=s=>typeof s==='string'&&s.trim().length>0&&s.trim().length<=50&&s.trim()===s&&!/[<>\x00-\x1f]/.test(s)&&!['__proto__','constructor','prototype'].includes(s);
   const empty=()=>({schema:1,settings:{weekdayMinutes:60,weekendMinutes:240,reserveMinutes:30,examDate:'',reviewDays:14,strategy:'sequential',planDays:30,maxSubjectsPerDay:2,subjectRules:{},fixedDays:['','','','','','','']},courses:[],lessons:[],activities:[],plan:null});
   const todayTaipei=()=>{
@@ -318,5 +342,5 @@
     return validDate(end)?end:null;
   }
 
-  return {calendarItems,saveActivity,removeActivity,observedForecast,taskKey,KEY,SUBJECTS,STRATEGIES,empty,normalize,addCourse,updateLesson,removeCourse,capacity,remaining,schedule,forecast,delay,todayTaipei,datePlus,validDate,validSubject};
+  return {officeDayInfo,calendarItems,saveActivity,removeActivity,observedForecast,taskKey,KEY,SUBJECTS,STRATEGIES,empty,normalize,addCourse,updateLesson,removeCourse,capacity,remaining,schedule,forecast,delay,todayTaipei,datePlus,validDate,validSubject};
 });

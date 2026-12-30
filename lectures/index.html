@@ -6,7 +6,7 @@
 <meta name="description" content="觀護人學習平台學習安排、函授進度與每日完成紀錄；不需帳號、無需付費AI。">
 <title>學習管理｜觀護人學習平台</title>
 <link rel="stylesheet" href="./style.css?v=20261030-mobile">
-<link rel="stylesheet" href="./calendar.css">
+<link rel="stylesheet" href="./calendar.css?v=20261230-office-calendar">
 <link rel="stylesheet" href="../assets/study-theme.css">
 <link rel="stylesheet" href="./learning.css?v=20261027-date-fit">
 </head>
@@ -83,6 +83,7 @@
     <section class="calendar-section" aria-labelledby="calendarHeading">
       <div class="calendar-toolbar"><h3 id="calendarHeading">學習進度月曆</h3><div class="calendar-controls"><button type="button" id="prevMonth" aria-label="上一個月">‹</button><strong id="calendarMonth" aria-live="polite"></strong><button type="button" id="nextMonth" aria-label="下一個月">›</button></div></div>
       <p class="calendar-legend">○ 未開始　◐ 進行中　✓ 已完成　↻ 需複習</p>
+      <p class="calendar-legend calendar-office-legend"><span class="calendar-office-badge">假</span> 官方放假日（含補假）　<span class="calendar-office-badge">休</span> 週末。<a href="https://www.dgpa.gov.tw/information?uid=30&amp;pid=12982" target="_blank" rel="noopener noreferrer">116 年辦公日曆表 ↗</a>；其他年度僅標示週末。</p>
       <div class="calendar-weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
       <div id="calendarGrid" class="calendar-grid" aria-label="每月學習進度月曆"></div>
       <div id="calendarDetails" class="calendar-details" aria-live="polite">點選日期，新增、編輯或記錄當天的學習。</div>
@@ -91,5 +92,5 @@
   </section>
 </main>
 <footer><p>學習資料僅儲存在目前瀏覽器，手機與電腦不會自動同步。</p><p>清除網站資料前，請先完成備份。課程時長與考試日期由你自行設定。</p></footer>
-<script src="./core.js?v=20261027"></script><script src="./app.js?v=20261027-date-fit"></script>
+<script src="./core.js?v=20261230-office-calendar"></script><script src="./app.js?v=20261230-office-calendar"></script>
 </body></html>

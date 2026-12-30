@@ -11,6 +11,28 @@ function fake(seed={}){
 }
 function run(){
  const start='2026-10-19';
+ // 116 年辦公日曆：逐日核對公告（121 天，含 17 個平日放假），不調整讀書容量。
+ const weekdayHolidays=[];let offCount=0;
+ for(let date='2027-01-01';date<'2028-01-01';date=core.datePlus(date,1)){
+  const info=core.officeDayInfo(date),weekday=new Date(date+'T00:00:00Z').getUTCDay();
+  assert.equal(info.verified,true);
+  if(info.kind!=='weekday')offCount++;
+  if(info.kind==='holiday'&&weekday!==0&&weekday!==6)weekdayHolidays.push(date);
+  if(weekday===0||weekday===6)assert.notEqual(info.kind,'weekday','無週末補班日');
+ }
+ assert.equal(offCount,121);
+ assert.deepEqual(weekdayHolidays, ['2027-01-01','2027-02-04','2027-02-05','2027-02-08','2027-02-09','2027-02-10','2027-03-01','2027-04-05','2027-04-06','2027-04-30','2027-06-09','2027-09-15','2027-09-28','2027-10-11','2027-10-25','2027-12-24','2027-12-31']);
+ assert.equal(core.officeDayInfo('2027-02-06').kind,'holiday');
+ assert.equal(core.officeDayInfo('2027-02-13').kind,'weekend');
+ assert.equal(core.officeDayInfo('2027-02-11').kind,'weekday');
+ assert.equal(core.officeDayInfo('2026-12-31').verified,false);
+ assert.equal(core.officeDayInfo('2028-01-01').kind,'weekend');
+ assert.equal(core.officeDayInfo('2028-01-01').verified,false);
+ assert.equal(core.officeDayInfo('2027-02-29'),null);
+ const unchanged=core.empty().settings;
+ assert.equal(core.capacity(unchanged,'2027-02-04'),30,'平日假日不得自動增加排課容量');
+ assert.equal(core.capacity(unchanged,'2027-02-06'),210,'原有週末容量保持不變');
+
  let st=core.empty();
  assert.equal(core.remaining(st),0);
  assert.equal(core.todayTaipei().length,10);

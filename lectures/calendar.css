@@ -34,3 +34,13 @@
 .calendar-cell{min-height:68px}
 .calendar-cell .calendar-subject{font-size:9px}
 }
+
+
+/* 日期／辦公假日標示與已完成、進行中的背景色獨立。 */
+.calendar-date-line{display:flex;align-items:center;gap:3px;flex-wrap:wrap;min-width:0}
+.calendar-office-badge{display:inline-block;font-size:10px;font-weight:750;line-height:1.25;padding:1px 3px;border-radius:4px;background:#fbe5e5;color:#9f2929;white-space:nowrap}
+.calendar-cell.is-office-holiday .date,.calendar-cell.is-office-weekend .date{color:#a02d2d}
+.calendar-cell.is-office-weekend .calendar-office-badge{background:#f8eeee;color:#8a4545}
+.calendar-office-legend{line-height:1.55}
+.office-day-detail{color:#9f2929;font-weight:700}
+@media(max-width:700px){.calendar-date-line{gap:2px}.calendar-office-badge{font-size:10px;padding:0 1px}}
