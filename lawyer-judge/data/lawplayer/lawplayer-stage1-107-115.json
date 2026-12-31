@@ -6572,14 +6572,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "111 年綜合法學二-商法強執證交法學英文第 14 題",
-  "body": "依公司法規定，下列有關關係企業之敘述何者正確？(A)A 股份有限公司已發行股份總數為10,000股，B 股份有限公司已發行股份總數為6,000股，股東甲分別持有A 公司及B 公司5,001股，則推定A公司與B 公司有控制從屬關係 (B)A 股份有限公司已發行股份總數為10,000股，B 股份有限公司已發行股份總數為6,000股，股東甲分別持有A 公司及B 公司3,001股，則推定A 公司與B 公司為相互投資公司 (C)C 股份有限公司設有董事甲、乙、丙、丁、戊共5名，D 股份有限公司設有董事甲、乙、己共3名，則推定C 公司與D 公司為控制從屬關係 (D)C 股份有限公司設有董事甲、乙、丙、丁、戊共5名，D 股份有限公司設有董事甲、乙、丁共3名，則推定C 公司與D 公司為控制從屬關係",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/111-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "依公司法規定，下列有關關係企業之敘述何者正確？①A 股份有限公司已發行股份總數為 10,000 股， B 股份有限公司已發行股份總數為 6,000 股，股東甲分別持有 A 公司及 B 公司 5,001 股，則推定 A 公司與 B 公司有控制從屬關係 ②A 股份有限公司已發行股份總數為 10,000 股，B 股份有限公司已 發行股份總數為 6,000 股，股東甲分別持有 A 公司及 B 公司 3,001 股，則推定 A 公司與 B 公司為相 互投資公司 ③C 股份有限公司設有董事甲、乙、丙、丁、戊共 5 名，D 股份有限公司設有董事甲、 乙、己共 3 名，則推定 C 公司與 D 公司為控制從屬關係 ④C 股份有限公司設有董事甲、乙、丙、 丁、戊共 5 名，D 股份有限公司設有董事甲、乙、丁共 3 名，則推定 C 公司與 D 公司為控制從屬關係",
+  "options": [
+   "②③",
+   "②④",
+   "①④",
+   "①③④"
+  ],
+  "answer": "C",
+  "acceptedAnswers": [
+   "C"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=111120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=111120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-111-綜合法學二-商法強執證交法學英文-15",
@@ -13828,14 +13835,21 @@
   "paper": "卷三",
   "paperTitle": "綜合法學二-民法民訴",
   "title": "112 年綜合法學二-民法民訴第 63 題",
-  "body": "甲訴請判決命被告乙將A 地所有權移轉登記予甲，陳稱：某日，甲向乙購買A 地，約定價金為新臺幣（下同）500萬元，已付其中400萬元，乙卻拒不辦理過戶，為此起訴等語。對此，乙請求判決駁回甲之訴，抗辯稱：乙雖有出賣A 地之事，但甲尚未付清積欠之價金100萬元云云。下列敘述，何者錯誤？",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/112-comprehensive-law-2-civil"
+  "body": "甲訴請判決命被告乙將 A 地所有權移轉登記予甲，陳稱：某日，甲向乙購買 A 地，約定價金為新臺 幣（下同）500 萬元，已付其中 400 萬元，乙卻拒不辦理過戶，為此起訴等語。對此，乙請求判決駁 回甲之訴，抗辯稱：乙雖有出賣 A 地之事，但甲尚未付清積欠之價金 100 萬元云云。下列敘述，何者 錯誤？",
+  "options": [
+   "在本訴訟，受訴法院在認為兩造之主張均屬可採時，應在判決主文寫明：乙應於甲給付其 100 萬元 之同時，將 A 地所有權移轉登記予甲等旨，而不得判決甲之請求為全部無理由",
+   "在受訴法院採用上述（A）選項所示判決主文為判決並經確定時，乙得據此判決為執行名義對甲強 制執行",
+   "在本訴訟中，乙就其對甲之 100 萬元價金債權，如不知其得提起反訴時，受訴法院應加以闡明",
+   "在訴訟中，乙抗辯系爭買賣契約已經解除，就甲所積欠之價金，得併為訴之聲明：如法院認為 A 地 所有權移轉登記請求為有理由時，甲應給付乙 100 萬元"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=112120&c=301&s=0201&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=112120&c=301&s=0201&q=1"
  },
  {
   "id": "lawplayer-112-comprehensive-law-2-civil-64",
@@ -39660,14 +39674,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "115 年綜合法學二-商法強執證交法學英文第 40 題",
-  "body": "A 上市公司宣布公開收購B 上市公司之股份，每股收購價格新臺幣（下同）50元，收購期間自公告日起30日，預計收購B 公司已發行股份總數20%，最低收購數量為B 公司股份5%，依證券交易法規定，A 公司於公開收購期間不得有下列何項行為？(A)收購期間調整為自公告日起20日 (B)收購價格調整為55元 (C)最高收購數量調整為已發行股份總數18%",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/115-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "A 上市公司宣布公開收購 B 上市公司之股份，每股收購價格新臺幣（下同）50 元，收購期間自公告 日起 30 日，預計收購 B 公司已發行股份總數 20%，最低收購數量為 B 公司股份 5%，依證券交易法 規定，A 公司於公開收購期間不得有下列何項行為？①收購期間調整為自公告日起 20 日 ②收購價 格調整為 55 元 ③最高收購數量調整為已發行股份總數 18%",
+  "options": [
+   "僅①③",
+   "僅②③",
+   "僅①②",
+   "①②③"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=115110&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=115110&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-115-綜合法學二-商法強執證交法學英文-41",
@@ -46162,14 +46183,21 @@
   "paper": "卷三",
   "paperTitle": "綜合法學二-民法民訴",
   "title": "107 年綜合法學二-民法民訴第 61 題",
-  "body": "關於法院踐行爭點整理之方法及步驟，下列選項所排列之順序，何者正確？(A)曉諭當事人具體主張主要事實及有關聯性之間接事實 (B)確認兩造當事人就主要事實及關聯性間接事實有無爭執 (C)曉諭原告就訴訟標的之特定為敘明或補充 (D)曉諭當事人就事實上爭點聲明證據方法",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-comprehensive-law-2-civil"
+  "body": "關於法院踐行爭點整理之方法及步驟，下列選項所排列之順序，何者正確？①曉諭當事人具體主張 主要事實及有關聯性之間接事實 ②確認兩造當事人就主要事實及關聯性間接事實有無爭執 ③曉 諭原告就訴訟標的之特定為敘明或補充 ④曉諭當事人就事實上爭點聲明證據方法",
+  "options": [
+   "①②③④",
+   "②④③①",
+   "③①②④",
+   "④①②③"
+  ],
+  "answer": "C",
+  "acceptedAnswers": [
+   "C"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=107120&c=301&s=0201&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0201&q=1"
  },
  {
   "id": "lawplayer-107-comprehensive-law-2-civil-62",
@@ -46965,14 +46993,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 11 題",
-  "body": "股票未公開發行之A 股份有限公司，經董事會決議買回股份，請問：以下何項買回目的，符合公司法之規定？(A)轉讓股份予員工 (B)配合附認股權公司債，作為股權轉換之用 (C)為維護公司信用及股東權益所必要而買回，並辦理銷除股份",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "股票未公開發行之 A 股份有限公司，經董事會決議買回股份，請問：以下何項買回目的，符合公司 法之規定？①轉讓股份予員工 ②配合附認股權公司債，作為股權轉換之用 ③為維護公司信用及 股東權益所必要而買回，並辦理銷除股份",
+  "options": [
+   "①符合",
+   "①及③皆符合",
+   "②及③皆符合",
+   "①、②及③皆符合"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-12",
@@ -48174,14 +48209,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 56 題",
-  "body": "In recent decades, in the U.S., cases involving many people injured by the same conduct, known as      ,have become more important than before.mass torts",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "In recent decades, in the U.S., cases involving many people injured by the same conduct, known as ______ , have become more important than before.",
+  "options": [
+   "mass torts",
+   "mass asset",
+   "mass defect",
+   "mass spectrometry"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-57",
@@ -48195,13 +48237,20 @@
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 57 題",
   "body": "Which of the following is not used to describe a defendant in any tort case?",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "options": [
+   "A claimant",
+   "A tortfeasor",
+   "A trespasser",
+   "A wrongdoer"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-58",
@@ -48241,14 +48290,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 59 題",
-  "body": "Under R.O.C. Civil Code, if an offeree responds to an offer by making a      –in effect, proposes termsother than those contained in the original offer—the law treats that response as the legal equivalent of arejection.rejection",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Under R.O.C. Civil Code, if an offeree responds to an offer by making a ______ –in effect, proposes terms other than those contained in the original offer—the law treats that response as the legal equivalent of a rejection.",
+  "options": [
+   "rejection",
+   "acceptance",
+   "offer",
+   "counteroffer"
+  ],
+  "answer": "D",
+  "acceptedAnswers": [
+   "D"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-60",
@@ -48288,14 +48344,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 61 題",
-  "body": "Generally, a contract operates to confer rights and impose duties only on the parties to the contract and noother parties. This contractual relationship is summed up in the term      .novation",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Generally, a contract operates to confer rights and impose duties only on the parties to the contract and no other parties. This contractual relationship is summed up in the term ______ .",
+  "options": [
+   "novation",
+   "privity of contract",
+   "third-party beneficiary contract",
+   "privity in possession"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-62",
@@ -48308,14 +48371,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 62 題",
-  "body": "Which of the following statements best describes the function or purpose of securities law?Helping companies grow by putting various restrictions on them",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Which of the following statements best describes the function or purpose of securities law?",
+  "options": [
+   "Helping companies grow by putting various restrictions on them",
+   "Allowing companies to raise money from those whom they do not know much about",
+   "Checking companies' activities ex-ante as well as ex-post to avoid corporate misconduct",
+   "Encouraging investors to take due risk and enjoy economic growth"
+  ],
+  "answer": "C",
+  "acceptedAnswers": [
+   "C"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-63",
@@ -48355,14 +48425,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 64 題",
-  "body": "The right to have the assistance of counsel for his or her defense is mainly based upon the theory of      .equality of arms",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "The right to have the assistance of counsel for his or her defense is mainly based upon the theory of ______ .",
+  "options": [
+   "equality of arms",
+   "freedom of speech",
+   "warrant requirement",
+   "double jeopardy"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-65",
@@ -48375,14 +48452,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 65 題",
-  "body": "The warning of the       must be accompanied by the explanation that anything said can and will be usedagainst the individual in court. This warning is needed in order to make him aware not only of the privilege,but also of the consequences of forgoing it.right to have counsel present",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "The warning of the ______ must be accompanied by the explanation that anything said can and will be used against the individual in court. This warning is needed in order to make him aware not only of the privilege, but also of the consequences of forgoing it.",
+  "options": [
+   "right to have counsel present",
+   "right to object",
+   "right to trial by jury",
+   "right to remain silent"
+  ],
+  "answer": "D",
+  "acceptedAnswers": [
+   "D"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-66",
@@ -48395,14 +48479,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 66 題",
-  "body": "State statutes designed to regulate       materials must be carefully limited. A state offense must belimited to works which, taken as a whole, appeal to the prurient interest in sex, which portray sexualconduct in a patently offensive way, and which, taken as a whole, do not have serious literary, artistic,political, or scientific value.heretical",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "State statutes designed to regulate ______ materials must be carefully limited. A state offense must be limited to works which, taken as a whole, appeal to the prurient interest in sex, which portray sexual conduct in a patently offensive way, and which, taken as a whole, do not have serious literary, artistic, political, or scientific value.",
+  "options": [
+   "heretical",
+   "obscene",
+   "decent",
+   "unethical"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-67",
@@ -48415,14 +48506,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 67 題",
-  "body": "The Supreme Court has repeatedly confirmed that denying a generally available benefit solely on account ofreligious identity imposes a penalty on the       that can be justified only by a state interest of the highestorder.free exercise of religion",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "The Supreme Court has repeatedly confirmed that denying a generally available benefit solely on account of religious identity imposes a penalty on the ______ that can be justified only by a state interest of the highest order.",
+  "options": [
+   "free exercise of religion",
+   "freedom of expression",
+   "establishment of religion",
+   "religious equality"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-68",
@@ -48435,14 +48533,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "107 年綜合法學二-商法強執證交法學英文第 68 題",
-  "body": "When I worked in the Department of Justice in the Office of the      , it was my job to argue cases for theUnited States before the Supreme Court.Attorney General",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/107-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "When I worked in the Department of Justice in the Office of the ______ , it was my job to argue cases for the United States before the Supreme Court.",
+  "options": [
+   "Attorney General",
+   "Inspector General",
+   "United States Attorneys",
+   "Solicitor General"
+  ],
+  "answer": "D",
+  "acceptedAnswers": [
+   "D"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=107120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=107120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-107-綜合法學二-商法強執證交法學英文-69",
@@ -56204,14 +56309,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 56 題",
-  "body": "Tort law can be defined as the law of      .civil disobedience",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Tort law can be defined as the law of ______ .",
+  "options": [
+   "civil disobedience",
+   "civil wrongs",
+   "civil commitment",
+   "civil disability"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-57",
@@ -56224,14 +56336,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 57 題",
-  "body": "Which of the following is not one of the types of tort law in common law?negligence",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Which of the following is not one of the types of tort law in common law?",
+  "options": [
+   "negligence",
+   "intentional torts",
+   "executory covenant",
+   "strict liability"
+  ],
+  "answer": "C",
+  "acceptedAnswers": [
+   "C"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-58",
@@ -56379,14 +56498,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 63 題",
-  "body": "Self-defense is a       for criminal manslaughter offense.justification",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Self-defense is a ______ for criminal manslaughter offense.",
+  "options": [
+   "justification",
+   "consideration",
+   "inclusion",
+   "causation"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-64",
@@ -56399,14 +56525,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 64 題",
-  "body": "The U.S. Supreme Court is to decide whether there is a constitutional limit to the practice of      . That isdrawing legislative and congressional district lines to benefit the party in power.one person, one vote",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "The U.S. Supreme Court is to decide whether there is a constitutional limit to the practice of ______ . That is drawing legislative and congressional district lines to benefit the party in power.",
+  "options": [
+   "one person, one vote",
+   "partisan gerrymandering",
+   "universal suffrage",
+   "voter intimidation"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-65",
@@ -56419,14 +56552,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 65 題",
-  "body": "Our opinions applying the doctrine known as \"     \" hold that the Due Process Clause prohibits Statesfrom infringing fundamental liberty interests, unless the infringement is narrowly tailored to serve acompelling state interest.procedural",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "Our opinions applying the doctrine known as \" ______ \" hold that the Due Process Clause prohibits States from infringing fundamental liberty interests, unless the infringement is narrowly tailored to serve a compelling state interest.",
+  "options": [
+   "procedural due process",
+   "substantial process",
+   "due diligence",
+   "substantive due process"
+  ],
+  "answer": "D",
+  "acceptedAnswers": [
+   "D"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-66",
@@ -56439,14 +56579,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 66 題",
-  "body": "When a judicial decision cannot have any practical legal effect because the issues that generated it eitherhave been resolved or disappeared, it is said that the case has become      .removable",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "When a judicial decision cannot have any practical legal effect because the issues that generated it either have been resolved or disappeared, it is said that the case has become ______ .",
+  "options": [
+   "removable",
+   "moot",
+   "undecided",
+   "reserved"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-67",
@@ -56459,14 +56606,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 67 題",
-  "body": "When a judge has a financial interest in the case assigned to him (or her), is related to a party, or there is a strongpossibility that the judge’s decision will be biased, any party may request such a judge to       himself (or herself)from the case.",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "When a judge has a financial interest in the case assigned to him (or her), is related to a party, or there is a strong possibility that the judge’s decision will be biased, any party may request such a judge to ______ himself (or herself) from the case.",
+  "options": [
+   "excuse",
+   "recuse",
+   "accuse",
+   "deduce"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-68",
@@ -56479,14 +56633,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 68 題",
-  "body": "To make sure that a plaintiff with a valid cause of action will timely exercise his (or her) right, the lawimposes time limits on a cause of action. If a plaintiff fails to file a complaint within the time limits, thedefendant may plead such failure as a defense. Such time limits are called      .Temporal conditions",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "To make sure that a plaintiff with a valid cause of action will timely exercise his (or her) right, the law imposes time limits on a cause of action. If a plaintiff fails to file a complaint within the time limits, the defendant may plead such failure as a defense. Such time limits are called ______ .",
+  "options": [
+   "Temporal conditions",
+   "Statute of limitations",
+   "Statute of countdowns",
+   "Durational conditions"
+  ],
+  "answer": "B",
+  "acceptedAnswers": [
+   "B"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-69",
@@ -56499,14 +56660,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 69 題",
-  "body": "The ways to remove a director are multiple in Taiwan’s Company Act. Which of the following statements isincorrect?An individual shareholder",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "The ways to remove a director are multiple in Taiwan’s Company Act. Which of the following statements is incorrect?",
+  "options": [
+   "An individual shareholder with 3% shareholding can file a suit and ask the court to remove, with cause, a director of her company.",
+   "A two-thirds majority of shareholders can resolve to remove a director of their company.",
+   "A majority of shareholders can resolve to elect a new board, which in reality removes all sitting directors.",
+   "A majority of supervisors can convene a meeting and remove a director if all supervisors agree to it."
+  ],
+  "answer": "D",
+  "acceptedAnswers": [
+   "D"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-108-綜合法學二-商法強執證交法學英文-70",
@@ -56519,14 +56687,21 @@
   "paper": "卷四",
   "paperTitle": "綜合法學二-商法強執證交法學英文",
   "title": "108 年綜合法學二-商法強執證交法學英文第 70 題",
-  "body": "If the identity or the character of the property being sold is overtly misrepresented by one of the contractingparties, then the other party’s assent is obviously less than meaningful and any agreement that results willbe regarded as      .fraud in the inducement",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔選項不完整，本題不計分，請查考選部原卷",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/108-%E7%B6%9C%E5%90%88%E6%B3%95%E5%AD%B8%E4%BA%8C-%E5%95%86%E6%B3%95%E5%BC%B7%E5%9F%B7%E8%AD%89%E4%BA%A4%E6%B3%95%E5%AD%B8%E8%8B%B1%E6%96%87"
+  "body": "If the identity or the character of the property being sold is overtly misrepresented by one of the contracting parties, then the other party’s assent is obviously less than meaningful and any agreement that results will be regarded as ______ .",
+  "options": [
+   "fraud in the inducement",
+   "invalid",
+   "lack of legal capacity",
+   "voidable"
+  ],
+  "answer": "D",
+  "acceptedAnswers": [
+   "D"
+  ],
+  "status": "ok",
+  "answerNote": "考選部官方標準答案（依最新更正清冊核對）。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=S&code=108120&c=301&s=0202&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=108120&c=301&s=0202&q=1"
  },
  {
   "id": "lawplayer-109-comprehensive-law-1-constitutional-1",
@@ -67557,14 +67732,24 @@
   "paper": "卷一",
   "paperTitle": "綜合法學一-刑法刑訴法律倫理",
   "title": "110 年綜合法學一-刑法刑訴法律倫理第 34 題",
-  "body": "有關於刑法第328條強盜罪與第347條擄人勒贖罪之敘述，依實務見解，下列何者正確？",
-  "options": [],
-  "answer": null,
-  "acceptedAnswers": [],
-  "status": "incomplete",
-  "answerNote": "原檔沒有正解（可能是更正後一律給分），本題不計分，請查考選部更正答案",
-  "source": "考選部歷屆試題（LawPlayer 整理）",
-  "sourceUrl": "https://lawplayer.com/exam/lawyer/110-comprehensive-law-1-criminal"
+  "body": "有關於刑法第 328 條強盜罪與第 347 條擄人勒贖罪之敘述，依實務見解，下列何者正確？",
+  "options": [
+   "甲強擄乙至深山中拘禁，要求乙交出身上財物方得離去，卻發現乙身無分文，乃將乙釋放，甲之行 為成立刑法第 347 條擄人勒贖罪之普通未遂犯",
+   "甲強擄乙至深山中拘禁，命乙簽立面額新臺幣（下同）1000 萬元之本票，始釋放乙離去，甲之行 為不構成刑法第 347 條擄人勒贖罪，僅構成刑法第 328 條之強盜罪",
+   "甲強擄乙至深山中拘禁，於乙交出身上財物後仍嫌不足，又撥打電話請乙之家人攜 1000 萬元前來 贖人，因在前之強盜行為與在後之勒贖行為係分別起意，甲不構成第 332 條第 2 項第 3 款犯強盜 而擄人勒贖罪之結合犯",
+   "甲強擄乙至深山中拘禁，並撥打電話請乙之家人攜 1000 萬元前來贖人，惟於未取得贖款前，即心 生憐憫，自主決定釋放乙，令乙離去，僅構成刑法第 347 條擄人勒贖罪之中止未遂"
+  ],
+  "answer": "A",
+  "acceptedAnswers": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "status": "multi",
+  "answerNote": "考選部更正：本題一律給分，選 A、B、C、D 任一選項均計分。 https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=M&code=110120&c=301&s=0301&q=1",
+  "source": "考選部考畢試題原卷及官方答案",
+  "sourceUrl": "https://wwwq.moex.gov.tw/exam/wHandExamQandA_File.ashx?t=Q&code=110120&c=301&s=0301&q=1"
  },
  {
   "id": "lawplayer-110-comprehensive-law-1-criminal-35",
