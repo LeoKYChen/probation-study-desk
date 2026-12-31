@@ -1,5 +1,6 @@
 // 第一試選擇題：LawPlayer 轉換（科目、卷別、正解、殘缺題）與匯入腳本的驗證規則。
 import assert from 'node:assert/strict';
+import vm from 'node:vm';
 import {readFileSync, writeFileSync, mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {fileURLToPath} from 'node:url';
@@ -76,5 +77,35 @@ try {
   assert.equal(ok.status, 0, ok.stderr);
   assert.match(ok.stdout, /檢查通過，未寫檔：第一試選擇題 2 題/);
 } finally { rmSync(tmp, {recursive: true, force: true}); }
+
+// 已交付的官方勘誤資料應與網站實際載入的題庫一致。
+const currentSource = JSON.parse(readFileSync(join(root, 'data/lawplayer/lawplayer-stage1-107-115.json'), 'utf8'));
+const sandbox = {window: {}};
+vm.runInNewContext(readFileSync(join(root, 'mcq/bank.js'), 'utf8'), sandbox);
+const byId = new Map(JSON.parse(JSON.stringify(sandbox.window.MCQ_BANK)).map(q => [q.id, q]));
+const repairedAnswers = [
+  [107, '卷三', 61, 'C'], [107, '卷四', 11, 'A'], [107, '卷四', 56, 'A'],
+  [107, '卷四', 57, 'A'], [107, '卷四', 59, 'D'], [107, '卷四', 61, 'B'],
+  [107, '卷四', 62, 'C'], [107, '卷四', 64, 'A'], [107, '卷四', 65, 'D'],
+  [107, '卷四', 66, 'B'], [107, '卷四', 67, 'A'], [107, '卷四', 68, 'D'],
+  [108, '卷四', 56, 'B'], [108, '卷四', 57, 'C'], [108, '卷四', 63, 'A'],
+  [108, '卷四', 64, 'B'], [108, '卷四', 65, 'D'], [108, '卷四', 66, 'B'],
+  [108, '卷四', 67, 'B'], [108, '卷四', 68, 'B'], [108, '卷四', 69, 'D'],
+  [108, '卷四', 70, 'D'], [110, '卷一', 34, 'ABCD'], [111, '卷四', 14, 'C'],
+  [112, '卷三', 63, 'B'], [115, '卷四', 40, 'A']
+];
+for (const [year, paper, no, accepted] of repairedAnswers) {
+  const q = currentSource.find(r => r.year === year && r.paper === paper && r.questionNo === no);
+  assert.ok(q, `缺漏：${year} ${paper} ${no}`);
+  assert.equal(q.options.length, 4);
+  assert.ok(q.options.every(Boolean));
+  assert.equal(q.acceptedAnswers.join(''), accepted);
+  assert.equal(q.status, accepted.length === 4 ? 'multi' : 'ok');
+  assert.match(q.sourceUrl, /^https:\/\/wwwq\.moex\.gov\.tw\//);
+  const normalized = normalizeMcq(q, 0);
+  assert.deepEqual(normalized.errors, []);
+  assert.deepEqual(byId.get(q.id), normalized.q);
+}
+console.log('PASS 官方勘誤：26 題選項、答案及來源，同步生成題庫，110 年卷一第 34 題 A–D 均給分');
 
 console.log('PASS 第一試選擇題：卷四科目順序、卷別、正解（單一／更正均給分／殘缺）、匯入驗證規則');
